@@ -2,6 +2,10 @@
 #ow-controls{position:absolute;z-index:6;top:4px;right:8px;min-width:88px;min-height:44px;padding:5px 10px;
   border:3px solid var(--fg);border-radius:999px;background:var(--fg);color:var(--bg);
   font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+/* The top bar retires the resting Walk crab button, not its keyboard route.
+   Outrank the later #stage > #ow-controls display:none, but keep the sheet fences below. */
+#stage > #ow-controls:not([hidden]){display:block;top:35%;right:auto;left:50%;transform:translateX(-50%);clip-path:inset(50%);pointer-events:none}
+#stage > #ow-controls:not([hidden]):focus{clip-path:none;pointer-events:auto}
 #ow-controls[aria-expanded=true]{text-decoration:underline;text-decoration-thickness:2px}
 #ow-coords{position:absolute;z-index:5;top:9px;left:8px;padding:5px 7px;border-radius:var(--radius);background:var(--bg);color:var(--fg);font-size:.72rem;white-space:nowrap;font-weight:700}
 #ow-directions{position:absolute;z-index:7;left:50%;bottom:8px;transform:translateX(-50%);
