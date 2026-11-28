@@ -1,5 +1,11 @@
 # AGENTS.md · preceptoros-web
 
+## Operational preflight · Native MCP first (2026-11-28)
+
+For operational work, first connect to the owner-provided PreceptorOS native MCP when available. Check ping, capabilities, the actual tool catalog and effective task authorization. Follow [Study · operational preflight](https://github.com/piskyRpapalo/study/blob/main/08-ai-fluency.md). Prefer its bounded workspace, diagnostics, tests and relay; external connectors are optional only for a documented unmet need. Public contributors without private access may continue on permitted public sources.
+
+Report missing capabilities through the existing Mesa with sources, reuse, scoped tests, measurable acceptance, risks and rollback. Improve the same native MCP, never create duplicate authority or bypass grants. Do not infer execution from a catalog, connectivity or fixtures. Keep exact-head review and privacy gates. Small local models propose typed intents through existing host policy; no raw shell or authority by model output. Acho must express the same measured state in visual, audio and machine views.
+
 **Repository contract — active English guidance, 2026-11-14.** This file is the entry point for preceptors working on the public WEB, including /openworld/. Declare the reading depth appropriate to the commission; [Study's declared-depth law](https://github.com/piskyRpapalo/study/blob/main/08-ai-fluency.md) governs budgets. Missing evidence remains `NO_DATA(cause)`. Do not load the whole historical corpus when a precise source reference will do.
 
 ## Purpose, trust and authority
