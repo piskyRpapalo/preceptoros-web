@@ -101,7 +101,8 @@ try {
     const ready=await evaluate("(()=>{const b=document.querySelector('#ow-controls');if(!b)return false;b.focus();return document.activeElement===b})()");
     check(ready,w+': movement toggle cannot receive keyboard focus');
     async function key(key,code,vk){
-      await command('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode:vk,nativeVirtualKeyCode:vk});
+      await command('Input.dispatchKeyEvent',{type:'rawKeyDown',key,code,windowsVirtualKeyCode:vk,nativeVirtualKeyCode:vk});
+      if(key==='Enter') await command('Input.dispatchKeyEvent',{type:'char',key,code,text:'\r',unmodifiedText:'\r',windowsVirtualKeyCode:vk});
       await command('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:vk,nativeVirtualKeyCode:vk});
     }
     await key('Enter','Enter',13);
