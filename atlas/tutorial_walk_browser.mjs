@@ -45,4 +45,4 @@ if (!out.enterCabin1.includes('key played') || out.skipButtonHeight < 44 || out.
   console.error(JSON.stringify(out)); process.exitCode = 1;
 }
 console.log(JSON.stringify(out, null, 1));
-ch.kill ? ch.kill() : null; srv.close(); ws.close(); process.exit(0);
+ch.kill ? ch.kill() : null; srv.close(); ws.close(); process.exit(process.exitCode ?? 0);
