@@ -77,8 +77,8 @@ async function probe() {
 }
 try {
   server=await serve();
-  const port=9300+process.pid%90;
-  chrome=launchChrome(port);
+  chrome=launchChrome(0);
+  const port=await chrome.debugPort();
   let pages=null;
   for(let i=0;i<60&&!pages&&!chrome.failure();i++) {
     await wait(250);
@@ -97,7 +97,21 @@ try {
     await command('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:true});
     await command('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/openworld/?colony=alone'});
     await wait(3000);
+    // Real browser keyboard dispatch, not a synthetic click or DOM-only event.
+    const ready=await evaluate("(()=>{const b=document.querySelector('#ow-controls');if(!b)return false;b.focus();return document.activeElement===b})()");
+    check(ready,w+': movement toggle cannot receive keyboard focus');
+    async function key(key,code,vk){
+      await command('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode:vk,nativeVirtualKeyCode:vk});
+      await command('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:vk,nativeVirtualKeyCode:vk});
+    }
+    await key('Enter','Enter',13);
+    const keyboardOpen=await evaluate("(()=>{const p=document.querySelector('#ow-directions'),b=document.querySelector('#ow-controls');return !!p&&!p.hidden&&b.getAttribute('aria-expanded')==='true'&&document.activeElement===p.querySelector('button')})()");
+    await key('Escape','Escape',27);
+    const keyboardClosed=await evaluate("(()=>{const p=document.querySelector('#ow-directions'),b=document.querySelector('#ow-controls');return !!p&&p.hidden&&b.getAttribute('aria-expanded')==='false'&&document.activeElement===b})()");
+    check(keyboardOpen,w+': Enter must open six directions and focus first button');
+    check(keyboardClosed,w+': Escape must close directions and restore toggle focus');
     const v=await evaluate('('+probe.toString()+')()');
+    if(v) v.keyboard={ready,opened:keyboardOpen,closed:keyboardClosed};
     receipt[w]=v;
     check(v&&!v.error,w+': '+(v?.error||'browser eval failed'));
     if(!v||v.error)continue;
