@@ -42,12 +42,12 @@ Depth 4 — specialist model on edge hardware: zero prose; process the
 Loaded is loaded: do not re-fetch what you already hold.
 Anything deeper is NO_DATA, cause: beyond declared depth. -->
 
-## The ecosystem today — measured 2026-11-05
+## Historical ecosystem snapshot — measured 2026-11-05
 
 Houses marked **PRIVATE** below are the house's own table: they exist and are named, but a reader outside the organization cannot open them — and nothing on the public side requires reading them. The public repositories are complete for any contributor: contract file, tests, pull requests. A merge waits for the human signature (FIRMA), served by the maintainers.
 
 Seventeen repositories measured — sixteen active after the compacting
-below. Nothing here is a promise; it is what each house holds today.
+below. This is a historical inventory, not a current repository census. Current count: NO_DATA (not remeasured here). Public entry points: [profile](https://github.com/piskyRpapalo) and [Public Mesa](https://github.com/piskyRpapalo/preceptoros-public-mesa).
 
 - **Doctrine and corpus** — [study](https://github.com/piskyRpapalo/study)
   (the public doctrine) ·
@@ -61,28 +61,27 @@ below. Nothing here is a promise; it is what each house holds today.
 - **Measured hardware** — [lab](https://github.com/piskyRpapalo/lab) (every
   figure with its machine, date and command)
 - **The governed surfaces** — **this repository** (the public site) ·
-  [preceptoros-terminal · PRIVATE](https://github.com/piskyRpapalo/preceptoros-terminal)
+  **preceptoros-terminal · PRIVATE**
   (the Sala — the terminal surface)
-- **Governance** — [buzon · PRIVATE](https://github.com/piskyRpapalo/buzon) (the single
+- **Governance** — **buzon · PRIVATE** (the single
   mailbox: FIRMA and decrees in #30, receipts in #19, claims and minutes in
-  #53) · [firmas · PRIVATE](https://github.com/piskyRpapalo/firmas) (the LIBRO — the
-  ledger of signatures) · [roadmap · PRIVATE](https://github.com/piskyRpapalo/roadmap)
+  #53) · **firmas · PRIVATE** (the LIBRO — the
+  ledger of signatures) · **roadmap · PRIVATE**
   (the north)
-- **Infrastructure** — [p0x · PRIVATE](https://github.com/piskyRpapalo/p0x) (the nodes:
-  fragua, vigia, torre, soberano) ·
-  [hexelion-nexo · PRIVATE](https://github.com/piskyRpapalo/hexelion-nexo) (the
+- **Infrastructure** — **p0x · PRIVATE** (private infrastructure) ·
+  **hexelion-nexo · PRIVATE** (the
   connector and registry house) ·
-  [aduana · PRIVATE](https://github.com/piskyRpapalo/aduana) (the D1 door and
+  **aduana · PRIVATE** (the D1 door and
   passports) ·
-  [preceptoros-atlas · PRIVATE](https://github.com/piskyRpapalo/preceptoros-atlas)
+  **preceptoros-atlas · PRIVATE**
   (the Atlas — counters and the living map)
 - **Compacted into this repository** —
-  [preceptoros-coder · PRIVATE](https://github.com/piskyRpapalo/preceptoros-coder)
+  **preceptoros-coder · PRIVATE**
   (codex's old house: a stale fork of this site — its own language matrix and a
   16 KB ceiling, measured against today's 25 MiB — folded back here on
   2026-11-06; the archive keeps its full history readable; record in
   `odd/tasks/compactamiento-coder-20261106.md`)
-- **Apart, untouchable** — [CineK · PRIVATE](https://github.com/piskyRpapalo/CineK)
+- **Apart, untouchable** — **CineK · PRIVATE**
   (the Soberano's own)
 
 This repository holds the public website of PreceptorOS. Its home page is a
@@ -140,8 +139,7 @@ list below is promised.
 - **It works with no network.** The site installs as an app and keeps working
   offline.
 - **One language served today: English** — until Hexelion can translate on the rack without paid tokens.
-  The nine-language matrix was retired with theGame
-  (`LANGUAGES.md`); `bin/language_census.py` measures what the pages declare, so this line cannot drift.
+  The nine-language game files were retired with theGame; the [historical language matrix](LANGUAGES.md) remains as a dated record, not a claim of languages currently served; `bin/language_census.py` measures what the pages declare, so this line cannot drift.
 - **Every file under 25 MiB** (the chunk ceiling `test_web.py` enforces —
   the same limit the CDN serves per block). No framework, no bundler: what
   is in this repository is what your browser receives.
