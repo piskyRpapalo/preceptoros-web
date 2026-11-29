@@ -2,7 +2,7 @@
 // duelo determinista desde una semilla, el equilibrio MEDIDO por simulacion y la puerta de envio.
 // Los ejecuta atlas/test_atlas.py:   node atlas/nodes_cases.mjs -> [{caso, ok, detalle}]
 import { createRequire } from 'node:module';
-import { identidad, verificador } from './mp_firma.mjs';
+import { identidad, verificador } from './multiplayer_test_signatures.mjs';
 
 const require = createRequire(import.meta.url);
 const K = require('../public/game/canon.js');

@@ -2,7 +2,7 @@
 // Dos "aparatos" (A y B) con identidades de prueba se pasan los paquetes como texto, igual que por
 // Send o Copy. Los ejecuta atlas/test_atlas.py:   node atlas/duel_cases.mjs -> [{caso, ok, detalle}]
 import { createRequire } from 'node:module';
-import { identidad, verificador, azar } from './mp_firma.mjs';
+import { identidad, verificador, azar } from './multiplayer_test_signatures.mjs';
 
 const require = createRequire(import.meta.url);
 const K = require('../public/game/canon.js');

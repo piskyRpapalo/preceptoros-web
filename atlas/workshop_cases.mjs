@@ -5,7 +5,7 @@
 //   node atlas/workshop_cases.mjs -> [{caso, ok, detalle}]
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { identidad, verificador } from './mp_firma.mjs';
+import { identidad, verificador } from './multiplayer_test_signatures.mjs';
 
 const require = createRequire(import.meta.url);
 const T = require('../public/game/workshop.js');
