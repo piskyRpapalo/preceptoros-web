@@ -1,0 +1,121 @@
+{
+  "conditions": [
+    {
+      "width": 360,
+      "theme": "dark",
+      "left_handed": true,
+      "memory_clamp": true,
+      "protected_outside": true,
+      "long_press_keyboard": true,
+      "haptics_spy_reduced": true,
+      "errors": []
+    },
+    {
+      "width": 360,
+      "theme": "light",
+      "left_handed": true,
+      "memory_clamp": true,
+      "protected_outside": true,
+      "long_press_keyboard": true,
+      "haptics_spy_reduced": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "left_handed": true,
+      "memory_clamp": true,
+      "protected_outside": true,
+      "long_press_keyboard": true,
+      "haptics_spy_reduced": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "left_handed": true,
+      "memory_clamp": true,
+      "protected_outside": true,
+      "long_press_keyboard": true,
+      "haptics_spy_reduced": true,
+      "errors": []
+    },
+    {
+      "width": 420,
+      "theme": "dark",
+      "left_handed": true,
+      "memory_clamp": true,
+      "protected_outside": true,
+      "long_press_keyboard": true,
+      "haptics_spy_reduced": true,
+      "errors": []
+    },
+    {
+      "width": 420,
+      "theme": "light",
+      "left_handed": true,
+      "memory_clamp": true,
+      "protected_outside": true,
+      "long_press_keyboard": true,
+      "haptics_spy_reduced": true,
+      "errors": []
+    },
+    {
+      "width": 780,
+      "theme": "dark",
+      "left_handed": true,
+      "memory_clamp": true,
+      "protected_outside": true,
+      "long_press_keyboard": true,
+      "haptics_spy_reduced": true,
+      "errors": []
+    },
+    {
+      "width": 780,
+      "theme": "light",
+      "left_handed": true,
+      "memory_clamp": true,
+      "protected_outside": true,
+      "long_press_keyboard": true,
+      "haptics_spy_reduced": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "theme": "dark",
+      "left_handed": true,
+      "memory_clamp": true,
+      "protected_outside": true,
+      "long_press_keyboard": true,
+      "haptics_spy_reduced": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "theme": "light",
+      "left_handed": true,
+      "memory_clamp": true,
+      "protected_outside": true,
+      "long_press_keyboard": true,
+      "haptics_spy_reduced": true,
+      "errors": []
+    }
+  ],
+  "negative_mutations": [
+    "actions",
+    "top",
+    "compact",
+    "lateral",
+    "row",
+    "targets",
+    "duplicate",
+    "overflow",
+    "palette",
+    "contrast"
+  ],
+  "worst_alpha_text_contrast": {
+    "dark": 7.77,
+    "light": 6.62
+  },
+  "scope": "prototype only; haptic spy, not physical vibration"
+}
