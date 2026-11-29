@@ -26,11 +26,11 @@ Anything deeper is NO_DATA, cause: beyond declared depth.
 ## The ecosystem
 
 - [WEB: preceptoros-web README](https://github.com/piskyRpapalo/preceptoros-web/blob/main/README.md): this repository — the public website; its home page is the OpenWorld door at `/openworld/` plus the install guide; theGame was retired 2026-10-28 (corte D). Measured: zero undeclared requests.
-- [APP: PreceptorOS README](https://github.com/piskyRpapalo/PreceptorOS/blob/main/README.md): the local-first companion application — local memory, local inference, zero cloud.
-- [STATE.md (APP)](https://github.com/piskyRpapalo/PreceptorOS/blob/main/STATE.md): the ecosystem's state card — measured figures with source, NO_DATA with cause. Written to be read in one pass and handed on.
+- [APP: PreceptorOS README](https://github.com/piskyRpapalo/preceptoros-app/blob/main/README.md): the local-first companion application — local memory, local inference, zero cloud.
+- [STATE.md (APP)](https://github.com/piskyRpapalo/preceptoros-app/blob/main/STATE.md): the ecosystem's state card — measured figures with source, NO_DATA with cause. Written to be read in one pass and handed on.
 - [STATE.md (LAB)](https://github.com/piskyRpapalo/lab/blob/main/STATE.md): the same state card, from the measured record.
-- [PRECEPTOR.md](https://github.com/piskyRpapalo/PreceptorOS/blob/main/PRECEPTOR.md): the contributor contract, signed by the architect. What an AI may do here, and how it must report what it measures.
-- [RACK.md](https://github.com/piskyRpapalo/PreceptorOS/blob/main/RACK.md): the rack's public card — machines, what runs on them, what was measured. No addresses, no ports, no keys.
+- [PRECEPTOR.md](https://github.com/piskyRpapalo/preceptoros-app/blob/main/PRECEPTOR.md): the contributor contract, signed by the architect. What an AI may do here, and how it must report what it measures.
+- [RACK.md](https://github.com/piskyRpapalo/preceptoros-app/blob/main/RACK.md): the rack's public card — machines, what runs on them, what was measured. No addresses, no ports, no keys.
 
 ## The measured record
 
@@ -39,7 +39,7 @@ Anything deeper is NO_DATA, cause: beyond declared depth.
 
 ## Live site
 
-- [preceptoros.org](https://preceptoros.org): the served site. English, zero undeclared requests, 82 web tests: 81 passing and 1 skipped (measured 2026-11-02; live figure in /counters.json).
+- [preceptoros.org](https://preceptoros.org): the served site. English. Historical test snapshot 2026-11-02: 81 passing, 1 skipped out of 82. Current source/served parity and test counts require fresh evidence; see /counters.json and repository CI.
 - [Action manifest for visiting AIs](/mcp-manifest.json): what a visitor (human or AI) can do here today, each linked to a real element of the page. An AI proposes; the human acts. No network (Reglamento (UE) 2024/1689, Art. 50).
 
 ## For AI agents · the local MCP server
