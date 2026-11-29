@@ -52,10 +52,25 @@ def main():
     sucios = []
     if entorno.get("GITHUB_ACTIONS") != "true" and not (entorno.get("PRECEPTOROS_DEPLOY_EXCEPCION") or "").strip():
         rama = git("branch", "--show-current")
-        subprocess.run(["git", "fetch", "-q", "origin", "main"], capture_output=True)
-        head = git("rev-parse", "HEAD")
-        origen = git("rev-parse", "origin/main")
-        sucios = [l[3:] for l in git("status", "--porcelain", "--", *SERVIDO).splitlines() if l.strip()]
+        try:
+            # A cached origin/main is not evidence that the remote was read.
+            # FETCH_HEAD identifies this successful fetch, not an older tracking ref.
+            fetched = subprocess.run(["git", "fetch", "-q", "origin", "main"],
+                                     capture_output=True, timeout=30)
+            if fetched.returncode != 0:
+                raise RuntimeError("fresh_fetch_failed")
+            head = git("rev-parse", "HEAD")
+            origen = git("rev-parse", "FETCH_HEAD")
+            status = subprocess.run(["git", "status", "--porcelain", "--", *SERVIDO],
+                                    capture_output=True, text=True, timeout=30)
+            if status.returncode != 0:
+                raise RuntimeError("served_tree_status_failed")
+            sucios = [l[3:] for l in status.stdout.splitlines() if l.strip()]
+        except (OSError, subprocess.TimeoutExpired, RuntimeError) as error:
+            print("deploy_guard · ROJO · deploy cancelado · " +
+                  (str(error) if isinstance(error, RuntimeError) else
+                   "git_observation_unavailable"), file=sys.stderr)
+            return 1
     ok, motivo = juzga(entorno, rama, head, origen, sucios)
     print(("deploy_guard · VERDE · " if ok else "deploy_guard · ROJO · deploy cancelado · ") + motivo,
           file=sys.stderr)
