@@ -44,13 +44,13 @@
 #ta-panel label{display:inline-flex;align-items:center;gap:6px;min-height:44px}#ta-panel input{width:20px;height:20px}
 #ta-out h3{margin:10px 0 4px;font-size:1rem}.ta-sha code{overflow-wrap:anywhere;font-size:.75rem}
 .welcome-card .sound-first{min-height:48px;padding:10px 20px;background:var(--wc-paper);color:var(--wc-ink);border:3px solid var(--wc-ink);border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
-.welcome-card .sound-first[aria-pressed="true"]{background:var(--wc-sea);box-shadow:0 4px 0 var(--wc-ink)}
+.welcome-card .sound-first[aria-pressed="true"]{background:var(--wc-sea);color:var(--wc-paper);box-shadow:0 4px 0 var(--wc-ink)}
 .welcome-card .sound-first:focus-visible{outline:4px solid var(--wc-sea);outline-offset:3px}
 .welcome-card .sound-first:disabled{opacity:1;border-style:dashed;cursor:default}
 @media (prefers-reduced-motion:no-preference){.welcome-card svg{animation:creature 24s linear infinite}.welcome-card svg.r{animation-direction:reverse}
 .welcome-card .start{transition:transform .15s,box-shadow .15s}.welcome-card .start:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--wc-ink)}.welcome-card .start:active{transform:translateY(3px);box-shadow:0 2px 0 var(--wc-ink)}}
 @keyframes creature{to{transform:rotate(360deg)}}
-@media (forced-colors:active){.welcome-card,.welcome-card li,.welcome-card .start,.welcome-card .sound-first{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none}.welcome-card ol li::before{background:CanvasText;color:Canvas}}
+@media (forced-colors:active){.welcome-card,.welcome-card li,.welcome-card .start,.welcome-card .sound-first,.welcome-card .sound-first[aria-pressed="true"]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none}.welcome-card ol li::before{background:CanvasText;color:Canvas}}
 
 .atlas-recovery{margin-top:12px;text-align:left}.atlas-recovery p{margin:8px 0;line-height:1.5}
 .atlas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}
