@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
 import { readFileSync, statSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const S = require('../../public/game/sound_first.js');
@@ -75,4 +76,26 @@ test('fresh: a line that extends the one just said gives only its tail', () => {
 test('fresh: a new message is said whole; sabotage: an empty one is never said', () => {
   assert.equal(S.fresh(['Visit started.'], 'Raid · garrison at 75 %'), 'Raid · garrison at 75 %');
   assert.equal(S.fresh([], '   '), '');
+});
+
+test('landing without voice: stored opt-in is not an active pressed state and cannot be changed by a synthetic click', () => {
+  let value = 'on', writes = 0, click;
+  const attrs = {};
+  const btn = { setAttribute(k, v) { attrs[k] = v; }, addEventListener(k, fn) { if (k === 'click') click = fn; } };
+  const win = {
+    document: { getElementById(id) { return id === 'sound-first' ? btn : null; } },
+    localStorage: { getItem() { return value; }, setItem(k, v) { value = v; writes++; } },
+  };
+  runInNewContext(readFileSync(new URL('../../public/game/sound_first.js', import.meta.url), 'utf8'), { window: win });
+  assert.equal(btn.disabled, true);
+  assert.equal(attrs['aria-pressed'], 'false');
+  assert.match(btn.textContent, /NO_DATA/);
+  click();
+  assert.equal(writes, 0);
+  assert.equal(value, 'on');
+});
+
+test('a disabled control is spoken as unavailable even if its pressed state is stale', () => {
+  const el = { tagName: 'BUTTON', disabled: true, textContent: 'Sound', getAttribute(k) { return k === 'aria-pressed' ? 'true' : null; } };
+  assert.equal(S.name(el), 'Sound · unavailable');
 });
