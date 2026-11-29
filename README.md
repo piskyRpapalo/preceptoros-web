@@ -12,14 +12,12 @@ Privacy and human oversight are design priorities. Look for measured evidence, e
 > 2026-11-05: every repository carries its single contract in `AGENTS.md`;
 > work moves as **pieces** declared in `odd/` — one piece per PR, never
 > two; a proposal merges only after a human signature — the **FIRMA** —
-> served in
-> [buzon#30](https://github.com/piskyRpapalo/buzon/issues/30), with receipts
-> in [#19](https://github.com/piskyRpapalo/buzon/issues/19) and claims and
-> minutes in [#53](https://github.com/piskyRpapalo/buzon/issues/53); and the
-> ledger of signatures lives in the
-> [LIBRO](https://github.com/piskyRpapalo/firmas) at `firmas`. The full map
+> recorded in restricted governance records (not publicly readable).
+> Public contributors can consult the [Public Mesa](https://github.com/piskyRpapalo/preceptoros-public-mesa) and source-linked receipts. The historical map
 > of the ecosystem is measured below. The architect and owner is
 > [piskyRpapalo](https://github.com/piskyRpapalo).
+
+For retired names and replacements, see the [machine-readable deprecation register](DEPRECATED.json).
 
 For the declared reading depths and budgets, see [the canonical Study guide](https://github.com/piskyRpapalo/study/blob/main/08-ai-fluency.md).
 

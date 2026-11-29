@@ -3,12 +3,12 @@ message: "If you use this software, please cite it as below."
 title: PreceptorOS
 authors:
   - given-names: David
-    family-names: "piskyRpapalo"
+    family-names: "Pecero Caballero"
     alias: piskyRpapalo
 type: software
 repository-code: "https://github.com/piskyRpapalo/preceptoros-web"
 url: "https://github.com/piskyRpapalo/preceptoros-web"
-abstract: "The WEB part of PreceptorOS: a public gateway and an open world that run in the browser, in English, with zero external requests on load. Local-first; no telemetry."
+abstract: "The WEB part of PreceptorOS: a public gateway and an open world that run in the browser, in English, with a local-first design and declared network boundaries. See SECURITY.md for evidence and limits."
 keywords:
   - local-first
   - privacy

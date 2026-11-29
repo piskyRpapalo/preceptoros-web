@@ -1,21 +1,16 @@
 # Security policy · the WEB (preceptoros-web)
 
-Status: PROPOSAL · REQUIRES SIGNATURE. This card states the security posture
-of the WEB as measured. What is not measured appears as NO_DATA with its
-cause, never as an assurance.
+Status: documented source posture; policy approval and current served-header verification are separate. Source checked 2026-11-29. What is not measured appears as NO_DATA with its cause, never as an assurance.
 
 ## What the WEB is
 
-A static site: no accounts, no sessions, no cookies, no telemetry. The
-world runs entirely in the visitor's browser and makes zero external
-requests on load. Visitor state lives in the visitor browser and
-leaves it only when the visitor presses send.
+A browser-facing public site with static assets and a Worker. The local-first design limits external connections; current end-to-end network behavior and third-party injection are NO_DATA (not remeasured in this revision). Visitor data must not leave the device without the applicable explicit consent and policy.
 
-## The one outgoing call
+## Declared visitor submission
 
 POST https://api.preceptoros.org/api/v1/cedulas — only after an explicit
 visitor gesture. The payload is the signed reception contract
-(public/game/node_reception_contract.js), at most 1,024 bytes, strict UTF-8.
+(public/game/node_reception_contract.js), fewer than 1,024 bytes, strict UTF-8.
 The WEB verifies signatures (public/game/node_signature_verify.js) and the
 verdict is always authority:false — presence declared, never verified
 authority. With no Ed25519 available the result is PENDING with its cause; a
@@ -42,9 +37,7 @@ explicit FIRMO. Private keys never leave the visitor device.
 - Service worker served with a measured fingerprint.
 - Review of the service-worker update path: NO_DATA with cause (review
   pending; not claimed done).
-- Content Security Policy: NO_DATA with cause. The reference exists in the
-  Star (A1); a declared CSP does not exist yet. It will arrive as its own
-  proposal with its own signature.
+- Content Security Policy: source declaration exists in `worker/security_headers.js`, with HTML response headers and a route-scoped inline-script hash for the APP entry. The historical [R-17 receipt](https://github.com/piskyRpapalo/preceptoros-public-mesa/blob/main/missions/R-17/deliverable.md) records 4/4 source tests on 2026-11-10. Declared external origins are not zero connections; no current served-header or network audit is claimed here.
 
 ## Reporting
 
