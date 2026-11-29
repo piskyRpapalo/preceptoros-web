@@ -31,8 +31,7 @@ explicit FIRMO. Private keys never leave the visitor device.
   knowledge packages through the public WEB. Proposed owner-consented blob
   transport belongs to private Aduana with independent verification:
   **NO_DATA(private_companion_R2_transfer_E2E_not_implemented)**.
-  The byte-per-file ceiling was revoked on 2026-10-11; the yardstick now is
-  measured fps on the reference phone. The old game door (gzip_juego_b)
+  The general 16,384-byte source-file ceiling was revoked on 2026-11-01, as recorded in [Study legislation](https://github.com/piskyRpapalo/study/blob/main/02-legislation.md). The deployed-chunk and receipt limits remain independently scoped; mobile performance requires its own measurement. The old game door (gzip_juego_b)
   remains NO_DATA with its cause since the theGame retirement (2026-10-28).
 - Service worker served with a measured fingerprint.
 - Review of the service-worker update path: NO_DATA with cause (review
