@@ -6,9 +6,6 @@ measured, or declares NO_DATA with cause. The certification of applicability
 (`applies` vs `self-imposed`) belongs to the carbon, by sign-off; this map
 never decides it.
 
-*(ES: el mapa de cumplimiento medido y público. La asignación de aplicabilidad
-es del carbono, FIRMO; el mapa exige presencia y forma.)*
-
 ## Measured anchors
 
 | Anchor | Where it lives | Measured basis | Status |
@@ -22,15 +19,12 @@ es del carbono, FIRMO; el mapa exige presencia y forma.)*
 
 ## Ceilings and gates
 
-- 25 MiB per block (D2 revocation of the 16 KiB cap, 2026-10-11); vanilla JS
-  in public/; zero new network; loader 'en' only; English first.
+- 25 MiB per deployed block; the general 16,384-byte source-file rule was revoked on 2026-11-01 ([Study legislation](https://github.com/piskyRpapalo/study/blob/main/02-legislation.md)). Vanilla JS in public/; declared network boundaries are documented in SECURITY.md. English is the canonical public language.
 - No hidden probability; the house never wins; no FOMO; no wall clock.
-- Guardian suite must be able to go red: `node --test tests/` (75 web tests,
-  total = pass + skip, self-checked).
+- Guardian suite must be able to go red: `node --test tests/`. The historical count of 75 tests is not a current census; current results require an exact-commit run. WCAG 2.2 AA target size and historical WCAG 2.1 contrast checks are distinct criteria.
 
 ## Open gaps (declared, never hidden)
 
-- EL LÉXICON bridges (45): NO_DATA — cause: enumeration not yet served to the
-  public side; they enter when the lexicon lands.
-- WebLLM CDN exception (piece 04): PENDING audit and documentation.
+- Lexicon bridges (historical count: 45): NO_DATA — public enumeration and current count not reverified; next step: compare canonical Babel registry and served routes.
+- Historical WebLLM CDN exception (piece 04): current applicability NO_DATA (network behavior not remeasured). Consult SECURITY.md and verify actual requests before claiming zero external requests.
 - ENERGY_BUDGET.md (piece 05): NO_DATA watts sensor — cause: sensor not exposed.
