@@ -84,6 +84,23 @@ async function main() {
 
   // Landing: off, one press on (welcome spoken, choice kept).
   await ir('/');
+  // The focused skip link must be above the scrollable intro, including narrow screens.
+  medidas.skipFocus = [];
+  for (const width of [320, 360, 420]) {
+    await cmd('Emulation.setDeviceMetricsOverride', { width, height: 568, deviceScaleFactor: 1, mobile: true });
+    const m = await ev(`(() => {
+      const s = document.querySelector('body.landing-world > .skip');
+      s.focus();
+      const r = s.getBoundingClientRect();
+      const front = document.elementFromPoint(r.left + r.width / 2, r.bottom - 5);
+      const result = { focused: document.activeElement === s, topmost: front === s || s.contains(front) };
+      s.blur();
+      return result;
+    })()`);
+    medidas.skipFocus.push({ width, ...m });
+    ok(m && m.focused && m.topmost, 'landing: focused skip link obscured at width ' + width);
+  }
+  await cmd('Emulation.setDeviceMetricsOverride', { width: 360, height: 716, deviceScaleFactor: 1, mobile: true });
   const preloadedFrame = await untilIframe((m) => m.loaded, 3000); medidas.preloadedIframe = preloadedFrame;
   ok(preloadedFrame.loaded && preloadedFrame.root === null && preloadedFrame.said.length === 0,
     'landing: eager iframe was not ready and silent before opt-in: ' + JSON.stringify(preloadedFrame));
