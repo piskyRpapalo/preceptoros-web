@@ -104,6 +104,7 @@
   "negative_mutations": [
     "actions",
     "top",
+    "compact",
     "lateral",
     "row",
     "targets",
@@ -112,5 +113,9 @@
     "palette",
     "contrast"
   ],
+  "worst_alpha_text_contrast": {
+    "dark": 7.77,
+    "light": 6.62
+  },
   "scope": "prototype only; haptic spy, not physical vibration"
 }
