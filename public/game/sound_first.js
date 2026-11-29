@@ -41,14 +41,15 @@
     if (!el || !el.tagName || !/^(BUTTON|A|INPUT|TEXTAREA|SELECT|SUMMARY)$/.test(el.tagName)) { return ''; }
     var parts = el.childNodes ? Array.prototype.map.call(el.childNodes, function (n) { return String(n.textContent || '').trim(); }).filter(Boolean).join(' · ') : el.textContent;
     var label = el.getAttribute('aria-label') || parts || el.getAttribute('placeholder') || '';
-    var state = el.getAttribute('aria-pressed') === 'true' ? ' · on' : el.disabled ? ' · unavailable' : '';
+    var state = el.disabled ? ' · unavailable' : el.getAttribute('aria-pressed') === 'true' ? ' · on' : '';
     return said(label) + (said(label) ? state : '');
   }
 
   function landing(doc, win, btn) {
     var s = store(win), voice = !!(win.speechSynthesis && win.SpeechSynthesisUtterance);
-    function draw() { var on = isOn(s); btn.setAttribute('aria-pressed', String(on)); btn.textContent = label(on, voice); btn.disabled = !voice; }
+    function draw() { var on = voice && isOn(s); btn.setAttribute('aria-pressed', String(on)); btn.textContent = label(on, voice); btn.disabled = !voice; }
     btn.addEventListener('click', function () {
+      if (!voice) { return; }
       var on = !isOn(s);
       if (!keep(s, on)) { btn.textContent = 'Sound · NO_DATA · this device does not keep the choice'; return; }
       draw();
