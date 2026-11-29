@@ -1,11 +1,11 @@
 // Casos deterministas del MULTIJUGADOR de theGame (auditoria MGNO §3). Los ejecuta atlas/test_atlas.py:
 //     node atlas/mp_cases.mjs              -> una linea JSON: [{caso, ok, detalle}]
 //     node atlas/mp_cases.mjs --muestras   -> objetos de muestra para validarlos contra data/*.json
-// Sin red, sin reloj, sin azar del sistema: identidades de prueba deterministas (mp_firma.mjs).
+// Sin red, sin reloj, sin azar del sistema: identidades de prueba deterministas (multiplayer_test_signatures.mjs).
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { identidad, verificador, cadena, azar } from './mp_firma.mjs';
+import { identidad, verificador, cadena, azar } from './multiplayer_test_signatures.mjs';
 
 const require = createRequire(import.meta.url);
 const K = require('../public/game/canon.js');

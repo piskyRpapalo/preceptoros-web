@@ -54,7 +54,7 @@ Measured CLEAN (English-only): canonical_apex, context_hygiene_guardian, creatio
 ## Census E — remaining file and directory names (D3)
 
 - tests/: hitl_firma.test.mjs (guards the retired hitl_firma.js), aduana_page.test.mjs (guards the /aduana/ route)
-- atlas/: dirs ojo/, legibilidad/, retirados/, propuestas/, puros/ (puros/ is the byte-parity source of served wave_rules.js — visitor_battle asserts equality minus one line; the rename travels with that test), mp_firma.mjs, global_map_recibos.json, lexicon_base_procedencia*.md, DIRECTIVA_V15_ESTADO.md, GUIA_CONTRATO.md, PLAN_APP_PILOTO.md; deferred binaries colonia_edificios/colonia_pagina/paleta_ciclo contact sheets
+- atlas/: dirs ojo/, legibilidad/, retirados/, propuestas/, puros/ (puros/ is the byte-parity source of served wave_rules.js — visitor_battle asserts equality minus one line; the rename travels with that test), multiplayer_test_signatures.mjs, global_map_recibos.json, lexicon_base_procedencia*.md, DIRECTIVA_V15_ESTADO.md, GUIA_CONTRATO.md, PLAN_APP_PILOTO.md; deferred binaries colonia_edificios/colonia_pagina/paleta_ciclo contact sheets
 - config/: pruebas-retiradas.json, sw-huella.txt; docs/: PRUEBA_5_MINUTOS.md, ESTADO.md, NORTE5_LISTA_CONSERVACION.md, acho-estilo-mundo.md, terminal-ejemplo1.html, auditoria/, pruebas-retiradas/
 - data/: atlas_mp_sesion_schema.json, atlas_oferta_schema.json; revision/cerebros/
 

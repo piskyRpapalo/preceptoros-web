@@ -1,8 +1,6 @@
-// preceptoros.org · theGame · IDENTIDADES DE PRUEBA para los casos del multijugador.
-//
-// Claves Ed25519 DETERMINISTAS (la semilla sale del nombre), firma y verificacion con `node:crypto`.
-// Son para las pruebas y nada mas: nunca firman nada de una persona. En la pestana la firma la pone
-// `Identity.firmarTexto(sobres.mensaje(s))` y la verificacion, WebCrypto (`AtlasArmy.verificaWeb`).
+// PreceptorOS multiplayer test identities (historical game fixtures).
+// Deterministic Ed25519 keys derived from a name, signing and verification with node:crypto.
+// Tests only: never sign for a real person. Browser identities use WebCrypto.
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
 
 const PKCS8_ED25519 = Buffer.from('302e020100300506032b657004220420', 'hex');
@@ -23,7 +21,7 @@ export function verificador(texto, firmaHex, claveHex) {
   return verify(null, Buffer.from(texto), k, Buffer.from(firmaHex, 'hex'));
 }
 
-// Una cadena de sobres de una identidad en una sesion: cada llamada es el siguiente `seq`.
+// One identity's envelope chain within a session; each call advances seq.
 export function cadena(S, id, sesion, contenido_v = '2026-10-14.2') {
   let seq = 0, prev = 'genesis';
   return (tipo, cuerpo) => {
@@ -35,7 +33,7 @@ export function cadena(S, id, sesion, contenido_v = '2026-10-14.2') {
   };
 }
 
-// Un `r` de commit-reveal de prueba, determinista (en la pestana sale de crypto.getRandomValues).
+// Deterministic test commit-reveal nonce; browser uses crypto.getRandomValues.
 export function azar(etiqueta) {
   return createHash('sha256').update('azar:' + etiqueta).digest('hex');
 }

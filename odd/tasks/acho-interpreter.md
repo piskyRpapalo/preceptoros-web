@@ -27,7 +27,7 @@ The pieces exist but are spread: the compiler (`bubble_language.js`), the gate (
 | colony frames | `public/game/colony_page.js` · 243; `atlas/puros/colony_page_cases.mjs` · 126 | `colony_page_gate.mjs` | first producer of frames from live state |
 | world state | `public/openworld/state.json` (`preceptoros.openworld-estado/2`): 4 colony nodes, 3 buildings, `units: []`, top `nodes: []` | IC1-IC7 gates | where an agent's frame would be anchored |
 | customs page | `public/assets/aduana_page.js` · 31 | `tests/aduana_page.test.mjs` | sending is **asleep** (registry `NO_DATA`); nothing leaves the page |
-| crab signature | app `cuenta_cangrejo.py` (`ssh-keygen -t ed25519`, `firmar`, `_verify`) + web `atlas/mp_firma.mjs` (node:crypto, deterministic test keys) | `test_cuenta_cangrejo.py`, `tests/hitl_firma.test.mjs` | hands: who wrote the frame |
+| crab signature | app `cuenta_cangrejo.py` (`ssh-keygen -t ed25519`, `firmar`, `_verify`) + web `atlas/multiplayer_test_signatures.mjs` (node:crypto, deterministic test keys) | `test_cuenta_cangrejo.py`, `tests/hitl_firma.test.mjs` | hands: who wrote the frame |
 | `fourier-shapes.js`, `render_seed.js`, `audio-engine-core.js`, `audio-engine-recipes.js` | **not in either repo.** Only in the local quarantine `Cuarentena/TheGame.v1.1/` (outside the repo) (215 / 32 / 169 / 190 lines) | none | see FINDING 3 |
 
 ### Findings (each one a correction of the commission, declared)
