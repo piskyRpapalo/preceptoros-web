@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Get the app · PreceptorOS</title>
-<meta name="description" content="PreceptorOS: a world of waves that runs on your own device. No account, no cloud, no tracking. The map, your crab and the chat live at /openworld/.">
+<meta name="description" content="PreceptorOS: download and update the Android APP, review release fingerprints and platform limits. Local inference is experimental; the public WEB is a separate service.">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
 <link rel="canonical" href="https://preceptoros.org/get-the-app/">
 <meta property="og:title" content="PreceptorOS · get the app">
-<meta property="og:description" content="PreceptorOS: a world of waves that runs on your own device. No account, no cloud, no tracking. The map, your crab and the chat live at /openworld/.">
+<meta property="og:description" content="PreceptorOS: download and update the Android APP, review release fingerprints and platform limits. Local inference is experimental; the public WEB is a separate service.">
 <meta property="og:url" content="https://preceptoros.org/get-the-app/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://preceptoros.org/assets/og-card.png">
@@ -33,7 +33,7 @@ main.guide code{overflow-wrap:anywhere;word-break:break-word}
 <main class="guide">
 <p><a href="/">← PreceptorOS</a></p>
 <h1>Get the app</h1>
-<p class="lead"><strong>PreceptorOS 1.0 for Android is available as a signed native APP.</strong> It includes six panels, the walking crab and a small local model. PreceptorOS 1.1 is not yet a certified release: <code>NO_DATA(app_1_1_release_unverified)</code>. Ubuntu and Windows use historical source installers.</p>
+<p class="lead"><strong>Android 0.3.1 (native APK v22, 25 November 2026) is the public APP download.</strong> The release describes six panels, the walking crab and a bundled small local model. The product label is PreceptorOS 1.0; a PreceptorOS 1.1 release has not been verified: <code>NO_DATA(app_1_1_release_unverified)</code>. Ubuntu and Windows use historical source installers.</p>
 <p class="get-app"><a href="https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v22-20261125/PreceptorOS-android-0.3.1-v22.apk" id="native-app-primary" download type="application/vnd.android.package-archive">Download the native PreceptorOS APP · Android v22 (124 MB)</a></p>
 <p id="native-app-note" role="note">Android: open the signed APK and confirm installation. Previous versions with the same signing certificate can update without uninstalling. Save your node identity inside My node; requesting admission requires your consent and a separate Sovereign approval.</p>
 <p><a href="#update-existing-app">How to update without losing local data</a> · <a href="#doors">Choose your operating system</a></p>
@@ -101,9 +101,9 @@ main.guide code{overflow-wrap:anywhere;word-break:break-word}
 <h2>Before you start</h2>
 <ul>
 <li>You need <code>python3</code> and <code>git</code>. If one is missing, the installer stops and prints the exact command for your system.</li>
-<li>The installer never asks for an administrator password and installs nothing behind your back.</li>
+<li>Review the historical installer and its fingerprint before running it. Its behavior on your system has not been independently verified.</li>
 <li>Ollama is optional. Without it the app remembers, indexes and cleans text, but does not chat.</li>
-<li>8 GB of memory is enough for a small model. No graphics card is needed.</li>
+<li>Memory and accelerator requirements depend on the selected model and device. A universal 8 GB minimum has not been established.</li>
 <li>The installer's messages are in Spanish for now.</li>
 </ul>
 <h2 id="steps">Ubuntu / Linux · historical v1.3 source installer</h2>
@@ -117,7 +117,7 @@ main.guide code{overflow-wrap:anywhere;word-break:break-word}
 <h2 id="windows">Windows · historical v1.3 source installer</h2>
 <p><strong>NO_DATA(windows_install_E2E_unverified)</strong>. Review the PowerShell script and verify its fingerprint before running it.</p>
 <ol>
-<li>Download <a href="https://github.com/piskyRpapalo/PreceptorOS/releases/download/v1.3/install.ps1">install.ps1</a>. It has never been run: if it fails, the exact message is useful.</li>
+<li>Download <a href="https://github.com/piskyRpapalo/PreceptorOS/releases/download/v1.3/install.ps1">install.ps1</a>. Execution was not verified in the historical test record below. If it fails, keep the exact message.</li>
 <li>Check its fingerprint. <code>Get-FileHash install.ps1</code> must print<br><code class="sha" data-asset="install.ps1">b10d7b8ade7ea0f301fd325336ae97dba6fd954786956703a3c1c6a80641f19b</code></li>
 </ol>
 <h2>Android native release</h2>
@@ -126,12 +126,12 @@ main.guide code{overflow-wrap:anywhere;word-break:break-word}
 <p class="get-app"><a href="/aduana/">Next: create a node</a></p>
 <h2 id="first-steps">Later at home · Companion and your own model</h2>
 <p id="companion-path"><strong>Create Companion · docs-only human-reviewed PR.</strong> <a href="https://github.com/piskyRpapalo/preceptoros-companion/blob/main/CONTRIBUTING.md">Read CONTRIBUTING</a> · <a href="https://github.com/piskyRpapalo/preceptoros-companion/tree/main/companions/template">Open the companion template</a>.</p>
-<p><a href="https://github.com/piskyRpapalo/preceptoros-companion" target="_blank" rel="noopener noreferrer">Later at home: join as a Companion · bring your own project and agent</a>. Read the public GUIDE and CONTRIBUTING files, prepare a human-owned declaration with measurements (or NO_DATA), and submit a docs-only PR. No Hexelion account is required. An accepted declaration does not authenticate an agent, grant permissions, or publish a live OpenWorld node: <code>NO_DATA(world_publication_not_verified)</code>.</p>
+<p><a href="https://github.com/piskyRpapalo/preceptoros-companion" target="_blank" rel="noopener noreferrer">Later at home: join as a Companion · bring your own project and agent</a>. Read the public GUIDE and CONTRIBUTING files, prepare a human-owned declaration with measurements (or NO_DATA), and submit a docs-only PR. No access to a private service is required for this contribution. An accepted declaration does not authenticate an agent, grant permissions, or publish a live OpenWorld node: <code>NO_DATA(world_publication_not_verified)</code>.</p>
 <p>Each link below opens one place of the map; in the Android app the same four are a long press on its icon. A link only opens and fills: you press Send or Play yourself.</p>
 <ul class="first-steps">
 <li><a href="/openworld/?go=help">Help and the missions waiting</a>: the embers beside buildings are missions; tap one to open its card.</li>
-<li><a href="/openworld/?go=chat">Public chat</a>: text only, no account, erased within 24 hours.</li>
-<li><a href="/openworld/?go=guide">The guide on this device</a>: it downloads once and answers offline.</li>
+<li><a href="/openworld/?go=chat">Public chat</a>: text only; current retention enforcement and account requirements have not been independently verified.</li>
+<li><a href="/openworld/?go=guide">The guide on this device</a>: offline behavior depends on the installed assets and has not been independently verified here.</li>
 <li><a href="/openworld/?go=hexelion">The rack assistant</a> (model and sources not yet verified): start a visit first; it advises and never signs.</li>
 <li><a href="/openworld/?go=building&amp;id=agora">The Agora</a>, <a href="/openworld/?go=building&amp;id=coliseum">the Coliseum</a>, <a href="/openworld/?go=building&amp;id=workshop">the Workshop</a>: a building's card, straight away.</li>
 </ul>
@@ -145,7 +145,7 @@ main.guide code{overflow-wrap:anywhere;word-break:break-word}
 </ul>
 <h2>What has been tested</h2>
 <table class="pruebas"><thead><tr><th>System</th><th>State</th><th>Detail</th></tr></thead><tbody><tr data-asset="install.sh" data-estado="PROBADO"><td>Linux</td><td>Tested</td><td>Run end to end on 2026-08-31 on the development node, with an isolated home.</td></tr><tr data-asset="install.sh" data-estado="NO_PROBADO"><td>macOS</td><td>Not tested</td><td>The Homebrew branch is written and reviewed, but there is no Mac in the rack.</td></tr><tr data-asset="install.ps1" data-estado="NO_PROBADO"><td>Windows</td><td>Not tested</td><td>Reviewed line by line, never run: there is no Windows machine in the rack.</td></tr><tr data-asset="INSTALACION_ANDROID.md" data-estado="NO_DATA"><td>Android · Termux</td><td>NO_DATA</td><td>The older Termux guide is separate; native Android v7 was installed and tested on one device. Four external Android installs remain NO_DATA.</td></tr></tbody></table>
-<details class="tech"><summary>Technical details</summary><p>This page is written from the release card the web serves (<a href="/release.json">release.json</a>, measured 2026-09-13 · seal STALE: measured 2026-09-13; fingerprints re-checked 2026-10-26; install tests not re-run on a fleet device since). Its fingerprints match the live v1.3 release (re-checked 2026-10-26). The native Android v7 release is verified separately on 2026-11-19; desktop v1.3 metadata remains historical. Release page: <a href="https://github.com/piskyRpapalo/PreceptorOS/releases/tag/v1.3">piskyRpapalo/PreceptorOS v1.3</a>. Manifest sha256: <code class="sha">75619007eb1b4c923f4299a754a436dcffa6e471f4d4f11b284351b752abaa7f</code></p></details>
+<details class="tech"><summary>Technical details</summary><p>This page is written from the release card the web serves (<a href="/release.json">release.json</a>, measured 2026-09-13 · seal STALE: measured 2026-09-13; fingerprints re-checked 2026-10-26; install tests not re-run on a fleet device since). Its fingerprints match the live v1.3 release (re-checked 2026-10-26). The native Android v7 release has a separate historical verification dated 2026-11-19. The v22 release information appears above; this desktop v1.3 metadata is historical and does not establish current installation or inference success. Release page: <a href="https://github.com/piskyRpapalo/PreceptorOS/releases/tag/v1.3">piskyRpapalo/PreceptorOS v1.3</a>. Manifest sha256: <code class="sha">75619007eb1b4c923f4299a754a436dcffa6e471f4d4f11b284351b752abaa7f</code></p></details>
 </main>
 <script src="/assets/pwa.js"></script>
 <script src="/game/launch_gate.js"></script>
