@@ -1,4 +1,4 @@
-# LANGUAGES — the dated matrix of the nine languages
+# LANGUAGES — historical nine-language matrix (October 2026)
 
 **RE-CLASSIFIED · 2026-11-04 (corte D, 2026-10-28):** the game text files
 (`public/atlas-<code>.json`) and the game loader
@@ -9,8 +9,7 @@ the precache). The matrix below is kept as a dated measure of what the
 nine portals served on 2026-10-19 (base `eac293d`). Piece P10 of the
 ideas18oct specification, in its time.
 
-*(ES: la matriz verificable de las 9 lenguas; la vigila el caso C8. Si una fila
-miente, el gate se pone rojo.)*
+**Reading note · 2026-11-29:** this historical matrix is not the current language inventory. The original C8 check belongs to the retired game; the retirement guard is described below.
 
 ## Matrix — dated measure kept as history (game text measured 2026-10-19, base `eac293d`; portals 2026-10-25)
 
