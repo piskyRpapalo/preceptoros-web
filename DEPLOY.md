@@ -55,7 +55,7 @@ Measured culprit (sonda v2 reading, 2026-10-25): the Cloudflare **Web Analytics 
 
 ## Rollback boundary
 
-The checked-in deploy workflow has no rollback input, artifact selector, or rollback job; `wrangler.jsonc` declares only the Worker name, compatibility date, and static asset directory. Therefore this repository does **not** establish a rollback procedure. Prior-version selection and platform rollback behavior are **NO_DATA**, cause: not configured or evidenced by these files. Do not invent a rollback command or redeploy an unmeasured tree. The Sovereign must obtain a separately measured and authorized rollback procedure before treating rollback as available.
+The checked-in deploy workflow has no rollback input, artifact selector, or rollback job; `wrangler.jsonc` declares the Worker entry point, compatibility date, static asset directory and binding, build guard, and a service binding (source checked 2026-11-29). Therefore this repository does **not** establish a rollback procedure. Prior-version selection and platform rollback behavior are **NO_DATA**, cause: not configured or evidenced by these files. Do not invent a rollback command or redeploy an unmeasured tree. The Sovereign must obtain a separately measured and authorized rollback procedure before treating rollback as available.
 
 ## Receipt
 
