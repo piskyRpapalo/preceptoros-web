@@ -151,9 +151,9 @@ async function main() {
   // A 156 MB APK cannot be relied on as a public static Cloudflare asset.
   // The observed local Worker route returned 404 in production on 2026-11-20.
   // Both visible CTAs must go directly to the official signed GitHub Release.
-  const native = 'https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v22-20261125/PreceptorOS-android-0.3.1-v22.apk';
+  const native = 'https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v24-20261130/PreceptorOS-android-0.3.1-v24.apk';
   const pinned = medida.guia.nativeRoute === native && medida.guia.nativeDoorRoute === native &&
-    medida.guia.nativeSha === 'd29482b6247f95f2003ffa9ad6285affcac54ed1d7395a7f5807ef131196529d';
+    medida.guia.nativeSha === 'f0ba5f9349231310514c83a91ba2410df8e0420494182940be9bf6adf0fd2a09';
   ok(medida.guia.bajas + (pinned ? 1 : 0) >= 3 && medida.guia.huellas >= 2 && medida.guia.filas >= 4,
     '/get-the-app/ lost direct verified GitHub Release, fingerprints or test table');
   ok(!/\bundefined\b|\bNaN\b/.test(medida.guia.texto), 'missing value shown on /get-the-app/');

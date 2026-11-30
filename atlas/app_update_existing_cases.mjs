@@ -21,7 +21,7 @@ test('WEB offers update instructions as an ordinary accessible link', () => {
 });
 
 test('native APP download stays distinct from the legacy OpenWorld TWA', () => {
-  assert.match(html, /The native Android v22 APK in door A has package <code>org.preceptoros.app<\/code>/);
+  assert.match(html, /The native Android v24 APK in door A has package <code>org.preceptoros.app<\/code>/);
   assert.match(html, /id="door-openworld"/);
   assert.match(html, /Historical OpenWorld TWA/);
   assert.match(html, /not a current APP download/);
