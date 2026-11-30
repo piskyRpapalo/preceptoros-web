@@ -67,7 +67,8 @@ async function probe() {
   // One message on the map (Sovereign, 2026-11-23): while the first adventure's card speaks, the result is written
   // inside it (#fa-news) instead of a second box; either place counts, as long as it is seen inside the scene.
   const fa=q('#fa'), fan=q('#fa-news'), inCard=!!fa&&!fa.hidden&&!!fan&&fan.textContent.includes('Visit started');
-  const talkBox=inCard?rect(fa):talk?rect(talk):null;
+  // Human Experience (2026-11-30): the Preceptor's box opens in the central panel; on the map his sign is the «!».
+  const bang=q('#sh-bang'), talkBox=bang&&!bang.hidden?rect(bang):inCard?rect(fa):talk?rect(talk):null;
   const talkStyle=talk&&getComputedStyle(talk);
   const pop=inCard || (!!talk && !!line && line.textContent.includes('Visit started') &&
     talkStyle.visibility!=='hidden' && talkStyle.display!=='none');

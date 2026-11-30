@@ -1,0 +1,77 @@
+/* OpenWorld Human Experience shell (ow_shell.js, Sovereign 2026-11-30). Joyero colours of beauty_hud.css only (--bh-*).
+   One central area between the two bars for every panel (Chat: the whole width); nothing floats on the map; the
+   controller has two large oval grips and a prominent centre. 44 px targets; forced colours; reduced motion. */
+html.sh{--sh-t:64px;--sh-b:150px}
+/* every panel: the same place, the same frame */
+html.sh :is(#voices.map-voices,#settings-sheet,#building-sheet,#stage>.tb-menu,#online-panels,.sh-panel){position:fixed!important;top:var(--sh-t)!important;bottom:var(--sh-b)!important;left:max(6px,calc(50% - 460px))!important;right:max(6px,calc(50% - 460px))!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;transform:none!important;z-index:30;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;border:2px solid var(--bh-line)!important;border-radius:16px!important;background:var(--bh-paper)!important;color:var(--bh-ink);box-shadow:0 4px 0 var(--bh-line)!important}
+html.sh :is(#voices.map-voices,#settings-sheet,#building-sheet,#stage>.tb-menu,.sh-panel)[hidden]{display:none!important}
+html.sh #online-panels:not(:has(>:not([hidden]))){display:none!important}
+html.sh #online-panels>*{position:static!important;inset:auto!important;width:auto!important;max-width:none!important;margin:0 0 8px!important;transform:none!important}
+html.sh #voices.map-voices[data-active-category=Communication]{left:0!important;right:0!important;border-radius:0 0 16px 16px!important;border-top:0!important}
+html.sh #stage>.tb-menu{display:flex;flex-direction:column;gap:8px;padding:12px}
+html.sh #stage>.tb-menu .tb-row,html.sh .sh-row{min-height:48px;width:100%;padding:0 14px;border:1px solid var(--bh-line);border-radius:10px;background:var(--bh-sel);color:var(--bh-ink);font:650 .95rem/1.2 system-ui,sans-serif;text-align:left}
+/* the shell's own panels */
+html.sh .sh-panel{display:flex;flex-direction:column;padding:0}
+html.sh .sh-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--bh-line);background:var(--bh-paper)}
+html.sh .sh-head h2{flex:1 1 auto;margin:0;font:700 1.05rem/1.2 system-ui,sans-serif;color:var(--bh-ink)}
+html.sh .sh-head button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--bh-line);border-radius:10px;background:transparent;color:var(--bh-ink);font:650 .9rem system-ui,sans-serif}
+html.sh .sh-face{width:48px;height:48px;border-radius:50%;border:2px solid var(--bh-accent);image-rendering:pixelated;background:var(--bh-sel)}
+html.sh .sh-body{display:flex;flex-direction:column;gap:10px;padding:12px 14px 16px;font:500 .95rem/1.45 system-ui,sans-serif;color:var(--bh-ink)}
+html.sh .sh-body p{margin:0}
+html.sh .sh-live{color:var(--bh-muted);font-size:.85rem}
+html.sh .sh-body .tb-quests button,html.sh #sh-tut button{min-height:44px;min-width:44px}
+/* the Preceptor's panel holds his card and box: no more floating over the map */
+html.sh #sh-pre #fa,html.sh #sh-pre #preceptor-talk{position:static!important;inset:auto!important;left:auto!important;top:auto!important;width:auto!important;max-width:none!important;margin:0!important;transform:none!important;visibility:visible!important;box-shadow:none!important}
+html.sh #sh-pre #fa:not([hidden]){display:block!important}
+html.sh #sh-pre #preceptor-talk.pt-min .pt-row{display:flex}
+html.sh #sh-pre #preceptor-talk .pt-line>span{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
+html.sh #sh-pre #preceptor-talk::after{display:none}
+html.sh .sh-bang{position:fixed;z-index:29;top:calc(var(--sh-t) + 6px);left:max(10px,calc(50% - 452px));width:52px;height:52px;min-width:44px;min-height:44px;padding:0;border:3px solid var(--bh-paper);border-radius:50%;background:var(--affe58a);color:var(--a1d1b26);font:900 1.7rem/1 system-ui,sans-serif;box-shadow:0 3px 0 var(--bh-line)}
+html.sh .sh-bang[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){html.sh .sh-bang:not([hidden]){animation:sh-call 1.6s ease-in-out 3}@keyframes sh-call{50%{transform:scale(1.12)}}}
+/* notices that floated on the map: still in their live regions, quiet for the eye (kept in Events) */
+html.sh #stage>#online-actions{display:none!important} /* its Players and Nodes toggles live on in the top bar's Players/Nodes entry */
+/* the egg's gestation: one small pill under the top bar, on the right, only while an egg exists (gestation_toast.js owns its clock) */
+html.sh #stage>#gestation#gestation{position:fixed;top:calc(var(--sh-t) + 8px);left:auto;right:max(10px,calc(50% - 452px));z-index:28;max-width:calc(100% - 96px);transform:none;border-color:var(--bh-line);background:var(--bh-paper);color:var(--bh-ink)}
+html.sh :is(#ow-brief,#ow-coords,.sh-quiet){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;padding:0!important;border:0!important}
+/* Tutorial: its state and choices at the top of the Tutorial panel; Skip tutorial lives only here */
+html.sh #voices:not([data-active-category=Welcome]) #sh-tut,html.sh #sh-chan[hidden]{display:none!important}
+html.sh #sh-tut{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:10px;border:1px solid var(--bh-line);border-radius:12px}
+html.sh #sh-tut .sh-live{flex:1 0 100%}
+html.sh #sh-tut button{padding:0 14px;border:1px solid var(--bh-line);border-radius:10px;background:var(--bh-sel);color:var(--bh-ink);font:650 .9rem system-ui,sans-serif;width:auto}
+html.sh #sh-tut button[hidden]{display:none}
+/* Chat: one choice of channel (Public · Guide); Radio and Echoes are named when they play here */
+html.sh #map-communication.tb>select{display:none!important}
+html.sh #sh-chan{display:flex;gap:6px;align-items:center;margin:0 0 8px;padding:0 4px}
+html.sh #sh-chan button{min-height:44px;padding:0 14px;border:1px solid var(--bh-line);border-radius:999px;background:transparent;color:var(--bh-ink);font:650 .9rem system-ui,sans-serif}
+html.sh #sh-chan button[aria-pressed=true]{border-color:var(--bh-accent);background:var(--bh-sel)}
+html.sh #sh-chan .sh-other{padding:0 10px;border-radius:999px;border:1px dashed var(--bh-accent);font:650 .85rem/2.2 system-ui,sans-serif}
+html.sh #sh-chan .sh-other[hidden]{display:none}
+/* top bar: Lore, Quest and the Players/Nodes chip join the five words */
+html.bh.sh #stage #map-communication.tb{max-width:980px}
+html.sh #map-communication #tb-lore{--tb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5c3-1.5 6-1.5 8.2.3V20c-2.2-1.6-5.2-1.6-8.2 0zM21 5c-3-1.5-6-1.5-8.2.3V20c2.2-1.6 5.2-1.6 8.2 0z'/%3E%3C/svg%3E")}
+html.sh #map-communication #tb-quest{--tb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 2h2v20H5zM8 3h11l-2.5 4.5L19 12H8z'/%3E%3C/svg%3E")}
+html.sh #map-communication #tb-pn{--tb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='8' cy='8' r='3.4'/%3E%3Cpath d='M2 20c0-4 2.7-6.5 6-6.5s6 2.5 6 6.5z'/%3E%3Cpath d='M17 5l4 2.3v4.6L17 14.2l-4-2.3V7.3z'/%3E%3C/svg%3E")}
+html.bh.sh #stage #map-communication.tb #tb-pn::after{font-size:9.5px;line-height:1.15;white-space:pre-line}
+html.sh #map-communication .sh-dot{position:absolute;top:1px;right:calc(50% - 22px);width:18px;height:18px;padding:0;border-radius:9px;background:var(--affe58a);color:var(--a1d1b26);font:900 13px/18px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bh-paper)}
+html.sh #map-communication .sh-dot[hidden]{display:none}
+/* Settings: the APP's quiet list, without the coloured illustrations on the left */
+html.sh #settings-sheet :is(.ag-fig,.ag-glyph){display:none!important}
+html.sh #settings-sheet .bs-card{--gp-svg:none!important;background:var(--bh-sel)!important;border:1px solid var(--bh-line)!important;border-radius:10px!important;box-shadow:none!important;color:var(--bh-ink)!important;padding-left:14px!important}
+/* the controller: two large oval grips, a prominent centre (Camera · Army · Places · Tutorial · Move) */
+html.bh.sh #gamepad{--bh-stick:clamp(54px,15.5vw,104px);gap:6px;padding:8px 8px 10px;border-radius:36px 36px 56px 56px/28px 28px 72px 72px}
+html.bh.sh #gamepad :is(#view-joystick,#character-joystick){gap:14px;width:calc(var(--bh-stick) + 26px);padding:14px 0 12px;border:2px solid var(--bh-line);border-radius:50%;background:var(--bh-sel);place-content:center;box-shadow:inset 0 -6px 0 var(--bh-paper)}
+html.bh.sh #gamepad .gp-mid.ag-face{gap:8px}
+html.bh.sh #gamepad .gp-mid.ag-face :is(.gp-b,.cats button){max-width:92px;min-height:68px;padding-top:34px;border-radius:16px}
+html.bh.sh #gamepad .gp-mid.ag-face :is(.gp-b,.cats button):not(#gp-play,[data-fa-next]){border:2px solid var(--bh-line);background:var(--bh-sel)}
+html.bh.sh #gamepad .gp-mid.ag-face button[data-name][data-name]::before{inset:8px auto auto calc(50% - 13px);width:26px;height:26px}
+html.bh.sh #gamepad .gp-mid.ag-face button[data-name][data-name]::after{font-size:clamp(10px,2.9vw,12px);letter-spacing:-.01em;white-space:nowrap;overflow-wrap:normal}
+html.bh.sh #gamepad .gp-mid.ag-face :is(.gp-b,.cats button){padding-left:0;padding-right:0}
+html.bh.sh #gamepad .gp-mid.ag-face #gp-play{order:1}html.bh.sh #gamepad .gp-mid.ag-face [data-cat=Army]{order:2}html.bh.sh #gamepad .gp-mid.ag-face [data-cat=Profile]{order:3}html.bh.sh #gamepad .gp-mid.ag-face #gp-town{order:4}html.bh.sh #gamepad .gp-mid.ag-face [data-cat=Welcome]{order:5}html.bh.sh #gamepad .gp-mid.ag-face>.cats:not(.bh-tut){order:2!important}html.bh.sh #gamepad .gp-mid.ag-face>.bh-tut{order:5!important}
+/* one row, not acho_grammar's 3×3 face: Army · Places · Tutorial (Play first while it is the contextual primary) */
+html.bh.sh #gamepad .gp-mid.ag-face{display:flex!important;flex-wrap:nowrap;align-items:center;justify-content:center;align-self:center;grid-template:none!important}
+html.bh.sh #gamepad .gp-mid.ag-face .cats{display:flex!important;gap:8px;flex:0 1 auto;align-self:stretch;align-items:center;grid-area:auto!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+html.bh.sh #gamepad .gp-mid.ag-face :is(.gp-b,.cats button){grid-area:auto!important;flex:0 0 auto;width:clamp(46px,13.2vw,92px)!important;margin:0!important;translate:none!important;transform:none!important}
+html.bh.sh #gamepad .gp-mid.ag-face :is(.gp-b,.cats button)[hidden]{display:none!important}
+html.sh :is(.sh-panel,#sh-chan,#sh-tut) :focus-visible,html.sh .sh-bang:focus-visible{outline:3px solid var(--bh-accent);outline-offset:2px}
+@media (forced-colors:active){html.sh :is(.sh-panel,.sh-head,#sh-tut,#sh-chan button,.sh-row){background:Canvas;color:CanvasText;border-color:CanvasText}html.sh .sh-bang,html.sh .sh-dot{background:Highlight;color:HighlightText;border-color:CanvasText}}

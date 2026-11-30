@@ -91,9 +91,10 @@ async function main() {
     ok(m.top.b <= m.stage.t && m.stage.b <= m.gp.t && m.gp.b <= m.alto, n + ': the pieces are not stacked top, map, gamepad inside the window');
     ok(m.stage.h >= m.alto * 0.5, n + ': the map does not take the space: ' + m.stage.h + ' of ' + m.alto);
     ok(m.order, n + ': the gamepad is not pan stick, buttons, character stick');
-    // Beauty Master HUD (2026-11-29): five words on top, the account row below (Army and Crab join once a visit exists).
+    // Human Experience (Mesa #62, 2026-11-30): seven words on top in the approved order, the last one the Players/Nodes
+    // chip with its two counts («?» when not measured); the account row below (Army joins once a visit exists).
     ok(m.mid.length >= 2, n + ': the gamepad row has fewer than 2 account buttons: ' + JSON.stringify(m.mid));
-    ok(m.words.join() === 'Tutorial,Chat,Audio,Events,Settings', n + ': the top bar does not read Tutorial · Chat · Audio · Events · Settings: ' + JSON.stringify(m.words));
+    ok(m.words.slice(0, 6).join() === 'Lore,Chat,Audio,Quest,Events,Settings' && m.words.length === 7 && /^Players (\d+|\?)\\a Nodes (\d+|\?)$/.test(m.words[6]), n + ': the top bar does not read Lore · Chat · Audio · Quest · Events · Settings · Players/Nodes: ' + JSON.stringify(m.words));
     ok(m.small.length === 0, n + ': gamepad controls under 44 px: ' + JSON.stringify(m.small));
     ok(m.sinEspectro.length === 0, n + ': gamepad controls without an Acho spectrum: ' + JSON.stringify(m.sinEspectro));
     // Decree 2026-11-07, fulfilled 2026-11-08: the right stick is born with the character (the visitor's crab) and walks it.
