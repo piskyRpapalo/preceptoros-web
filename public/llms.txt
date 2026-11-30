@@ -39,7 +39,7 @@ Anything deeper is NO_DATA, cause: beyond declared depth.
 
 ## Live site
 
-- [preceptoros.org](https://preceptoros.org): the served site. English. Historical test snapshot 2026-11-02: 81 passing, 1 skipped out of 82. Current source/served parity and test counts require fresh evidence; see /counters.json and repository CI.
+- [preceptoros.org](https://preceptoros.org): the served site. English. Historical test snapshot 2026-11-02: 82 web tests: 81 passing and 1 skipped. Current source/served parity and test counts require fresh evidence; see /counters.json and repository CI.
 - [Action manifest for visiting AIs](/mcp-manifest.json): a static deep-link inventory, not an MCP server or current end-to-end proof. An AI proposes; the human acts. The design references Regulation (EU) 2024/1689, Article 50; this is not a compliance finding.
 
 ## For AI agents · the local MCP server
