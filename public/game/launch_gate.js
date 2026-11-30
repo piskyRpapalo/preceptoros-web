@@ -29,12 +29,12 @@
     // Pin all three asset facts: direct official Release, digest and bytes.
     // This bypasses a measured 404 on the old same-origin Worker APK route.
     // A plausible-looking third-party URL or fake 64-char digest is NOT enough.
-    var APK_URL = 'https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v22-20261125/PreceptorOS-android-0.3.1-v22.apk';
-    var APK_SHA = 'd29482b6247f95f2003ffa9ad6285affcac54ed1d7395a7f5807ef131196529d';
+    var APK_URL = 'https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v24-20261130/PreceptorOS-android-0.3.1-v24.apk';
+    var APK_SHA = 'f0ba5f9349231310514c83a91ba2410df8e0420494182940be9bf6adf0fd2a09';
     var android = d.android || {}, apk = os === 'android' &&
-      android.version === 'android-mvp-v22-20261125' &&
+      android.version === 'android-mvp-v24-20261130' &&
       android.url === APK_URL && android.sha256 === APK_SHA &&
-      android.bytes === 123685798;
+      android.bytes === 123715732;
     var carril2 = {
       id: 'app', preseleccionado: INSTALADOR[os], clics: apk ? 1 : 2,
       sha256: apk ? android.sha256 : undefined,

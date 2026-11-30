@@ -121,19 +121,19 @@
   "probado": "installed over 1.0.0 on an Android phone (same signature); its four shortcuts registered, 2026-11-09"
  },
  "native": {
-  "version": "android-mvp-v22-20261125",
-  "fecha": "2026-11-25",
-  "que": "Native Android v22 (APP main 56930aa) with bundled local SmolLM2-135M; the Talk runner is built for ARMv8.2+dotprod (no i8mm), so it runs on phones such as the Doogee S110. Public APK verified by HTTPS download SHA-256 on 2026-11-25. On-device answer: measured on Doogee S110 (Talk, this-phone model, no network) on 2026-11-25. Not a node LIVE grant.",
-  "sha256": "d29482b6247f95f2003ffa9ad6285affcac54ed1d7395a7f5807ef131196529d",
-  "bytes": 123685798,
+  "version": "android-mvp-v24-20261130",
+  "fecha": "2026-11-30",
+  "que": "Native Android v24 (APP main 145bf82) with bundled local SmolLM2-135M; the Talk runner is built for ARMv8.2+dotprod (no i8mm), so it runs on phones such as the Doogee S110. Talk first: one thin All row holds the tools; Acho opens screens by voice or text («open Settings»), never actions. Public APK verified by HTTPS download SHA-256 on 2026-11-30. On-device: measured on Doogee S110 on 2026-11-30 (All row, «abre Settings», Talk this-phone model with no network). Not a node LIVE grant.",
+  "sha256": "f0ba5f9349231310514c83a91ba2410df8e0420494182940be9bf6adf0fd2a09",
+  "bytes": 123715732,
   "package": "org.preceptoros.app",
-  "versionCode": 22,
+  "versionCode": 24,
   "publicado": true,
   "estado": "MEDIDO",
   "causa": null,
   "remedio": "Install the signed APK; configure your identity and request owner review explicitly. Aduana approval, provisioning and a fresh heartbeat are separate gates.",
-  "url": "https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v22-20261125/PreceptorOS-android-0.3.1-v22.apk",
-  "source_url": "https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v22-20261125/PreceptorOS-android-0.3.1-v22.apk",
+  "url": "https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v24-20261130/PreceptorOS-android-0.3.1-v24.apk",
+  "source_url": "https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v24-20261130/PreceptorOS-android-0.3.1-v24.apk",
   "certificate_sha256": "16761a1e61376506acf4abdadfdddeb96ff18b4cc80a3d98205c91648e4c010f"
  }
 }
