@@ -11,7 +11,8 @@
   // Pure: kindOf(event) → which pattern an acho:event or a battle result plays, or null.
   function kindOf(e) {
     if (!e) { return null; }
-    if (e.combat) { return e.practice ? null : e.combat.gana === 'asalto' ? 'win' : 'loss'; }
+    // Only a measured result is felt: a draw, an adoption or an unknown outcome is neutral, never a loss.
+    if (e.combat) { var g = e.combat.gana; return e.practice ? null : g === 'asalto' ? 'win' : g === 'defensa' ? 'loss' : null; }
     var k = e.event && e.event.kind; return { 'holding.raid': 'raid', 'holding.lost': 'lost', 'holding.won': 'held', 'building.yours': 'yours' }[k] || null;
   }
   function read() { try { return root.localStorage.getItem(KEY); } catch (x) { return null; } }

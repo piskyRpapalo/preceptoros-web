@@ -37,7 +37,9 @@ const press = (txt) => ev(`(() => { if(${JSON.stringify(txt)}==='Skip tutorial')
 const out = {};
 out.start = await say();
 await clicNodo(); await espera(900); out.enterCabin1 = await say();
-out.skipButtonHeight = await ev(`(() => { const c=document.querySelector('.cats [data-cat=Welcome]');if(c?.getAttribute('aria-pressed')!=='true')c?.click();const b=[...document.querySelectorAll('button')].find(x=>x.textContent==='Skip tutorial'); return b ? b.getBoundingClientRect().height : 0; })()`);
+// The visitor's Skip tutorial control is the one they can SEE (ec5fd11a hid the legacy #joy block; welcome_card
+// keeps one Skip tutorial checkbox). Same 44 px target; a hidden control measures 0 and fails.
+out.skipButtonHeight = await ev(`(() => { const c=document.querySelector('.cats [data-cat=Welcome]');if(c?.getAttribute('aria-pressed')!=='true')c?.click();const b=[...document.querySelectorAll('button, label')].find(x=>x.textContent.trim()==='Skip tutorial'&&x.checkVisibility()); return b ? b.getBoundingClientRect().height : 0; })()`);
 await press('Skip tutorial'); await espera(200); out.afterSkip = await say();
 await clicNodo(); await espera(900); out.enterCabin2 = await say();
 await teclaFlecha('ArrowRight'); await espera(200); out.eastFromCabin = await say();

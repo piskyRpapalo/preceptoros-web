@@ -57,6 +57,9 @@ async function main() {
   const ev = async (e) => (await cmd('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true })).result?.result?.value ?? null;
   const foto = async (n) => { if (CAPTURA) { const g = await cmd('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(CAPTURA, n), Buffer.from(g.result.data, 'base64')); } };
   await cmd('Runtime.enable'); await cmd('Page.enable');
+  // Headless Chrome has no window focus: without this, :focus never matches and a focused skip link
+  // keeps its off-screen rule (same harness setting as objectives_44_browser.mjs).
+  await cmd('Emulation.setFocusEmulationEnabled', { enabled: true });
   await cmd('Emulation.setDeviceMetricsOverride', { width: 360, height: 716, deviceScaleFactor: 1, mobile: true });
 
   const VOZ = `window.__said = []; Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel() {}, speak(u) { window.__said.push(u.text); } } });
