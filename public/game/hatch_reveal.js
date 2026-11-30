@@ -23,10 +23,11 @@
   }
 
   // show(state, say) → opens the reveal for the troop just hatched (state.hatched, visitor_eggs.js); say(text) is told when it cannot.
-  function show(state, say) {
+  // inside (optional): the element to draw in, Army's own section (army_master.js); the result is the reveal's { cierra }.
+  function show(state, say, inside, after) {
     var troop = state && state.hatched;
     if (!troop || !troop.armonicos) { say('NO_DATA: the hatched troop has no harmonics to reveal'); return Promise.resolve(false); }
-    return load().then(function () { root.AtlasRevela.muestra(troop); return true; },
+    return load().then(function () { return root.AtlasRevela.muestra(troop, after, inside) || true; },
       function (e) { say('NO_DATA: the egg-opening animation is unavailable (' + e.message + ')'); return false; });
   }
 

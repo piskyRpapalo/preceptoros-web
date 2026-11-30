@@ -115,11 +115,12 @@
       var lack = [cost.cobre - s.copper > 0 ? (cost.cobre - s.copper) + ' more copper' : '', cost.luz - s.light > 0 ? (cost.luz - s.light) + ' more light' : ''].filter(Boolean);
       button('Summon at the ' + place(tc) + ' · ' + cost.cobre + ' copper' + (cost.luz ? ' + ' + cost.luz + ' light' : '') + (lack.length ? ' · needs ' + lack.join(', ') : ''), 'visitor-summon-' + tc, async function () { var after = await game.summon(tc, true), e = after.eggs[after.eggs.length - 1] || {}; doc.dispatchEvent(new CustomEvent('invocation:signed', { detail: { tc: tc, copper: cost.cobre, seq: e.seq, step: after.step } })); }, s.copper < cost.cobre || s.light < cost.luz);
     });
+    // Army Master (2026-11-30): this stays the one hatch; the reveal is shown inside Army (army_master.js), never over the map.
     // Q-06 (Sovereign, 2026-11-08): no «sign for adoption» step. The call was the consent: a ready egg hatches by itself and its
     // wave goes straight to the army (still signed with the visit key in visitor_eggs.js, so the chain stays verifiable).
     s.eggs.forEach(function (egg) {
       line('Egg ' + egg.seq + (egg.ready ? ' · hatching into your army' : ' · gestating, hatches in ' + egg.remaining + ' s'));
-      if (egg.ready && !hatching[egg.seq]) { hatching[egg.seq] = true; game.hatch(egg.seq, true).then(function (after) { var R = root.AtlasHatchReveal; if (R) { R.show(after, function (t) { status.textContent = t; }); } if (!waiting) { render(); } }, function (e) { hatching[egg.seq] = false; status.textContent = 'NO_DATA: ' + e.message; }); }
+      if (egg.ready && !hatching[egg.seq]) { hatching[egg.seq] = true; game.hatch(egg.seq, true).then(function (after) { var R = root.AtlasHatchReveal; if (root.AtlasArmyMaster) { box.dispatchEvent(new CustomEvent('visitor:hatched', { detail: { state: after } })); } else if (R) { R.show(after, function (t) { status.textContent = t; }); } if (!waiting) { render(); } }, function (e) { hatching[egg.seq] = false; status.textContent = 'NO_DATA: ' + e.message; }); }
     });
     s.chronicle.forEach(function (e) { line('Invocation ' + e.seq + ' · ' + e.tc + ' · seal ' + e.sello + ' · ' + e.rareza); });
     button('End this visit', 'visitor-end', function () { game.end(); box.dispatchEvent(new Event('visitor:end')); game = null; account = null; });

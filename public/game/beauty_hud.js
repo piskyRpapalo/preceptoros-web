@@ -26,6 +26,7 @@
     word(talk, 'Chat'); word(doc.getElementById('tb-sound'), 'Audio'); word(echo, 'Events'); word(help, 'Tutorial'); word(set, 'Settings');
     doc.documentElement.classList.add('bh');
     if (!doc.getElementById('sh-js')) { var sh = doc.createElement('script'); sh.id = 'sh-js'; sh.src = '/game/ow_shell.js'; doc.head.appendChild(sh); } // Human Experience shell
+    if (!doc.getElementById('am-js')) { var am = doc.createElement('script'); am.id = 'am-js'; am.src = '/game/army_master.js'; doc.head.appendChild(am); } // Army Master
     return true;
   }
   function start() {

@@ -30,13 +30,17 @@
   }
   function paint() {
     var t = now(), live = eggs.filter(function (e) { return !done[e.seq]; });
-    if (!live.length) { if (timer) { root.clearInterval(timer); timer = 0; } if (!gone) { pill.hidden = true; } return; }
+    if (!live.length) { if (timer) { root.clearInterval(timer); timer = 0; } if (!gone) { pill.hidden = true; } signal(); return; }
     var e = live.reduce(function (a, b) { return a.end <= b.end ? a : b; }), left = (e.end - t) / 1000;
     pill.hidden = false; pill.dataset.state = left > 0 ? 'gestating' : 'term';
     ring.style.strokeDasharray = share(left, e.total) + ' 100';
     words.textContent = line(e, left) + (live.length > 1 ? ' · +' + (live.length - 1) : '');
     if (left <= 0) { done[e.seq] = true; tell('Egg ' + e.seq + ' came to term: it hatches into your army.', 'term'); if (box) { box.dispatchEvent(new root.CustomEvent('visitor:tick')); } }
+    signal();
   }
+  // view() → this clock's eggs as read by others (Army Master, 2026-11-30): one clock, never a second timer. Pure read.
+  function view() { var t = now(); return eggs.map(function (e) { var left = Math.max(0, (e.end - t) / 1000); return { seq: e.seq, tc: e.tc, left: left, share: done[e.seq] ? 100 : share(left, e.total), words: done[e.seq] ? e.tc + ' · hatching…' : line(e, left) }; }); }
+  function signal() { if (box && root.CustomEvent) { box.dispatchEvent(new root.CustomEvent('gestation:paint')); } } // once per paint: listeners read view()
   function render(ev) {
     var s = ev.detail && ev.detail.state; if (!s || !pill || !Array.isArray(s.eggs)) { return; }
     var t = now(), was = eggs.map(function (e) { return e.seq; });
@@ -66,7 +70,7 @@
   if (root.document && root.document.getElementById) {
     if (root.document.readyState === 'loading') { root.document.addEventListener('DOMContentLoaded', function () { mount(root.document); }); } else { mount(root.document); }
   }
-  var api = { clock: clock, share: share, line: line, EGG: EGG };
+  var api = { clock: clock, share: share, line: line, EGG: EGG, view: view };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasGestation = api;
 })(typeof window !== 'undefined' ? window : globalThis);

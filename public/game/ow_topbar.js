@@ -72,14 +72,15 @@
   // wears a «!» and says it (Quest leaves Events, Sovereign 2026-11-30). Zero is measured; without a visit it is zero too.
   function ready() {
     var n = [].filter.call(doc.querySelectorAll('#voices section.quests button, #visitor-beacon'), function (b) { return !b.disabled; }).length, e = doc.getElementById('tb-quest'); if (!e) { return n; }
-    var was = e.dataset.ready || '0'; e.dataset.ready = String(n); e.setAttribute('aria-label', 'Quest · missions and resources' + (n ? ' · ' + n + ' ready to claim' : ' · none ready'));
+    var was = e.dataset.ready || '0'; if (was === String(n)) { return n; } // unchanged: write nothing (each write is a mutation)
+    e.dataset.ready = String(n); e.setAttribute('aria-label', 'Quest · missions and resources' + (n ? ' · ' + n + ' ready to claim' : ' · none ready'));
     if (n > +was) { var l = doc.getElementById('tb-line'); if (l) { l.textContent = n + ' ready to claim · in Quest'; } }
     return n;
   }
   function pass() { mount(); share(); ready(); }
   if (doc && doc.head && !doc.getElementById('tb-css')) { var l = el('link', { id: 'tb-css', rel: 'stylesheet', href: '/game/ow_topbar.css' }); doc.head.appendChild(l); }
   if (doc && doc.head && !doc.getElementById('bh-js')) { doc.head.appendChild(el('script', { id: 'bh-js', src: '/game/beauty_hud.js' })); } // Beauty Master HUD (beauty_hud.js)
-  if (doc && root.MutationObserver) { var q = false; new root.MutationObserver(function () { if (q) { return; } q = true; root.requestAnimationFrame(function () { q = false; pass(); }); }).observe(doc.body, { childList: true, subtree: true }); pass(); }
+  if (doc && root.MutationObserver) { var q = false; new root.MutationObserver(function (l) { if (q || l.every(function (m) { return m.target.closest && m.target.closest('#map-h'); })) { return; } q = true; root.requestAnimationFrame(function () { q = false; pass(); }); }).observe(doc.body, { childList: true, subtree: true }); pass(); }
   var api = { MENUS: MENUS, vline: vline, ready: ready, quests: quests };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasTopBar = api;

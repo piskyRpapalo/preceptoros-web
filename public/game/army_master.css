@@ -1,0 +1,35 @@
+/* Army Master (Mesa #62 #7292254414): Gestation → Summon → Workshop → My Waves inside the one Army panel. Joyero
+   colours only (beauty_hud / ow_shell variables); no raw colours. Animations run only while Army is on screen. */
+html.am-open #stage > #gestation#gestation { display: none !important; } /* one clock on screen: the panel's, not the pill */
+#am-gest[hidden] { display: none; }
+#am-gest { margin: 0 0 10px; padding: 8px 10px; border: 2px solid var(--bh-line); border-radius: 14px; background: var(--bh-paper); color: var(--bh-ink); }
+#am-gest h3 { margin: 0 0 6px; font-size: 1rem; }
+.am-eggs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.am-egg { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px 4px 4px; border-radius: 999px; border: 2px solid var(--bh-line); font: 700 .9rem/1.2 ui-monospace, monospace; }
+.am-egg svg { width: 36px; height: 36px; flex: none; transform-origin: 50% 90%; }
+.am-egg .am-shell { fill: var(--bh-paper); stroke: var(--bh-line); stroke-width: 1.6; }
+.am-egg .am-ring { fill: none; stroke: var(--bh-accent); stroke-width: 2.2; stroke-linecap: round; transition: stroke-dasharray .9s linear; }
+@media (prefers-reduced-motion: no-preference) {
+  html.am-open .am-egg svg { animation: am-rock 2.4s ease-in-out infinite; }
+}
+@keyframes am-rock { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.am-hatch:empty { display: none; }
+.am-hatch .revela.inline { position: relative; inset: auto; z-index: auto; height: min(62dvh, 460px); margin-top: 8px; border-radius: 12px; overflow: hidden; }
+.am-hatch .revela.inline .revela-pie { max-height: 40%; }
+.am-note:empty { display: none; }
+.am-note { margin: 6px 0 0; font-size: .85rem; }
+/* the Army button says a hatched wave waits inside: a ring (its label owns ::after); the words are its aria-describedby, #am-note */
+#gamepad [data-cat=Army][data-am][data-am] { outline: 3px solid var(--bh-accent); outline-offset: 2px; }
+/* Summon: four compact controls in one row, the real cost under each; the odds stay for the ear and the curious */
+#voices[data-active-category=Army] #visitor-play.board .call { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#voices[data-active-category=Army] #visitor-play.board .call > :is(h3, .said) { grid-column: 1 / -1; margin: 0; }
+#voices[data-active-category=Army] #visitor-play.board .call .egg-row { display: grid; justify-items: center; gap: 2px; margin: 0; text-align: center; }
+#voices[data-active-category=Army] #visitor-play.board .call .egg { display: grid; justify-items: center; align-content: center; gap: 2px; width: 100%; min-width: 44px; min-height: 64px; height: auto; aspect-ratio: auto; padding: 6px 4px; border-radius: 14px !important; font-size: .7rem; line-height: 1.15; text-align: center; transform: none; }
+#voices[data-active-category=Army] #visitor-play.board .call .egg svg.hint { width: 26px; height: 26px; }
+#voices[data-active-category=Army] #visitor-play.board .call .egg:disabled { opacity: .55; }
+/* the odds per thousand stay for the ear only: the button already shows the cost and what is missing */
+#voices[data-active-category=Army] #visitor-play.board .call .odds { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) {
+  #gamepad [data-cat=Army][data-am] { outline: 3px solid Highlight; }
+  .am-egg .am-ring { stroke: Highlight; }
+}

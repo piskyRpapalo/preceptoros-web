@@ -65,8 +65,14 @@ async function main() {
   await ev(`(()=>{window.AtlasVisitorEggs.clock.skip(120000);document.getElementById('visitor-play').dispatchEvent(new CustomEvent('visitor:tick'));return 1;})()`); // gestation is time now: skip it
   ok(await hasta('!document.getElementById("visitor-hatch-1") && /Troops [1-9]/.test(document.getElementById("visitor-play").textContent)', 10000), 'the ready egg hatched by itself into the army (no sign step)');
   ok(await hasta('document.getElementById("visitor-play").textContent.includes("Troops 1")',10000),'adopted troop available');
-  ok(await hasta('!!document.querySelector(".revela canvas.revela-lienzo") && !!window.AtlasRevela',10000),'the egg opens: the reveal shows the hatched troop');
-  ok(await ev('["Normal","Magic","Rare","Leviathan"].some(x => document.querySelector(".revela").textContent.includes(x))'), 'the reveal rarity is not in English');
+  // Army Master (Mesa #62 #7292254414, 2026-11-30): no hatch window over the map; the wave waits, marked on Army, and its
+  // reveal plays inside the Army panel when Army opens (army_master.js; visitor_play keeps the one hatch).
+  ok(await hasta('document.querySelector("#gamepad [data-cat=Army]").dataset.am === "1" && !document.querySelector(".revela")', 10000), 'the hatched wave does not wait in Army, or a reveal opened over the map');
+  await ev(`(()=>{const v=document.getElementById('voices');if(v.hidden||v.dataset.activeCategory!=='Army'){document.querySelector('#gamepad [data-cat=Army]').click()}return 1})()`);
+  ok(await hasta('!!document.querySelector("#am-gest .revela.inline canvas.revela-lienzo") && !!window.AtlasRevela',10000),'the egg opens inside Army: the reveal shows the hatched troop');
+  ok(await hasta('["Normal","Magic","Rare","Leviathan"].some(x => document.querySelector(".revela").textContent.includes(x))', 8000), 'the reveal rarity is not in English');
+  await ev(`document.querySelector('#am-gest .revela-ok').click()`);
+  ok(await hasta('!document.querySelector(".revela") && !document.querySelector("#gamepad [data-cat=Army]").dataset.am', 5000), 'Continue did not clear the waiting wave');
   await ev(`document.getElementById('visitor-play').addEventListener('visitor:battle',e=>window.measuredBattle=e.detail,{once:true})`);
   await ev(`(async()=>{const V=AtlasMapPainter.view(),mk=V.world.markList.find(m=>m.fog);window.retado=mk;AtlasBuildingSheet.open(mk.id);await new Promise(r=>setTimeout(r,400));document.getElementById('surface').dataset.sel=mk.q+','+mk.r;for(let i=0;i<40&&!document.getElementById('bs-challenge');i++)await new Promise(r=>setTimeout(r,100));document.getElementById('bs-challenge').click();return 1})()`) /* C2: challenge a grey NPC building from its card (fog-and-conquest.md) */;
   ok(await hasta('!!document.getElementById("visitor-battle-result")',10000),'existing wave scene opens over the map');
