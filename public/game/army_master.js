@@ -3,7 +3,8 @@
 // the existing pieces (visitor_play's call, army_plates' Workshop and Waves), reordered by army_master.css.
 // One clock: the eggs here read gestation_toast's own view() on its «gestation:paint», never a second timer. One hatch:
 // visitor_play hatches (game.hatch) and announces «visitor:hatched»; this piece shows the reveal inside Army, never
-// over the map. A wave hatched while Army is closed waits, marked on the Army button, and is shown when Army opens.
+// over the map. No floating gestation on the map: the Army button holds a static indicator (eggs gestating, waves that
+// wait), and a wave hatched while Army is closed is shown when Army opens.
 // Closing Army removes the paint listener and closes a running reveal (its frame loop stops); reopening repaints from
 // the existing state. No network, no storage, no game rules. Loaded by beauty_hud.js.
 (function (root) {
@@ -13,10 +14,13 @@
   function isOpen(hidden, cat) { return !hidden && cat === 'Army'; }
   // Pure: waiting(n) → the words that say a hatched wave waits in Army.
   function waiting(n) { return n > 0 ? n + (n === 1 ? ' new wave' : ' new waves') + ' to meet in Army' : ''; }
+  // Pure: badge(eggs, waves) → what the Army button's static indicator says (its aria-describedby): eggs that gestate
+  // and hatched waves that wait. The floating map pill is gone (ORC03, 2026-11-30): this is the only sign on the map.
+  function badge(eggs, waves) { var w = []; if (eggs > 0) { w.push(eggs + (eggs === 1 ? ' egg gestating' : ' eggs gestating')); } if (waves > 0) { w.push(waiting(waves)); } return w.join(' · '); }
   // Pure: egg(e) → the card's accessible line: the clock's own words and share.
   function egg(e) { return 'Egg ' + e.seq + ' · ' + e.words + ' · ' + e.share + ' % gestated'; }
 
-  var voices = null, box = null, gest = null, list = null, host = null, note = null, army = null;
+  var voices = null, box = null, gest = null, list = null, host = null, note = null, desc = null, army = null;
   var open = false, queue = [], shown = null;
 
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
@@ -38,9 +42,11 @@
     });
   }
   function mark() {
+    var G = root.AtlasGestation, n = G && G.view ? G.view().length : 0, words = badge(n, queue.length);
+    if (desc.textContent !== words) { desc.textContent = words; }
     if (!army) { return; }
     if (queue.length) { army.dataset.am = String(queue.length); } else { delete army.dataset.am; }
-    note.textContent = waiting(queue.length);
+    if (n) { army.dataset.amEgg = String(n); } else { delete army.dataset.amEgg; }
   }
   function next() {
     shown = null;
@@ -73,13 +79,17 @@
     var h = el('h3', null, 'Gestation'); h.id = 'am-gest-h';
     list = el('ul', 'am-eggs'); host = el('div', 'am-hatch');
     note = el('p', 'am-note'); note.id = 'am-note'; note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
-    gest.append(h, list, host); house.insertBefore(gest, box); house.appendChild(note);
-    if (army) { army.setAttribute('aria-describedby', 'am-note'); }
+    desc = el('span'); desc.id = 'am-desc'; desc.hidden = true; // read through aria-describedby, never shown or spoken live
+    gest.append(h, list, host); house.insertBefore(gest, box); house.append(note, desc);
+    if (army) { army.setAttribute('aria-describedby', 'am-desc'); }
+    doc.documentElement.classList.add('am');
     box.addEventListener('visitor:hatched', onHatched);
+    // the indicator follows the clock's own changes (start, term, hatched: gestation_toast's acho:event), never each second
+    doc.addEventListener('acho:event', function (e) { var id = e.detail && e.detail.id; if (typeof id === 'string' && id.indexOf('egg/') === 0) { mark(); } });
     new root.MutationObserver(check).observe(voices, { attributes: true, attributeFilter: ['hidden', 'data-active-category'] });
     check(); return true;
   }
-  var api = { isOpen: isOpen, waiting: waiting, egg: egg };
+  var api = { isOpen: isOpen, waiting: waiting, badge: badge, egg: egg };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasArmyMaster = api;
   if (doc && doc.head && !doc.getElementById('am-css')) { var l = el('link'); l.id = 'am-css'; l.rel = 'stylesheet'; l.href = '/game/army_master.css'; doc.head.appendChild(l); }

@@ -21,6 +21,9 @@ test('a hatched wave that waits is said in words; none waiting says nothing', ()
   assert.equal(A.waiting(0), '');
   assert.equal(A.waiting(1), '1 new wave to meet in Army');
   assert.equal(A.waiting(3), '3 new waves to meet in Army');
+  assert.equal(A.badge(0, 0), '');
+  assert.equal(A.badge(1, 0), '1 egg gestating');
+  assert.equal(A.badge(2, 1), '2 eggs gestating · 1 new wave to meet in Army');
 });
 
 test('the egg card speaks the one clock: its words and share come from gestation_toast', () => {
@@ -42,8 +45,16 @@ test('presentation: no raw colours, 44 px targets, motion only while Army is ope
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i);
   for (const m of css.matchAll(/min-(?:height|width): (\d+)px/g)) { assert.ok(Number(m[1]) >= 44, m[0]); }
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*html\.am-open \.am-egg svg/);
-  assert.match(css, /html\.am-open #stage > #gestation#gestation \{ display: none/, 'one clock on screen');
+  assert.match(css, /html\.am #stage > #gestation#gestation \{ display: none !important/, 'no floating gestation on the map, open or closed');
+  assert.doesNotMatch(css, /\[data-am-egg\][^{]*\{[^}]*animation/, 'the button indicator is static');
   assert.match(css, /@media \(forced-colors: active\)/);
+});
+
+test('the summon odds stay whole and in sight: one compact block, never folded away', () => {
+  const view = read('visitor_view.js');
+  assert.match(view, /all\.className = 'odds-all'/);
+  assert.doesNotMatch(view, /createElement\('details'\), sum/, 'odds are never folded in a closed details');
+  assert.doesNotMatch(css, /\.odds[^{]*\{[^}]*(clip-path|display: none)/, 'odds are never hidden from sight');
 });
 
 test('sabotage: an open state that ignores the category, or a waiting line for zero, is caught', () => {

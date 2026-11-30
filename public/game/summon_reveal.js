@@ -31,9 +31,11 @@
     if (!t || !t.armonicos) { return; }
     var enCurso = batalla();
     if (enCurso && raiz.MutationObserver) {
-      var ob = new raiz.MutationObserver(function () { if (enCurso.hidden) { ob.disconnect(); muestra(t, alCerrar, dentro); } });
+      // a handle even while it waits: closing Army before the fight ends stops the observer and, later, the reveal
+      var inner = null, wait = { cierra: function () { ob.disconnect(); if (inner) { inner.cierra(); } } };
+      var ob = new raiz.MutationObserver(function () { if (enCurso.hidden) { ob.disconnect(); inner = muestra(t, alCerrar, dentro); } });
       ob.observe(enCurso, { attributes: true, attributeFilter: ['hidden'] });
-      return null;
+      return wait;
     }
     var capa = dentro || document.getElementById('thegame') || document.body, antes = document.activeElement;
     var fondo = el('div', dentro ? 'revela inline' : 'revela'), cv = el('canvas', 'revela-lienzo'), n = O.riqueza(t.armonicos);

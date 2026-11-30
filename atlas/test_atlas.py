@@ -161,10 +161,10 @@ process.stdout.write(JSON.stringify(ok));
         la hoja de Batalla abierta, la revelacion espera a que se cierre (observa `hidden`, sin reloj) y despues sale."""
         r = sin_comentarios((PUBLICO / "game" / "summon_reveal.js").read_text(encoding="utf-8"))
         self.assertIn("function batalla() { var b = document.getElementById('thegame-batalla'); return b && !b.hidden ? b : null; }", r)
-        self.assertIn("if (enCurso.hidden) { ob.disconnect(); muestra(t, alCerrar); }", r)
+        self.assertIn("if (enCurso.hidden) { ob.disconnect(); inner = muestra(t, alCerrar, dentro); } }", r)
         self.assertLess(r.index("var enCurso = batalla();"), r.index("capa.appendChild(fondo)"), "la revelacion se pinta antes de mirar si hay batalla")
         for reloj in ("setInterval", "setTimeout"):
-            self.assertNotIn(reloj, r.split("function muestra(t, alCerrar)")[1].split("var g = cv.getContext")[0], "la espera usa reloj")
+            self.assertNotIn(reloj, r.split("function muestra(t, alCerrar, dentro)")[1].split("var g = cv.getContext")[0], "la espera usa reloj")
 
     def test_ley_del_suelo_paso_1_el_rombo_es_la_ley(self):
         """LEY DEL SUELO (firmada 2026-10-12), paso 1: rombo 2:1, (col,fila) -> x=(col-fila)*W/2, y=(col+fila)*H/2, anclaje al
@@ -911,7 +911,7 @@ class EclosionDirecta(unittest.TestCase):
 
     def test_la_revelacion_acepta_una_funcion_al_cerrar(self):
         """ROJO hasta el cambio: summon_reveal.js no tenia `alCerrar`."""
-        self.assertIn("function muestra(t, alCerrar)", (PUBLICO / "game" / "summon_reveal.js").read_text(encoding="utf-8"))
+        self.assertIn("function muestra(t, alCerrar, dentro)", (PUBLICO / "game" / "summon_reveal.js").read_text(encoding="utf-8"))
 
 
 

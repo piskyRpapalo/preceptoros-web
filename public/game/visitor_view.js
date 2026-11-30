@@ -175,10 +175,13 @@
     c.classList.add('deck'); // panel_sheet.css orders the deck: the next step, the three parts, quests, fights, the end
     if (c.querySelector(':scope > .part')) { return; }
     var call = part(doc, 'call', 'The call', 'Summon a wave: an egg gestates, then hatches into your army.');
+    var all = doc.createElement('div'), sum = doc.createElement('strong'); all.className = 'odds-all'; sum.textContent = 'Odds · per thousand';
+    all.append(sum); // the odds stay whole and in sight (never folded: journey_browser), compact under the four summons (Army Master, 2026-11-30)
     [].forEach.call(c.querySelectorAll('.egg'), function (b) {
       var tier = Number(b.id.slice(-1)) || 1, odds = b.nextElementSibling && b.nextElementSibling.classList.contains('odds') ? b.nextElementSibling : null, row = doc.createElement('div');
-      row.className = 'egg-row'; b.prepend(svgOf(doc, hint(tier), 'hint')); row.append(b); if (odds) { row.append(odds); } call.append(row);
+      row.className = 'egg-row'; b.prepend(svgOf(doc, hint(tier), 'hint')); row.append(b); if (odds) { all.append(odds); } call.append(row);
     });
+    if (all.children.length > 1) { call.append(all); }
     [].forEach.call(c.querySelectorAll('.nest'), function (b) { call.append(b); });
     var bench = part(doc, 'bench', 'The workbench', 'What you hold pays for summons; each wave is its own math.'), purse = c.querySelector(':scope > .purse');
     if (purse) { bench.append(purse); }
