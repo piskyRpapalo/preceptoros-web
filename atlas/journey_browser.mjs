@@ -68,13 +68,16 @@ const fold = (sel) => `(() => { const e = document.querySelector(${JSON.stringif
   return { exists: true, hidden, top: Math.round(r.top), bottom: Math.round(r.bottom), first_screen: !hidden && r.top >= 0 && r.bottom <= innerHeight && r.height > 0, text: e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 120) }; })()`;
 // press(sel): only what a person can reach. A control inside a closed panel is not pressed: it is reported unreachable.
 const press = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || e.disabled || !e.offsetParent) { return false; } e.scrollIntoView({ block: 'center' }); e.click(); return true; })()`;
-// house(t): the visit's House lives in the «Profile» panel on a phone; a person opens it with the gamepad button.
+// house(t): the visit's House board, opened with the gamepad button a person sees.
+// The House board (summons, beacon, odds) lives in Army since Army Master (2026-11-30): a person presses the button
+// whose visible word is «Army» (beauty_hud.js: every accessible name begins with its word).
+const ARMY = `[...document.querySelectorAll('#gamepad button')].find((x) => /^Army\\b/.test(x.getAttribute('aria-label') || '') && x.offsetParent)`;
 async function house(t) {
   if (await t.ev(`!!(document.getElementById('visitor-play') && document.getElementById('visitor-play').offsetParent)`)) { return 'already open'; }
-  const ok = await t.ev(`(() => { const b = [...document.querySelectorAll('#gamepad button')].find((x) => x.getAttribute('aria-label') === 'Profile'); if (!b) { return false; } b.click(); return true; })()`);
-  await espera(300); return ok ? 'opened Profile' : 'NO_DATA: no Profile button';
+  const ok = await t.ev(`(() => { const b = ${ARMY}; if (!b) { return false; } b.click(); return true; })()`);
+  await espera(300); return ok ? 'opened Army' : 'NO_DATA: no Army button';
 }
-async function closeHouse(t) { await t.ev(`(() => { const v = document.getElementById('voices'); if (v && !v.hidden) { const b = [...document.querySelectorAll('#gamepad button')].find((x) => x.getAttribute('aria-label') === 'Profile'); if (b) { b.click(); } } return true; })()`); await espera(200); }
+async function closeHouse(t) { await t.ev(`(() => { const v = document.getElementById('voices'); if (v && !v.hidden) { const b = ${ARMY}; if (b) { b.click(); } } return true; })()`); await espera(200); }
 
 async function stage(t, name, fn) {
   const before = await t.ev(READ);
@@ -113,8 +116,11 @@ async function main() {
   await stage(T, 'enter', async () => {
     const play = await T.ev(fold('#play-now')), welcome = await T.ev(fold('#welcome-play')), pad = await T.ev(fold('#gp-play'));
     const target = welcome.exists && !welcome.hidden ? '#welcome-play' : pad.exists && !pad.hidden ? '#gp-play' : '#play-now';
-    const ok = await T.ev(press(target)); const s = await until(T, `window.__s`, 10000);
-    return { ok: ok && !!s, cause: !ok ? 'no visible Play button' : s ? '' : 'pressing Play started no visit', evidence: { play, welcome, gamepad_play: pad, pressed: target } };
+    let ok = await T.ev(press(target)), signed = target === '#welcome-play';
+    // One HITL (2026-11-24): Play only reopens the one entry; the visit starts when the person presses its own Play there.
+    if (ok && !signed && await until(T, `(() => { const w = document.getElementById('welcome-play'); return !!(w && w.offsetParent); })()`, 3000)) { signed = await T.ev(press('#welcome-play')); }
+    const s = await until(T, `window.__s`, 10000);
+    return { ok: ok && !!s, cause: !ok ? 'no visible Play button' : s ? '' : 'pressing Play started no visit', evidence: { play, welcome, gamepad_play: pad, pressed: target, hitl_entry_pressed: signed } };
   });
   await stage(T, 'walk', async (b) => {
     const toggle = await T.ev(fold('#ow-controls')), n = await walk(T, 3), s = await T.ev(`window.__s`);
@@ -125,7 +131,9 @@ async function main() {
     const btn = await T.ev(fold('#visitor-beacon')), ok = await T.ev(press('#visitor-beacon')); await espera(400); await closeHouse(T);
     const s = await T.ev(`window.__s`), shown = await T.ev(fold('#ow-brief'));
     const gained = s && b.state && s.copper - b.state.copper;
-    return { ok: ok && gained === 100, cause: !ok ? 'the beacon reward button is not there' : gained !== 100 ? 'copper did not rise by 100' : '',
+    // the visit's proof already grants the beacon once (visitor_play.js, 8f3f0266): claimed, 100 copper, its button off
+    const granted = !ok && btn && btn.exists && !btn.hidden && s && s.claimed && s.copper >= 100 && await T.ev(`document.getElementById('visitor-beacon').disabled`);
+    return { ok: (ok && gained === 100) || !!granted, cause: granted ? '' : !ok ? 'the beacon reward button is not there' : gained !== 100 ? 'copper did not rise by 100' : '', granted_by_visit: !!granted,
       evidence: { button_before_any_panel: closed, panel, button: btn, crab_at: at, map_place_required: false, result_line: shown, result_says_copper: shown && /copper \+100/.test(shown.text || '') } };
   });
   await stage(T, 'odds', async () => {
@@ -143,11 +151,13 @@ async function main() {
   await stage(T, 'incubate', async (b) => {
     const need = b.state && b.state.eggs.length ? b.state.eggs[0] : null; // seconds of gestation left (time, not steps)
     if (need === null) { return { ok: false, cause: 'no egg to incubate' }; }
-    const pill = await until(T, `(() => { const g = document.getElementById('gestation'); if (!g || g.hidden) { return null; } const r = g.getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return { text: g.textContent, top: Math.round(r.top - s.top), w: Math.round(r.width), traced: g.querySelector('.g-ring').style.strokeDasharray }; })()`, 5000);
+    // Army Master (ORC03, 2026-11-30): no floating gestation on the map; the Army button holds a static sign and says it
+    // (aria-describedby), and the clock lives inside Army (army_master.js reads gestation_toast's one clock).
+    const sign = await until(T, `(() => { const a = document.querySelector('#gamepad [data-cat=Army]'), d = document.getElementById('am-desc'), g = document.getElementById('gestation'); if (!a || !a.dataset.amEgg) { return null; } return { eggs: a.dataset.amEgg, said: d && d.textContent, described: a.getAttribute('aria-describedby'), floating: !!(g && !g.hidden && g.getClientRects().length && getComputedStyle(g).display !== 'none') }; })()`, 5000);
     const t0 = Date.now(), s = await until(T, `window.__s && window.__s.troops.length ? window.__s : null`, (need + 15) * 1000), waited = Math.round((Date.now() - t0) / 1000);
     const said = await T.ev(`(document.getElementById('gestation-said') || {}).textContent || null`);
-    const ok = !!pill && /\d:\d\d/.test(pill.text) && pill.top < 40 && !!s;
-    return { ok, cause: !pill ? 'no gestation message at the top of the map' : !s ? 'the egg did not come to term within ' + (need + 15) + ' s' : '', evidence: { seconds_needed: need, seconds_waited: waited, pill, said } };
+    const ok = !!sign && !sign.floating && /egg gestating/.test(sign.said || '') && sign.described === 'am-desc' && !!s;
+    return { ok, cause: !sign ? 'no gestation sign on the Army button' : sign.floating ? 'a floating gestation shows on the map' : !/egg gestating/.test(sign.said || '') ? 'the Army sign is not said' : !s ? 'the egg did not come to term within ' + (need + 15) + ' s' : '', evidence: { seconds_needed: need, seconds_waited: waited, sign, said } };
   });
   await stage(T, 'hatch', async () => {
     const s = await until(T, `window.__s && window.__s.troops.length ? window.__s : null`, 10000);

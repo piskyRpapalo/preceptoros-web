@@ -134,6 +134,34 @@ async function main() {
   ok(await hasta('!!document.querySelector("#am-gest .revela-ok")', 8000), 'the reveal is not restored on reopening');
   await ev(`document.querySelector('#am-gest .revela-ok').click()`);
   ok(await hasta(`!document.querySelector('.revela') && !${army}.dataset.am`, 5000), 'Continue did not clear the waiting wave');
+  // My Waves: a gallery of the waves' own drawings; the selected one fills the Workshop (math, skills, upgrades)
+  await ev(openArmy); await espera(500);
+  medidas.waves = await ev(`(()=>{const w=[...document.querySelectorAll('#ap-waves .ap-wave')];const s=document.getElementById('ap-workshop');return {n:w.length,canvas:w.filter(b=>b.querySelector('canvas')).length,pressed:w.filter(b=>b.getAttribute('aria-pressed')==='true').length,cap:(document.querySelector('#ap-waves .ap-cap')||{}).textContent,math:(s.querySelector('.ap-math')||{}).textContent,h4:[...s.querySelectorAll('h4')].map(h=>h.textContent),ups:s.querySelectorAll('h4+ul li').length,nodata:!!s.querySelector('[data-state=NO_DATA]'),order:[...document.querySelectorAll('#am-gest,#visitor-play .call,#ap-workshop,#ap-waves')].map(e=>e.id||'call')}})()`);
+  const W = medidas.waves || {};
+  ok(W.n === 1 && W.canvas === 1 && W.pressed === 1, 'My Waves is not a gallery of drawn, selectable waves ' + JSON.stringify(W));
+  ok(/^1 of 30 waves · a fight takes up to 10$/.test(W.cap || ''), 'capacity and fight limit not measured: ' + W.cap);
+  ok(/^tc1 · \d+ edges · \d+ harmonics · \[/.test(W.math || ''), 'the Workshop does not show the wave math: ' + W.math);
+  ok(JSON.stringify(W.h4) === JSON.stringify(['Skills', 'Upgrades · sanding']) && W.nodata, 'the Workshop lacks skills, upgrades or its NO_DATA level');
+  ok(JSON.stringify(W.order) === JSON.stringify(['am-gest', 'call', 'ap-workshop', 'ap-waves']), 'Army order is not Gestation → Summon → Workshop → My Waves: ' + W.order);
+  // drawn only while Army is open: steps walked with Army closed redraw nothing
+  await ev(`(window.__cv=document.querySelector('#ap-waves canvas'),1)`); await ev(closeArmy);
+  await ev(`(()=>{for(let i=0;i<5;i++)document.getElementById('visitor-play').dispatchEvent(new CustomEvent('visitor:advance'));return 1})()`); await espera(400);
+  ok(await ev(`document.querySelector('#ap-waves canvas')===window.__cv`), 'My Waves was redrawn while Army was closed');
+  // captured building: the ledger holds it through the won-fight contract call; the Building panel shows its card
+  ok(await hasta('!!(window.AtlasHoldings&&AtlasHoldings.api&&window.AtlasHoldingsLive)', 10000), 'the holdings ledger did not load');
+  medidas.garrison = await ev(`(async()=>{const V=AtlasMapPainter.view(),m=V.world.markList.find(x=>x.fog),led=AtlasHoldings.api,K=['workshop','lottery','customs','hostel','tower','choir','agora','doctor','coliseum','visitor-house'];
+    const s=document.getElementById('surface');s.dataset.sel=m.q+','+m.r;AtlasBuildingSheet.open(m.id);await new Promise(r=>setTimeout(r,600));const before=!!document.getElementById('gc-card');
+    document.querySelector('#building-sheet .bs-tool:last-of-type').click();await new Promise(r=>setTimeout(r,200));
+    led.conquer(AtlasHoldingsLive.key('b:'+m.id+':'+m.q+','+m.r),Math.max(0,K.indexOf(m.id)),2,950);
+    s.dataset.sel=m.q+','+m.r;AtlasBuildingSheet.open(m.id);await new Promise(r=>setTimeout(r,600));
+    const c=document.getElementById('gc-card');return {before,card:!!c,text:c&&[...c.querySelectorAll('h3,p')].map(e=>e.textContent),acts:c&&[...c.querySelectorAll('.gc-act')].map(b=>[b.textContent,b.disabled]),inPanel:!!(c&&c.closest('#building-sheet')),meter:c&&c.querySelector('meter').value}})()`);
+  const Gc = medidas.garrison || {};
+  ok(Gc.before === false, 'a building not held shows a captured card');
+  ok(Gc.card && Gc.inPanel && Gc.meter === 950, 'the captured building card is not in the Building panel with the ledger life ' + JSON.stringify(Gc));
+  ok(Gc.text && /^Owner · you/.test(Gc.text[2]) && /^Garrison · 2 waves · life 95 %$/.test(Gc.text[3]), 'identity, owner or garrison words wrong ' + JSON.stringify(Gc.text));
+  ok(Gc.acts && Gc.acts.length === 2 && Gc.acts[1][1] === true && /NO_DATA\(ledger_has_no_reinforce\)/.test(Gc.acts[1][0]), 'Reinforce is not an honest NO_DATA ' + JSON.stringify(Gc.acts));
+  await ev(`(document.querySelector('#building-sheet .bs-tool:last-of-type').click(),1)`); await espera(300);
+  ok(await ev(`!document.getElementById('gc-card')`), 'the captured card stays after the panel closed');
   await ev(closeArmy); await espera(400);
   await quiet('after_continue');
   console.log(JSON.stringify({ piece: 'army_master', medidas, fallos }));

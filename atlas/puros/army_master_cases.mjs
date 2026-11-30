@@ -57,6 +57,43 @@ test('the summon odds stay whole and in sight: one compact block, never folded a
   assert.doesNotMatch(css, /\.odds[^{]*\{[^}]*(clip-path|display: none)/, 'odds are never hidden from sight');
 });
 
+const P = require('../../public/game/army_plates.js');
+const C = require('../../public/game/garrison_card.js');
+const V = require('../../public/game/values.js');
+const wave = { tc: 'tc2', prefijo: 'solar', sufijo: 'abismo', stats: { vida: 13, armadura: 4, profundidad: 5, velocidad: 6 }, aristas: 10, armonicos: [[1, 24, 24, 0], [-3, 9, 9, 10], [9, 2, 2, 44], [5, 1, 1, 1]] };
+
+test('My Waves counts against the declared capacity and the fight limit the battle enforces (values.js)', () => {
+  assert.equal(V.army_tope, 30); assert.equal(V.combate.tropas_max, 10);
+  assert.equal(P.capacity(3, V), '3 of 30 waves · a fight takes up to 10');
+  assert.equal(P.capacity(0, null), '0 of NO_DATA waves · a fight takes up to NO_DATA');
+});
+
+test('Workshop: the math is the wave\'s own, its skills are its affixes with the declared ranges, its upgrades the signed rule', () => {
+  assert.equal(P.math(wave), 'tc2 · 10 edges · 4 harmonics · [1, 24, 24, 0] [-3, 9, 9, 10] [9, 2, 2, 44] …');
+  assert.deepEqual(P.skills(wave, V).map((x) => x.line), ['Prefix solar · Life +2–4 (this wave 13) · Armour +1–3 (this wave 4)', 'Suffix abismo · Depth +2–6 (this wave 5)']);
+  assert.deepEqual(P.skills({ stats: {} }, V), [], 'no affix, no invented power');
+  const up = P.upgrades(wave, V);
+  assert.deepEqual(up.map((x) => x.stat), V.taller.lija.stats);
+  assert.equal(up[0].line, 'Speed 6 · +1 per level, up to level 5 · levels 1–5 cost 4, 8, 12, 16, 20 g of residue');
+  assert.match(up[3].line, /^Stealth NO_DATA/, 'a stat the wave does not hold is NO_DATA, never 0');
+});
+
+test('a captured card only for a building the ledger holds; Heal says why it cannot run', () => {
+  const key = (s) => s; const marks = [{ id: 'choir', q: 16, r: -3 }, { id: 'hostel', q: 0, r: 14 }];
+  const k = key('b:choir:16,-3');
+  assert.equal(C.held(marks, '0,14', [{ id: k, waves: 2, life: 950 }], key), null, 'the NPC building is not shown as captured');
+  assert.deepEqual(C.held(marks, '16,-3', [{ id: k, waves: 2, life: 950 }], key).holding, { id: k, waves: 2, life: 950 });
+  assert.equal(C.held(marks, undefined, [], key), null);
+  assert.equal(C.why(1000, 5, { copper: 99, biomass: 99 }), 'Full life');
+  assert.equal(C.why(500, 50, { copper: 10, biomass: 99 }), 'Not enough copper');
+  assert.equal(C.why(500, 5, { copper: 10, biomass: 1 }), 'Not enough biomass');
+  assert.equal(C.why(500, 5, { copper: 10, biomass: 9 }), '');
+  assert.deepEqual(C.lines('Choir', marks[0], { waves: 1, life: 950 }), ['Identity · Choir at 16, -3', 'Owner · you, for this visit (won in a fight; the ledger holds it)', 'Garrison · 1 wave · life 95 %']);
+  const gc = read('garrison_card.js');
+  assert.match(gc, /Reinforce · NO_DATA\(ledger_has_no_reinforce\)/, 'no simulated reinforcement');
+  assert.doesNotMatch(gc, /\.conquer\(|setInterval|setTimeout|fetch\(|localStorage/, 'the card never captures, times, fetches or stores');
+});
+
 test('sabotage: an open state that ignores the category, or a waiting line for zero, is caught', () => {
   assert.notEqual(A.isOpen(false, 'Profile'), true);
   assert.notEqual(A.waiting(0), '0 new waves to meet in Army');

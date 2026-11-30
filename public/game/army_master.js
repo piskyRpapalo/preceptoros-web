@@ -64,7 +64,7 @@
   function set(now) {
     if (now === open) { return; }
     open = now; doc.documentElement.classList.toggle('am-open', open);
-    if (open) { box.addEventListener('gestation:paint', paint); paint(); next(); return; }
+    if (open) { box.addEventListener('gestation:paint', paint); paint(); box.dispatchEvent(new root.CustomEvent('army:open')); next(); return; } // army_plates draws My Waves now
     box.removeEventListener('gestation:paint', paint);
     var s = shown; shown = null; if (s && s.h && s.h.cierra) { s.h.cierra(); } // its rAF stops; the wave stays queued
     mark();
@@ -92,6 +92,7 @@
   var api = { isOpen: isOpen, waiting: waiting, badge: badge, egg: egg };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasArmyMaster = api;
+  if (doc && doc.head && !doc.getElementById('gc-js')) { var g = el('script'); g.id = 'gc-js'; g.src = '/game/garrison_card.js'; doc.head.appendChild(g); } // captured buildings
   if (doc && doc.head && !doc.getElementById('am-css')) { var l = el('link'); l.id = 'am-css'; l.rel = 'stylesheet'; l.href = '/game/army_master.css'; doc.head.appendChild(l); }
   if (doc && root.MutationObserver && !mount()) {
     var mo = new root.MutationObserver(function () { if (mount()) { mo.disconnect(); } });
