@@ -109,14 +109,14 @@ async function main() {
       inkPixels,
       map: sr(map), stage: sr(stage), canvas: sr(canvas), bar: sr(bar), panelParent: voices.parentElement.id, panelHidden: voices.hidden,
       chat: sr(chat), form: sr(form), joy: joy && sr(joy), padGone: !document.querySelector('.walk-pad'),
-      count: bar?.querySelectorAll('button').length, labels: [...(bar?.querySelectorAll('button') || [])].map(b=>b.getAttribute('aria-label')),
+      count: map.querySelectorAll('.cats button[data-cat]:not([data-cat=Communication])').length, labels: [...map.querySelectorAll('.cats button[data-cat]:not([data-cat=Communication])')].map(b=>b.getAttribute('aria-label')), // Beauty HUD: Tutorial on top, Army and Crab in the pad
       profileHidden: !!bar?.querySelector('[data-cat=Profile]')?.hidden, entryTools: !!document.getElementById('entry-tools'),
       intro: document.body.innerText }; })())`));
   ok(/^([A-Z][a-z]{3,9} · -?\d+, -?\d+|NO_DATA: visitor position unavailable)$/.test(initial.title || ''), 'map title does not identify the ephemeral account location: ' + initial.title);
   ok(initial.canvases === 1, 'OpenWorld renders more than one canvas: ' + initial.canvases);
   ok(initial.inkPixels > 2000, 'the map is blank: ' + initial.inkPixels);
   ok(initial.panelParent === 'stage' && initial.panelHidden, 'voice panels are not mounted as a closed overlay on the shared map');
-  ok(initial.count === 3 && /^Help\|Crab\|Army$/.test(initial.labels.join('|')), 'the three terminal leaves are missing or unnamed: ' + JSON.stringify(initial.labels));
+  ok(initial.count === 3 && /^Tutorial · Help[^|]*\|Army[^|]*\|Crab[^|]*$/.test(initial.labels.join('|')), 'the three terminal leaves are missing or unnamed: ' + JSON.stringify(initial.labels));
   ok(initial.profileHidden && initial.entryTools, 'Profile is visible before a visit or the entry Tools button is missing');
   ok(initial.bar[1] >= initial.stage[3] - 1, 'voice controls are not immediately below the map: ' + JSON.stringify(initial.bar));
 // Main's three-leaf entry starts closed; this is intentional after the communication moved behind its own leaf.
@@ -149,7 +149,7 @@ async function main() {
   ok(remoteChat && remoteChat.withoutVisit === 0 && remoteChat.informed && remoteChat.sent.length === 1 && /^[a-f0-9]{64}$/.test(remoteChat.sent[0].visit) && remoteChat.sent[0].page === '/openworld/' && remoteChat.response && remoteChat.afterEnd === 1 && remoteChat.profileAvailable && remoteChat.profileHasVisit && remoteChat.profileHiddenAfterEnd, 'Profile and remote chat must follow the active ephemeral visit only: ' + JSON.stringify(remoteChat));
 
   const panel = JSON.parse(await evaluate(`JSON.stringify((() => {
-    const bar = document.querySelector('#gamepad .cats'), buttons = [...bar.querySelectorAll('button')], voices = document.getElementById('voices');
+    const buttons = [...document.querySelectorAll('.cats button[data-cat]:not([data-cat=Communication])')], voices = document.getElementById('voices');
     const map = buttons.find(b=>b.dataset.cat==='Welcome'), sizes = buttons.filter(b=>!b.hidden).map(b=>{const r=b.getBoundingClientRect();return [r.width,r.height]});
     map.click(); const opened = !voices.hidden && getComputedStyle(voices).display !== 'none';
     const stage = document.getElementById('stage'), chat = document.getElementById('chat');

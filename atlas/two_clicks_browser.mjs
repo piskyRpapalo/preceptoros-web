@@ -164,7 +164,7 @@ async function main() {
 
   // Signed entry opens the existing Welcome panel; close it with its own toggle before
   // measuring map controls, since the product intentionally hides the sticks under panels.
-  await ev(`(() => { const b = document.querySelector('#gamepad .cats [data-cat=\"Welcome\"]'); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); })()`);
+  await ev(`(() => { const b = document.querySelector('.cats [data-cat=\"Welcome\"]'); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); })()`);
   await espera(250);
 
   // --- Step 4: Verify map controls, summon labels, joysticks (Ojo del Doogee) ---

@@ -118,12 +118,12 @@ async function main() {
   // Verify: Welcome below, Chat Live top, exact ONE #voices sheet, panel exclusivity, click open/close,
   // composer visible >=44px and focused, no offscreen/overlap, 2 joysticks, single map.
   const terminal = await ev(`(() => { const stage = document.getElementById('stage'), voices = document.getElementById('voices'),
-    bar = document.querySelector('#gamepad .gp-mid > .cats'), // lower bar in gamepad: Welcome (visible), Profile/Army (hidden before visit)
+    bar = document.getElementById('map'), // the category leaves: Welcome (Tutorial, top bar since Beauty), Profile/Army (pad, hidden before visit)
     topBar = document.getElementById('map-communication'), // TOP: Chat Live button + channel select
     joy = document.querySelector('#gamepad > #view-joystick'),
     composer = document.getElementById('entry');
     // 1. Lower bar: exactly 1 visible button (Welcome) before visit.
-    const lowerButtons = bar && [...bar.querySelectorAll('button')].filter(b => !b.hidden);
+    const lowerButtons = bar && [...bar.querySelectorAll('.cats button[data-cat]:not([data-cat=Communication])')].filter(b => !b.hidden);
     if (!bar || !joy || !topBar || !voices || lowerButtons.length !== 1) return { fail: 'structure', bar: !!bar, lowerButtons: lowerButtons?.length, topBar: !!topBar, joy: !!joy, voices: !!voices };
     const welcome = lowerButtons[0];
     if (welcome.dataset.cat !== 'Welcome') return { fail: 'welcome-not-first', cat: welcome.dataset.cat };
@@ -163,7 +163,7 @@ async function main() {
     chatLiveBtn.click();
     const chatClosed = voices.hidden;
     // 9. Bar below map.
-    const barBelowMap = bar.getBoundingClientRect().top >= stage.getBoundingClientRect().bottom - 1; // the same frame: the pad changes height while a panel is open
+    const barBelowMap = document.getElementById('gamepad').getBoundingClientRect().top >= stage.getBoundingClientRect().bottom - 1; // the same frame: the pad changes height while a panel is open
     // 10. No invisible targets on stage.
     const noInvisibleTargets = !stage.querySelector(':scope > #map-proxies, :scope > .hitl-mark');
     // 11. Single map canvas (#surface) — other overlay canvases (invocation, fog) are allowed.

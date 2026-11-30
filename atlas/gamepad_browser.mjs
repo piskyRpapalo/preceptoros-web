@@ -51,6 +51,7 @@ const MEDIR = `JSON.stringify((() => {
     stage: box(stage), gp: box(pad), alto: innerHeight, ancho: innerWidth, scroll: document.documentElement.scrollWidth,
     order: !!joy && !!mid && !!off && joy.nextElementSibling === mid && mid.nextElementSibling === off,
     mid: [...mid.querySelectorAll('button')].filter((b) => !b.hidden).map((b) => b.getAttribute('aria-label')),
+    words: [...document.querySelectorAll('#map-communication button')].filter((b) => b.checkVisibility()).map((b) => getComputedStyle(b, '::after').content.replace(/"/g, '')),
     small: ctrls.filter((b) => b.getBoundingClientRect().width < 44 || b.getBoundingClientRect().height < 44).map((b) => b.getAttribute('aria-label')),
     sinEspectro: [...ctrls, ...(off && off.classList.contains('gp-off') ? [off] : [])].filter((b) => !b.classList.contains('gp-acho') || !b.style.getPropertyValue('--gp')).map((b) => b.getAttribute('aria-label') || b.className),
     walk: walk && { label: walk.getAttribute('aria-label'), w: Math.round(walk.getBoundingClientRect().width), group: off.getAttribute('aria-label') },
@@ -90,7 +91,9 @@ async function main() {
     ok(m.top.b <= m.stage.t && m.stage.b <= m.gp.t && m.gp.b <= m.alto, n + ': the pieces are not stacked top, map, gamepad inside the window');
     ok(m.stage.h >= m.alto * 0.5, n + ': the map does not take the space: ' + m.stage.h + ' of ' + m.alto);
     ok(m.order, n + ': the gamepad is not pan stick, buttons, character stick');
-    ok(m.mid.length >= 3, n + ': the gamepad middle has fewer than 3 account buttons: ' + JSON.stringify(m.mid));
+    // Beauty Master HUD (2026-11-29): five words on top, the account row below (Army and Crab join once a visit exists).
+    ok(m.mid.length >= 2, n + ': the gamepad row has fewer than 2 account buttons: ' + JSON.stringify(m.mid));
+    ok(m.words.join() === 'Tutorial,Chat,Audio,Events,Settings', n + ': the top bar does not read Tutorial · Chat · Audio · Events · Settings: ' + JSON.stringify(m.words));
     ok(m.small.length === 0, n + ': gamepad controls under 44 px: ' + JSON.stringify(m.small));
     ok(m.sinEspectro.length === 0, n + ': gamepad controls without an Acho spectrum: ' + JSON.stringify(m.sinEspectro));
     // Decree 2026-11-07, fulfilled 2026-11-08: the right stick is born with the character (the visitor's crab) and walks it.
@@ -101,7 +104,7 @@ async function main() {
   }
 
   // Gesture along the curve, and stillness under reduced motion.
-  const gesto = async () => ev(`(() => { const b = document.querySelector('#gamepad .cats [data-cat=Welcome]'); b.click(); const n = b.getAnimations().length; b.click(); return n; })()`);
+  const gesto = async () => ev(`(() => { const b = document.querySelector('.cats [data-cat=Welcome]'); b.click(); const n = b.getAnimations().length; b.click(); return n; })()`);
   medidas.gesto = await gesto();
   ok(medidas.gesto >= 1, 'a gamepad button gives no gesture: ' + medidas.gesto);
   await espera(800);

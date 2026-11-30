@@ -40,12 +40,12 @@ async function main(){
   // a missing CSS asset stays RED after the bounded 90 × 150 ms gate.
   let ready=false;
   for(let j=0;j<90&&!ready;j++){
-    ready=await ev("(()=>{const p=document.getElementById('gp-play');return !!document.getElementById('gamepad')&&!!document.querySelector('#gamepad #gp-letters')&&!!document.querySelector('#map-communication [data-cat=Communication]')&&!!p&&String(getComputedStyle(p,'::before').maskImage).includes('url(')&&parseFloat(getComputedStyle(p).borderTopWidth)>=3})()");
+    ready=await ev("(()=>{const p=document.getElementById('gp-play');return !!document.getElementById('gamepad')&&!!document.querySelector('#gp-letters')&&!!document.querySelector('#map-communication [data-cat=Communication]')&&!!p&&String(getComputedStyle(p,'::before').maskImage).includes('url(')&&parseFloat(getComputedStyle(p).borderTopWidth)>=3})()");
     if(!ready)await wait(150);
   }
   ok(ready,'gamepad CSS and Acho mask not ready at '+w);if(!ready)continue;
   // Adversarial RED: a second yellow, thick-border primary must be caught by the same R1 assertion.
-  if (process.env.SABOTAJE==='double-primary') await ev("(()=>{const s=document.createElement('style');s.textContent='#gamepad .cats [data-cat=Welcome]{background-color:var(--affe58a)!important;border-width:3px!important}';document.head.appendChild(s)})()");
+  if (process.env.SABOTAJE==='double-primary') await ev("(()=>{const s=document.createElement('style');s.textContent='.cats [data-cat=Welcome]{background-color:var(--affe58a)!important;border-width:3px!important}';document.head.appendChild(s)})()");
   const arrival=JSON.parse(await measure());
   ok(arrival.primary.join()==='gp-play','arrival not Play alone: '+JSON.stringify(arrival.primary));
   ok(arrival.outline==='3px'&&!!arrival.ledge&&!arrival.hscroll,'shell, ledge or scroll failed: '+w);

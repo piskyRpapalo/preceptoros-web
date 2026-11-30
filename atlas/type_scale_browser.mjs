@@ -58,7 +58,7 @@ async function main() {
 
   const LEER = `JSON.stringify((() => { const b = document.getElementById('gp-letters'); if (!b) return null; const r = b.getBoundingClientRect();
     const fs = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().height * 10) / 10 : null; };
-    return { label: b.getAttribute('aria-label'), w: r.width, h: r.height, inMid: !!b.closest('#gamepad .gp-mid'), acho: b.classList.contains('gp-acho') && !!b.style.getPropertyValue('--gp'),
+    return { label: b.getAttribute('aria-label'), w: r.width, h: r.height, inTop: !!b.closest('#map-communication'), /* Beauty HUD: Settings sits in the top bar */ acho: b.classList.contains('gp-acho') && !!b.style.getPropertyValue('--gp'),
       step: document.documentElement.dataset.letters, h1: (() => {
         // The colony may legitimately have no visible voices when its publisher
         // is unavailable. The Settings status is visible, truthful owner text,
@@ -79,7 +79,7 @@ async function main() {
     const a = JSON.parse(await ev(LEER) || 'null'); medidas['antes' + n] = a;
     ok(a, n + ': no settings wheel in the gamepad');
     if (!a) { continue; }
-    ok(a.inMid && a.acho && a.w >= 44 && a.h >= 44 && a.label === 'Settings' && a.step === '1', n + ': the settings wheel is not a 44 px Acho button at letters 100%: ' + JSON.stringify(a));
+    ok(a.inTop && a.acho && a.w >= 44 && a.h >= 44 && a.label === 'Settings' && a.step === '1', n + ': the settings wheel is not a 44 px Acho button at letters 100%: ' + JSON.stringify(a));
     // The letters live inside the settings sheet (Sovereign, 2026-11-08): the gear opens it, «Letters size» steps them.
     await ev(`document.getElementById('gp-letters').click()`); await espera(600);
     ok(await ev(`!!document.getElementById('set-letters') && !document.getElementById('settings-sheet').hidden`), n + ': the gear does not open the settings sheet with Letters size');
