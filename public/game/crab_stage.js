@@ -80,7 +80,7 @@
     if (!root.MutationObserver || !doc.body) { return; }
     new root.MutationObserver(function (list) {
       list.forEach(function (m) {
-        Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.classList && n.classList.contains('revela') && !n.classList.contains('on-map')) { onMap(n); } });
+        Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.classList && n.classList.contains('revela') && !n.classList.contains('on-map') && !n.classList.contains('inline')) { onMap(n); } });
         Array.prototype.forEach.call(m.removedNodes, function (n) { if (n.classList && n.classList.contains('revela') && !n.isConnected) { focus(false); } });
       });
     }).observe(doc.body, { childList: true, subtree: true });

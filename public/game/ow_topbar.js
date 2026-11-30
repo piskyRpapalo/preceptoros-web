@@ -10,7 +10,7 @@
   // Pure: the menu rows for each icon (id, label, what it does). Tested in ow_topbar_cases.
   var MENUS = {
     sound: [['radio', 'Radio'], ['audio', 'Audio only · for blind players']],
-    echoes: [['echoes', 'Echoes · what the world said'], ['quests', 'Quests · what this visit did'], ['boss', 'Tide boss · demo event']]
+    echoes: [['echoes', 'Echoes · what the world said'], ['boss', 'Tide boss · demo event']] // Quests have their own button (ow_shell.js, 2026-11-30)
   };
   function vline(v) { return v && /^preceptoros-\d{4}-\d+-[a-z]+$/.test(v) ? 'Web version ' + v.split('-').pop() + ' · ' + v : 'Web version NO_DATA · not read'; }
   function el(tag, props) { var e = doc.createElement(tag); Object.keys(props || {}).forEach(function (k) { if (k === 'text') { e.textContent = props[k]; } else { e.setAttribute(k, props[k]); } }); return e; }
@@ -35,9 +35,8 @@
       if (id === 'radio') { shut(false); channel('radio'); say('Radio · tuned in the Chat Live panel'); return; }
       var A = root.AtlasAudioOnly, r = A ? A.toggle(doc, root) : null; say(r ? r.line : 'Audio only · NO_DATA · piece_not_loaded');
     });
-    icon('tb-echoes', 'echoes', 'Echoes: events, quests and the web version', MENUS.echoes, function (id, m) {
+    icon('tb-echoes', 'echoes', 'Echoes: events and the web version', MENUS.echoes, function (id, m) {
       if (id === 'echoes') { shut(false); channel('echoes'); say('Echoes · open in the Chat Live panel'); return; }
-      if (id === 'quests') { quests(m); return; }
       if (id === 'boss') { var go = function () { if (root.AtlasTideBoss) { root.AtlasTideBoss.show(m); } else { say('Tide boss · NO_DATA · piece_not_loaded'); } };
         if (root.AtlasTideBoss) { go(); } else { var sc = el('script', { src: '/game/tide_boss.js' }); sc.onload = go; sc.onerror = go; doc.head.appendChild(sc); } }
     });
@@ -45,14 +44,14 @@
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) { shut(true); } });
     doc.addEventListener('pointerdown', function (e) { if (open && !com.contains(e.target) && !open.menu.contains(e.target)) { shut(false); } });
   }
-  // The visit's quest board, mirrored inside the Echoes menu: its Claim buttons press the real ones.
+  // The visit's quest board, mirrored inside the Quest panel (ow_shell.js): its Claim buttons press the real ones.
   function quests(m) {
-    var old = m.querySelector('.tb-quests'); if (old) { old.remove(); return; }
+    var old = m.querySelector('.tb-quests'); if (old) { old.remove(); }
     var src = doc.querySelector('#voices section.quests'), box = el('div', { class: 'tb-quests' });
-    if (!src) { box.textContent = 'Quests · NO_DATA · start a visit first'; m.appendChild(box); return; }
+    if (!src) { box.textContent = 'Quests · NO_DATA · start a visit with Play first'; m.appendChild(box); return; }
     var copy = src.cloneNode(true), real = src.querySelectorAll('button');
     copy.removeAttribute('aria-labelledby'); [].forEach.call(copy.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
-    [].forEach.call(copy.querySelectorAll('button'), function (b, i) { b.addEventListener('click', function () { if (real[i]) { real[i].click(); } box.remove(); quests(m); }); });
+    [].forEach.call(copy.querySelectorAll('button'), function (b, i) { b.addEventListener('click', function () { if (real[i]) { real[i].click(); } quests(m); var f = m.querySelector('.tb-quests button:not(:disabled)'); if (f) { f.focus(); } }); });
     box.appendChild(copy); m.appendChild(box);
   }
   function echoes(m) {
@@ -69,18 +68,20 @@
     if (root.AtlasGamepad && root.AtlasGamepad.paint) { root.AtlasGamepad.paint(x, 'Share'); }
     x.addEventListener('click', function () { b.click(); }); li.appendChild(x); ul.appendChild(li);
   }
-  // ready() → how many quests can be claimed now; the Echoes icon wears a dot and says it (Quests moved there, 2026-11-23).
+  // ready() → how many quests or resources can be claimed now (an enabled Claim, the beacon's copper); the Quest button
+  // wears a «!» and says it (Quest leaves Events, Sovereign 2026-11-30). Zero is measured; without a visit it is zero too.
   function ready() {
-    var n = [].filter.call(doc.querySelectorAll('#voices section.quests button'), function (b) { return !b.disabled; }).length, e = doc.getElementById('tb-echoes'); if (!e) { return n; }
-    var was = e.dataset.ready || '0'; e.dataset.ready = String(n); e.setAttribute('aria-label', (e.dataset.bh ? e.dataset.bh + ' · ' : '') + 'Echoes: events, quests and the web version' + (n ? ' · ' + n + (n === 1 ? ' quest' : ' quests') + ' ready to claim' : ''));
-    if (n > +was) { var l = doc.getElementById('tb-line'); if (l) { l.textContent = n + (n === 1 ? ' quest' : ' quests') + ' ready to claim · in Echoes'; } }
+    var n = [].filter.call(doc.querySelectorAll('#voices section.quests button, #visitor-beacon'), function (b) { return !b.disabled; }).length, e = doc.getElementById('tb-quest'); if (!e) { return n; }
+    var was = e.dataset.ready || '0'; if (was === String(n)) { return n; } // unchanged: write nothing (each write is a mutation)
+    e.dataset.ready = String(n); e.setAttribute('aria-label', 'Quest · missions and resources' + (n ? ' · ' + n + ' ready to claim' : ' · none ready'));
+    if (n > +was) { var l = doc.getElementById('tb-line'); if (l) { l.textContent = n + ' ready to claim · in Quest'; } }
     return n;
   }
   function pass() { mount(); share(); ready(); }
   if (doc && doc.head && !doc.getElementById('tb-css')) { var l = el('link', { id: 'tb-css', rel: 'stylesheet', href: '/game/ow_topbar.css' }); doc.head.appendChild(l); }
   if (doc && doc.head && !doc.getElementById('bh-js')) { doc.head.appendChild(el('script', { id: 'bh-js', src: '/game/beauty_hud.js' })); } // Beauty Master HUD (beauty_hud.js)
-  if (doc && root.MutationObserver) { var q = false; new root.MutationObserver(function () { if (q) { return; } q = true; root.requestAnimationFrame(function () { q = false; pass(); }); }).observe(doc.body, { childList: true, subtree: true }); pass(); }
-  var api = { MENUS: MENUS, vline: vline, ready: ready };
+  if (doc && root.MutationObserver) { var q = false; new root.MutationObserver(function (l) { if (q || l.every(function (m) { return m.target.closest && m.target.closest('#map-h'); })) { return; } q = true; root.requestAnimationFrame(function () { q = false; pass(); }); }).observe(doc.body, { childList: true, subtree: true }); pass(); }
+  var api = { MENUS: MENUS, vline: vline, ready: ready, quests: quests };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasTopBar = api;
 })(typeof window !== 'undefined' ? window : globalThis);

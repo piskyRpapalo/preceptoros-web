@@ -9,11 +9,11 @@ const B = require('../../public/game/tide_boss.js');
 const K = require('../../public/game/canon.js');
 const G = require('../../public/game/gacha.js');
 
-test('two menus: Sound holds Radio and Audio only; Echoes holds Echoes, Quests and the demo boss', () => {
+test('two menus: Sound holds Radio and Audio only; Echoes holds Echoes and the demo boss (Quest has its own button)', () => {
   assert.deepEqual(T.MENUS.sound.map((r) => r[0]), ['radio', 'audio']);
-  assert.deepEqual(T.MENUS.echoes.map((r) => r[0]), ['echoes', 'quests', 'boss']);
+  assert.deepEqual(T.MENUS.echoes.map((r) => r[0]), ['echoes', 'boss']);
   Object.values(T.MENUS).flat().forEach((r) => assert.ok(r[1].length <= 32 && /^[A-Z]/.test(r[1]), r[1]));
-  assert.match(T.MENUS.echoes[2][1], /demo/i, 'the boss says it is a demo on its own button');
+  assert.match(T.MENUS.echoes[1][1], /demo/i, 'the boss says it is a demo on its own button');
 });
 
 test('the version line names the seal letter, or says NO_DATA', () => {

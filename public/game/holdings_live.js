@@ -40,7 +40,7 @@
     return out;
   }
   function boot(doc, led) {
-    var V = root.AtlasHoldingsView, box = doc.getElementById('visitor-play'), st = { step: 0, opened: false, names: {} };
+    var V = root.AtlasHoldingsView, box = doc.getElementById('visitor-play'), st = { step: 0, opened: false, names: {} }; live = st;
     function paint(lines) {
       if (!V) { return; }
       var sec = V.mount(doc, led, st.step);
@@ -54,7 +54,8 @@
     box.addEventListener('visitor:battle', function (ev) { var s = won(st, led, ev.detail); if (s) { paint([s]); } });
     box.addEventListener('visitor:advance', function () { var lines = walked(st, led); if (lines.length || led.holdings().length) { paint(lines); } });
   }
-  var api = { key: key, kindOf: kindOf, won: won, walked: walked, STORES: STORES, LIFE_AFTER_WIN: LIFE_AFTER_WIN };
+  var live = null; // this visit's state, read by the captured-building card (garrison_card.js) for the ledger's step
+  var api = { key: key, kindOf: kindOf, won: won, walked: walked, STORES: STORES, LIFE_AFTER_WIN: LIFE_AFTER_WIN, step: function () { return live ? live.step : null; } };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasHoldingsLive = api;
   // On the page: load the ledger and its panel in order, then boot (nothing outside this origin).

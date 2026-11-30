@@ -101,10 +101,11 @@ try {
     await t.ev(`document.getElementById('welcome-play') && document.getElementById('welcome-play').offsetParent && document.getElementById('welcome-play').click()`);
     ok(await until(t, `!!document.getElementById('visitor-step')`), w + ': the visit did not start');
     await espera(400);
-    // Keyboard: Players → Nodes in that order (Share lives in Settings since 2026-11-23, ow_topbar.js).
-    await t.ev(`document.getElementById('online-players-toggle').focus()`); const k1 = await t.ev(`document.activeElement && document.activeElement.id`);
+    // Keyboard: Settings → Players/Nodes, the last entry of the top bar (Human Experience, 2026-11-30: the two chips
+    // left the lower-right corner as one entry, ow_shell.js; Share lives in Settings since 2026-11-23, ow_topbar.js).
+    await t.ev(`document.getElementById('gp-letters').focus()`); const k1 = await t.ev(`document.activeElement && document.activeElement.id`);
     await key(t, 'Tab', 'Tab'); const k2 = await t.ev(`document.activeElement && document.activeElement.id`);
-    m.tab = [k1, k2]; ok(k1 === 'online-players-toggle' && k2 === 'online-nodes-toggle', w + ': Tab order ' + m.tab);
+    m.tab = [k1, k2]; ok(k1 === 'gp-letters' && k2 === 'tb-pn', w + ': Tab order ' + m.tab);
     // Open Visitors with Share (tutorial still running): cards apart, controls ≥ 44 px, ARIA in step with the panel.
     await t.ev(`document.getElementById('online-share').click()`); await espera(500);
     m.open = await t.ev(overlaps); ok(!m.open.overlaps.length, w + ': overlap with Visitors open ' + m.open.overlaps);

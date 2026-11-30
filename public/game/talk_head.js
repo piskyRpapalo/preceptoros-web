@@ -3,7 +3,7 @@
 // only while a phrase is being revealed. It is presentation, never a fake stream: it starts after the whole text exists.
 // Accessibility: the full text stays where it was (a live region or the conversation log), only veiled for the eye;
 // the head is aria-hidden, so a screen reader hears the whole answer once, never letter by letter. «Skip» shows all at
-// once, «Faster» doubles the pace; reduced motion shows the whole answer at once with a still face. The voice (only
+// once («Show all» on screen: never confused with Skip tutorial, 2026-11-30), «Faster» doubles the pace; reduced motion shows the whole answer at once with a still face. The voice (only
 // with the visitor's own sound choice on) says the same full text, once.
 (function (root) {
   'use strict';
@@ -45,8 +45,8 @@
     art.append(face, says); box.append(art);
     var bar = doc.createElement('span'); bar.className = 'th-bar';
     var skipB = doc.createElement('button'), fastB = doc.createElement('button');
-    skipB.type = fastB.type = 'button'; skipB.textContent = 'Skip'; fastB.textContent = 'Faster'; fastB.setAttribute('aria-pressed', 'false');
-    skipB.setAttribute('aria-label', 'Skip: show the whole answer'); fastB.setAttribute('aria-label', 'Faster: reveal at double pace');
+    skipB.type = fastB.type = 'button'; skipB.textContent = 'Show all'; fastB.textContent = 'Faster'; fastB.setAttribute('aria-pressed', 'false');
+    skipB.setAttribute('aria-label', 'Show all: the whole answer at once (not Skip tutorial)'); fastB.setAttribute('aria-label', 'Faster: reveal at double pace');
     bar.append(skipB, fastB); box.append(bar);
     target.classList.add('th-veiled'); target.parentNode.insertBefore(box, target);
     var i = 0, shown = '', speed = 1, timer = 0, beat = 0, over = false, resolve;

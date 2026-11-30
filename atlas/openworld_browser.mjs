@@ -116,7 +116,7 @@ async function main() {
   ok(initial.canvases === 1, 'OpenWorld renders more than one canvas: ' + initial.canvases);
   ok(initial.inkPixels > 2000, 'the map is blank: ' + initial.inkPixels);
   ok(initial.panelParent === 'stage' && initial.panelHidden, 'voice panels are not mounted as a closed overlay on the shared map');
-  ok(initial.count === 3 && /^Tutorial · Help[^|]*\|Army[^|]*\|Crab[^|]*$/.test(initial.labels.join('|')), 'the three terminal leaves are missing or unnamed: ' + JSON.stringify(initial.labels));
+  ok(initial.count === 3 && /^Army[^|]*\|Crab[^|]*\|Tutorial · Help[^|]*$/.test(initial.labels.join('|')), /* Human Experience: Tutorial joins the controller after Places */ 'the three terminal leaves are missing or unnamed: ' + JSON.stringify(initial.labels));
   ok(initial.profileHidden && initial.entryTools, 'Profile is visible before a visit or the entry Tools button is missing');
   ok(initial.bar[1] >= initial.stage[3] - 1, 'voice controls are not immediately below the map: ' + JSON.stringify(initial.bar));
 // Main's three-leaf entry starts closed; this is intentional after the communication moved behind its own leaf.
@@ -166,7 +166,9 @@ async function main() {
   ok(panel.cells > 1000 && /^Map loaded/.test(panel.floorText), 'the 2.5D floor is not painted: ' + JSON.stringify({ cells: panel.cells, floor: panel.floorText }));
   ok(panel.closed && !panel.chatVisible, 'closing Welcome must restore the unobstructed map');
   ok(panel.sizes.every(([w,h]) => Math.round(w) >= 44 && Math.round(h) >= 44), 'a voice control is below the 44 px touch target: ' + JSON.stringify(panel.sizes));
-  ok(panel.sizes.every(([w]) => w <= 48), 'panel icons stretch across the map instead of remaining compact: ' + JSON.stringify(panel.sizes));
+  // Human Experience (Sovereign, Mesa #62, 2026-11-30): the controller's centre buttons gain prominence (were ≤ 48 px);
+  // still compact: never wider than 96 px, never stretched across the map.
+  ok(panel.sizes.every(([w]) => w <= 96), 'panel icons stretch across the map instead of remaining compact: ' + JSON.stringify(panel.sizes));
 
   const categories = JSON.parse(await evaluate(`JSON.stringify((() => {
     const bs=[...document.querySelectorAll('.cats button')].filter(b=>!b.hidden&&b.dataset.cat) /* Sound and Echoes share the bar since 2026-11-23: only category leaves count */, voices=document.getElementById('voices');

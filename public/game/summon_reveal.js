@@ -26,16 +26,19 @@
 
   function batalla() { var b = document.getElementById('thegame-batalla'); return b && !b.hidden ? b : null; }
 
-  function muestra(t, alCerrar) {
+  // dentro: an element to draw in (Army Master, 2026-11-30: the hatch inside Army, never over the map); none: the page.
+  function muestra(t, alCerrar, dentro) {
     if (!t || !t.armonicos) { return; }
     var enCurso = batalla();
     if (enCurso && raiz.MutationObserver) {
-      var ob = new raiz.MutationObserver(function () { if (enCurso.hidden) { ob.disconnect(); muestra(t, alCerrar); } });
+      // a handle even while it waits: closing Army before the fight ends stops the observer and, later, the reveal
+      var inner = null, wait = { cierra: function () { ob.disconnect(); if (inner) { inner.cierra(); } } };
+      var ob = new raiz.MutationObserver(function () { if (enCurso.hidden) { ob.disconnect(); inner = muestra(t, alCerrar, dentro); } });
       ob.observe(enCurso, { attributes: true, attributeFilter: ['hidden'] });
-      return null;
+      return wait;
     }
-    var capa = document.getElementById('thegame') || document.body, antes = document.activeElement;
-    var fondo = el('div', 'revela'), cv = el('canvas', 'revela-lienzo'), n = O.riqueza(t.armonicos);
+    var capa = dentro || document.getElementById('thegame') || document.body, antes = document.activeElement;
+    var fondo = el('div', dentro ? 'revela inline' : 'revela'), cv = el('canvas', 'revela-lienzo'), n = O.riqueza(t.armonicos);
     var names = ['Normal', 'Magic', 'Rare', 'Leviathan'], G = raiz.AtlasGacha;
     var index = G && G.RAREZAS ? G.RAREZAS.indexOf(t.rareza) : -1;
     var rar = T('rar_' + t.rareza, names[index] || 'NO_DATA'), S = raiz.AtlasSintesis;

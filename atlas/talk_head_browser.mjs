@@ -1,5 +1,5 @@
 // The talking head (Mission D, 2026-11-16): an answer already received is revealed phrase by phrase beside the real
-// face; the reader gets the whole text once (never letter by letter); Skip and Faster work; reduced motion shows it
+// face; the reader gets the whole text once (never letter by letter); Show all (never «Skip», which is Skip tutorial) and Faster work; reduced motion shows it
 // all at once; the voice says exactly the text. SABOTAJE=ojo|voz must be red. Uso: node atlas/talk_head_browser.mjs
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
@@ -81,7 +81,7 @@ async function main() {
     out.first=says&&says.dataset.t; out.state=th&&th.dataset.state; out.face=(th&&th.querySelector('img.th-face')||{}).src||'';
     out.buttons=th?[...th.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();return [b.textContent,Math.round(r.width),Math.round(r.height)];}):[];
     const seen=new Set(); for(let i=0;i<14&&!reduce;i++){ await w(130); seen.add(says.dataset.t); } out.steps=[...seen];
-    const skip=th&&[...th.querySelectorAll('button')].find(b=>b.textContent==='Skip'); if(skip){skip.click();}
+    const skip=th&&[...th.querySelectorAll('button')].find(b=>b.textContent==='Show all'); if(skip){skip.click();}
     await w(50); out.end=says&&says.dataset.t; out.endState=th&&th.dataset.state; out.endFace=(th&&th.querySelector('img.th-face')||{}).src||''; out.bar=!!(th&&th.querySelector('.th-bar'));
     out.said=window.__said.slice(); out.hscroll=document.documentElement.scrollWidth>innerWidth+1;
     const sr=th&&th.getBoundingClientRect(); out.headW=sr?Math.round(sr.width):0; return JSON.stringify(out); })`;
@@ -100,7 +100,7 @@ async function main() {
     if (!reduce) {
       ok(r.state === 'speaking' && TEXT.startsWith(r.first) && r.first.length < TEXT.length, w + ': not revealed progressively from the start: ' + r.first);
       ok(r.steps.length >= 3 && r.steps.every((t) => TEXT.startsWith(t) && (t === '' || /[\s]$|[.;:!?]$/.test(t) || t === TEXT)), w + ': the reveal is not word by word along the real text: ' + JSON.stringify(r.steps));
-      ok(r.buttons.length === 2 && r.buttons.every((b) => b[1] >= 44 && b[2] >= 44) && r.buttons.map((b) => b[0]).join() === 'Skip,Faster', w + ': Skip and Faster are not two 44 px buttons: ' + JSON.stringify(r.buttons));
+      ok(r.buttons.length === 2 && r.buttons.every((b) => b[1] >= 44 && b[2] >= 44) && r.buttons.map((b) => b[0]).join() === 'Show all,Faster', w + ': Show all and Faster are not two 44 px buttons: ' + JSON.stringify(r.buttons));
     } else {
       ok(r.first === TEXT && r.state === 'said' && /habla0/.test(r.face), w + ': reduced motion does not show the whole answer at once with a still face: ' + JSON.stringify({ first: r.first, face: r.face }));
     }
@@ -120,6 +120,7 @@ async function main() {
   const duo = JSON.parse(await ev(`JSON.stringify((()=>{
     const fa=document.getElementById('fa'), pt=document.getElementById('preceptor-talk'), v=document.getElementById('voices');
     if (v) v.hidden=true; fa.hidden=false;
+    const sp=document.getElementById('sh-pre'); if (sp) sp.hidden=false; // Human Experience (2026-11-30): the card speaks inside the Preceptor panel, opened by its «!»
     const ln=fa.querySelector('.fa-line'); if (!fa.querySelector('.th')) AtlasTalkHead.show(ln,'First adventure speaks from the top.');
     AtlasPreceptorTalk.view.news('A result appears underneath.','Duel');
     if (${SAB === 'duo'}) AtlasTalkHead.show(pt.querySelector('.pt-line [aria-live]'),'A result appears underneath.');

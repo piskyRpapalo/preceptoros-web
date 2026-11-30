@@ -8,3 +8,17 @@
 #voices .ap-wave:focus-visible{outline:3px solid var(--a1d1b26);outline-offset:2px}
 #voices .ap-say:empty{display:none}
 @media (forced-colors:active){#voices .ap-plate,#voices .ap-wave{border-color:CanvasText;background:Canvas;color:CanvasText;box-shadow:none}}
+/* Army Master (2026-11-30): My Waves is a gallery of the waves' own drawings; the Workshop shows the selected one. */
+#voices .ap-cap{font-weight:800}
+#voices .ap-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;flex-direction:initial}
+#voices .ap-wave{flex-direction:column;justify-content:center;gap:4px;min-height:112px;padding:8px 4px;border-radius:16px;font-size:.72rem;text-align:center}
+#voices .ap-wave canvas{flex:0 0 auto}
+#voices .ap-wave[aria-pressed=true]{background:var(--affe58a);box-shadow:0 0 0 3px var(--a1d1b26)}
+#voices .ap-sel{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+#voices .ap-sel canvas{border-radius:50%;background:var(--a1d1b26);flex:none}
+#voices .ap-sel figcaption{font-size:.82rem;font-weight:800}
+#voices .ap-math{font-family:ui-monospace,monospace;font-size:.72rem;overflow-wrap:anywhere}
+#voices .ap-plate h4{margin:8px 0 2px;font-size:.85rem}
+#voices .ap-lines{margin:0;padding-left:18px;font-size:.78rem;line-height:1.35}
+#voices .ap-card{min-height:44px;margin-top:6px;padding:0 14px;border:2px solid var(--a1d1b26);border-radius:999px;background:var(--afffdf6);color:var(--a1d1b26);font:inherit;font-weight:800}
+@media (forced-colors:active){#voices .ap-wave[aria-pressed=true]{outline:3px solid Highlight}}
