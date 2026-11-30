@@ -57,7 +57,7 @@ async function main() {
   await cmd('Page.navigate', { url: origen + '/openworld/' }); await espera(1800);
   await ev('(async () => { if (window.AtlasVisitorPlay && AtlasVisitorPlay.enter) { await AtlasVisitorPlay.enter(true); } return 1; })()'); await espera(1500);
 
-  const boton = await centro('#map-communication button');
+  const boton = await centro('#map-communication [data-cat=Communication]');
   ok(!!boton, 'no Chat Live button on the map');
   if (!boton) { return; }
   await clicXY(boton.x, boton.y); await espera(600);
@@ -80,7 +80,7 @@ async function main() {
   ok(x.inside && x.onTop, 'the close (✕) scrolls out of view with the HUD: ' + JSON.stringify(x));
   ok(x.w >= 44 && x.h >= 44, 'the close (✕) is below 44 px: ' + JSON.stringify(x));
   await clicXY(x.x, x.y); await espera(500);
-  const cerrado = JSON.parse(await ev(`JSON.stringify({ hidden: document.getElementById('voices').hidden, expanded: document.querySelector('#map-communication button').getAttribute('aria-expanded') })`));
+  const cerrado = JSON.parse(await ev(`JSON.stringify({ hidden: document.getElementById('voices').hidden, expanded: document.querySelector('#map-communication [data-cat=Communication]').getAttribute('aria-expanded') })`));
   ok(cerrado.hidden === true && cerrado.expanded === 'false', 'one click on the ✕ did not close Chat Live: ' + JSON.stringify(cerrado));
   // The field lost focus, so the keyboard is gone and the phone's full viewport comes back.
   await cmd('Emulation.setDeviceMetricsOverride', { width: 360, height: 716, deviceScaleFactor: 1, mobile: true }); await espera(600);
