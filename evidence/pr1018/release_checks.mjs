@@ -64,7 +64,7 @@ async function main() {
   const start = async () => {
     await cmd('Page.navigate', { url: `http://127.0.0.1:${port}/openworld/?colony=alone` });
     ok(await hasta('!!document.getElementById("visitor-start") && !!window.AtlasArmyMaster', 15000), 'page');
-    await ev(`(()=>{const b=document.getElementById('visitor-play');b.addEventListener('visitor:render',e=>{window.__s=e.detail&&e.detail.state});return 1})()`);
+    await ev(`(()=>{const b=document.getElementById('visitor-play');b.addEventListener('visitor:render',e=>{window.__s=e.detail&&e.detail.state;window.__d=e.detail});return 1})()`);
     await ev('document.getElementById("visitor-start").click()'); await espera(300);
     await ev('document.getElementById("welcome-play").click()');
     ok(await hasta('!!window.__s && window.__s.claimed', 10000), 'visit');
@@ -76,25 +76,28 @@ async function main() {
   await start();
   medidas.beacon = await ev(`(async()=>{const s0=JSON.parse(JSON.stringify(window.__s));${openArmy};await new Promise(r=>setTimeout(r,300));const b=document.getElementById('visitor-beacon');const dis=b.disabled;b.click();b.dispatchEvent(new MouseEvent('click',{bubbles:true}));document.getElementById('visitor-play').dispatchEvent(new CustomEvent('visitor:tick'));await new Promise(r=>setTimeout(r,500));return {copper_at_start:s0.copper,claimed:s0.claimed,button_disabled:dis,copper_after_two_presses:window.__s.copper}})()`);
   ok(medidas.beacon.copper_at_start === 100 && medidas.beacon.copper_after_two_presses === 100 && medidas.beacon.button_disabled, 'beacon not exactly once ' + JSON.stringify(medidas.beacon));
-  // B · real capture through the battle event, then the card, then a real Heal
-  await ev(`(document.getElementById('visitor-summon-tc1').click(),1)`); await espera(400); await ev(openArmy); await espera(300);
-  await ev(`(document.getElementById('visitor-summon-tc1').click(),1)`); await espera(400);
-  await ev(`(()=>{window.AtlasVisitorEggs.clock.skip(300000);document.getElementById('visitor-play').dispatchEvent(new CustomEvent('visitor:tick'));return 1})()`);
-  ok(await hasta('window.__s && window.__s.troops.length===2', 15000), 'two troops');
-  await ev(closeArmy); await espera(300);
-  medidas.fights = [];
+  medidas.fights = []; medidas.visits = 0;
   let won = null;
-  for (let i = 0; i < 6 && !won; i++) {
-    const r = await ev(`(async()=>{const V=AtlasMapPainter.view(),marks=V.world.markList.filter(m=>m.fog);const mk=marks[${i}%marks.length];if(!mk)return null;
-      const got=new Promise(res=>document.getElementById('visitor-play').addEventListener('visitor:battle',e=>res(e.detail),{once:true}));
-      AtlasBuildingSheet.open(mk.id);await new Promise(r=>setTimeout(r,400));document.getElementById('surface').dataset.sel=mk.q+','+mk.r;
-      for(let j=0;j<40&&!document.getElementById('bs-challenge');j++)await new Promise(r=>setTimeout(r,100));const c=document.getElementById('bs-challenge');if(!c)return {mark:mk.id,err:'no challenge'};c.click();
-      const d=await Promise.race([got,new Promise(r=>setTimeout(()=>r(null),20000))]);if(!d)return {mark:mk.id,err:'no battle event'};
-      return {mark:mk.id,q:mk.q,r:mk.r,place:d.place,gana:d.combat&&d.combat.gana,practice:!!d.practice,attackers:(d.attackers||[]).length}})()`);
-    medidas.fights.push(r);
-    if (r && r.gana === 'asalto' && !r.practice) { won = r; }
-    for (let k = 0; k < 20; k++) { const left = await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Return to the map|Close|Continue/.test(x.textContent)&&x.offsetParent&&x.closest('#visitor-battle-result,dialog,.revela'));if(b){b.click();return 1}return 0})()`); if (!left) break; await espera(300); }
-    await espera(800);
+  for (let visit = 1; visit <= 5 && !won; visit++) {
+    if (visit > 1) { await start(); } medidas.visits = visit;
+  // B · real capture through the battle event, then the card, then a real Heal
+    await ev(`(document.getElementById('visitor-summon-tc1').click(),1)`); await espera(400); await ev(openArmy); await espera(300);
+    await ev(`(document.getElementById('visitor-summon-tc1').click(),1)`); await espera(400);
+    await ev(`(()=>{window.AtlasVisitorEggs.clock.skip(300000);document.getElementById('visitor-play').dispatchEvent(new CustomEvent('visitor:tick'));return 1})()`);
+    ok(await hasta('window.__s && window.__s.troops.length===2', 15000), 'two troops');
+    await ev(closeArmy); await espera(300);
+    for (let i = 0; i < 6 && !won; i++) { // one visit: up to six fights
+      const r = await ev(`(async()=>{const V=AtlasMapPainter.view(),marks=V.world.markList.filter(m=>m.fog);const mk=marks[${i}%marks.length];if(!mk)return null;
+        const got=new Promise(res=>document.getElementById('visitor-play').addEventListener('visitor:battle',e=>res(e.detail),{once:true}));
+        AtlasBuildingSheet.open(mk.id);await new Promise(r=>setTimeout(r,400));document.getElementById('surface').dataset.sel=mk.q+','+mk.r;
+        for(let j=0;j<40&&!document.getElementById('bs-challenge');j++)await new Promise(r=>setTimeout(r,100));const c=document.getElementById('bs-challenge');if(!c)return {mark:mk.id,err:'no challenge'};c.click();
+        const d=await Promise.race([got,new Promise(r=>setTimeout(()=>r(null),20000))]);if(!d)return {mark:mk.id,err:'no battle event'};
+        return {mark:mk.id,q:mk.q,r:mk.r,place:d.place,gana:d.combat&&d.combat.gana,practice:!!d.practice,attackers:(d.attackers||[]).length}})()`);
+      medidas.fights.push(Object.assign({ visit }, r));
+      if (r && r.gana === 'asalto' && !r.practice) { won = r; }
+      for (let k = 0; k < 20; k++) { const left = await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Return to the map|Close|Continue/.test(x.textContent)&&x.offsetParent&&x.closest('#visitor-battle-result,dialog,.revela'));if(b){b.click();return 1}return 0})()`); if (!left) break; await espera(300); }
+      await espera(800);
+    }
   }
   medidas.won = won;
   if (won) {
@@ -113,17 +116,18 @@ async function main() {
   await ev(`(document.querySelector('#building-sheet .bs-tool:last-of-type')&&document.querySelector('#building-sheet .bs-tool:last-of-type').click(),1)`); await espera(300);
   medidas.gallery = await ev(`(async()=>{const G=AtlasGacha,box=document.getElementById('visitor-play');
     const army=[];for(let i=0;i<30;i++){const t=G.tirada(await AtlasVisitorAccount.digest('fixture-'+i),'tc'+(1+i%4));army.push({adopcion:{tropa:t}})}
+    const real=window.__d;if(!real||!real.account||!real.controls)return {err:'no real visitor:render detail to copy'};const ev=(troops)=>new CustomEvent('visitor:render',{detail:Object.assign({},real,{state:Object.assign({},real.state,{troops})})});
     const v=document.getElementById('voices');if(v.hidden||v.dataset.activeCategory!=='Army'){document.querySelector('#gamepad [data-cat=Army]').click()}await new Promise(r=>setTimeout(r,500));
-    let t0=performance.now();box.dispatchEvent(new CustomEvent('visitor:render',{detail:{state:{troops:army}}}));const open_ms=performance.now()-t0;
+    let t0=performance.now();box.dispatchEvent(ev(army));const open_ms=performance.now()-t0;
     const n=document.querySelectorAll('#ap-waves .ap-wave canvas').length,cap=document.querySelector('#ap-waves .ap-cap').textContent,first=document.querySelector('#ap-waves canvas');
-    t0=performance.now();box.dispatchEvent(new CustomEvent('visitor:render',{detail:{state:{troops:army}}}));const same_ms=performance.now()-t0;
+    t0=performance.now();box.dispatchEvent(ev(army));const same_ms=performance.now()-t0;
     document.querySelector('#gamepad [data-cat=Army]').click();await new Promise(r=>setTimeout(r,300));
-    const army2=army.slice(1);t0=performance.now();for(let k=0;k<10;k++)box.dispatchEvent(new CustomEvent('visitor:render',{detail:{state:{troops:army2}}}));const closed_ms=performance.now()-t0;
+    const army2=army.slice(1);t0=performance.now();for(let k=0;k<10;k++)box.dispatchEvent(ev(army2));const closed_ms=performance.now()-t0;
     const untouched=document.querySelector('#ap-waves canvas')===first&&document.querySelectorAll('#ap-waves .ap-wave').length===30;
     const raf0=performance.now();let frames=0;await new Promise(r=>{const f=()=>{frames++;if(performance.now()-raf0<1000)requestAnimationFrame(f);else r()};requestAnimationFrame(f)});
     const anim=document.getAnimations().filter(a=>a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#voices')).length;
     return {waves:n,cap,open_render_ms:+open_ms.toFixed(1),unchanged_render_ms:+same_ms.toFixed(2),closed_10_renders_ms:+closed_ms.toFixed(2),closed_untouched:untouched,animations_in_panel_closed:anim}})()`);
   ok(medidas.gallery.waves === 30 && /^30 of 30 waves · a fight takes up to 10$/.test(medidas.gallery.cap) && medidas.gallery.closed_untouched && medidas.gallery.animations_in_panel_closed === 0, 'gallery 30 ' + JSON.stringify(medidas.gallery));
-  console.log(JSON.stringify({ piece: 'release_checks_7877bc8a', medidas, fallos }));
+  console.log(JSON.stringify({ piece: 'release_checks_7877bc8a', head: process.env.HEAD_SHA || null, at: new Date().toISOString(), medidas, fallos }));
 }
 main().catch(e=>{fallos.push(String(e));console.log(JSON.stringify({medidas,fallos}));}).finally(()=>{try{ws?.close();}catch{}ch?.close();srv?.close();process.exitCode=fallos.length?1:0;});
