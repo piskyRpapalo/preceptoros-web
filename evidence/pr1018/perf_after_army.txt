@@ -1,0 +1,5 @@
+M closed-start {"nodes":1720,"listeners":284,"heapMB":4.01,"scriptS":1.312,"layoutS":0.089,"styleS":0.299,"taskS":2.48,"probe":{"iv":3,"to":3,"raf":456}}
+M closed-3s-raf {"nodes":1783,"listeners":284,"heapMB":4.58,"scriptS":1.349,"layoutS":0.09,"styleS":0.323,"taskS":2.713,"probe":{"iv":3,"to":1,"raf":12}}
+M army-open-3s-raf {"nodes":2001,"listeners":285,"heapMB":4.24,"scriptS":1.591,"layoutS":0.103,"styleS":0.41,"taskS":3.273,"probe":{"iv":3,"to":2,"raf":94}}
+M after-30-cycles {"nodes":2195,"listeners":297,"heapMB":5.05,"scriptS":8.05,"layoutS":0.425,"styleS":2.297,"taskS":17.267,"probe":{"iv":2,"to":2,"raf":3288}}
+M after-30-closed-3s-raf {"nodes":1671,"listeners":289,"heapMB":6.57,"scriptS":8.315,"layoutS":0.437,"styleS":2.369,"taskS":17.707,"probe":{"iv":2,"to":2,"raf":26}}

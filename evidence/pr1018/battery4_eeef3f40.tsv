@@ -1,0 +1,246 @@
+0	node atlas/version_sw_cases.mjs	0s
+0	node atlas/version_sw_gate.mjs	0s
+0	node atlas/colony_page_gate.mjs	4s
+0	node atlas/sweep_cases.mjs	1s
+0	node atlas/every_case.mjs --sabotage	0s
+0	node atlas/every_case.mjs	6s
+0	python3 test_web.py	3s
+0	node atlas/lexicon_gate.mjs	0s
+0	node atlas/phase_gate.mjs	0s
+0	python3 -m unittest tests.test_module_attribution	0s
+0	python3 -m unittest tests.test_actions_alarm	0s
+0	python3 -m unittest tests.test_hitl_fence	0s
+0	python3 -m unittest tests.test_preflight	0s
+0	python3 -m unittest tests.test_deploy_guard	0s
+0	python3 -m unittest tests.test_trailers_hook	1s
+0	python3 -m unittest tests.test_seal_registry tests.test_paquete_firmo	0s
+0	python3 bin/seal_registry.py --check	0s
+0	python3 -m unittest test_seal tests.test_state_v2	0s
+0	node --test tools/preceptor-coder/preceptor_coder_cases.mjs	0s
+0	npx --yes --package=workerd@1.20261104.1 workerd test tests/world_worker_workerd.capnp	1s
+0	python3 bin/count_routes.py --check-doc DEPLOY.md	0s
+0	node --test atlas/puros/decor_move_cases.mjs	0s
+0	node --test atlas/puros/decor_command_cases.mjs	0s
+0	node --test atlas/puros/wave_duel_cases.mjs	0s
+0	node --test atlas/puros/wave_field_cases.mjs	0s
+0	node --test atlas/puros/ow_topbar_cases.mjs	0s
+0	node --test atlas/puros/beauty_hud_cases.mjs	1s
+0	node --test atlas/puros/ow_shell_cases.mjs	0s
+0	node --test atlas/puros/army_master_cases.mjs	0s
+0	node --test atlas/puros/echo_feed_cases.mjs	0s
+0	node --test atlas/puros/army_plates_cases.mjs	0s
+0	node --test atlas/wave_duel_stall_cases.mjs	0s
+0	node --test atlas/puros/caravan_cases.mjs	0s
+0	node --test atlas/puros/building_doors_cases.mjs	0s
+0	node --test atlas/puros/access_evidence_cases.mjs	0s
+0	node --test atlas/puros/acho_claim_cases.mjs	0s
+0	node --test atlas/puros/sound_first_cases.mjs	0s
+0	node --test atlas/puros/byte_budget_cases.mjs	1s
+0	node --test atlas/puros/building_interiors_cases.mjs	0s
+0	node --test atlas/puros/gap_board_cases.mjs	0s
+0	node --test atlas/delta_ranked_tray_cases.mjs	0s
+0	node --test atlas/delta_catalog_adapter_cases.mjs	0s
+0	node --test atlas/puros/audio_only_cases.mjs	0s
+0	node --test atlas/puros/typo_report_cases.mjs	0s
+0	node --test atlas/puros/town_actions_cases.mjs	0s
+0	node --test atlas/puros/odds_voice_cases.mjs	0s
+0	node --test atlas/puros/agent_state_cases.mjs	0s
+0	node --test atlas/puros/inhabitants_cases.mjs	1s
+0	node --test atlas/puros/visitor_view_cases.mjs	0s
+0	node --test atlas/puros/visitor_board_cases.mjs	0s
+0	node --test atlas/puros/hatch_stats_cases.mjs	0s
+0	node --test atlas/puros/quests_cases.mjs	0s
+0	node --test atlas/puros/map_taps_cases.mjs	0s
+0	# Existing pure suites registered explicitly to keep the census honest.	0s
+0	node --test atlas/puros/building_skins_cases.mjs atlas/puros/combat_acho_cases.mjs atlas/puros/first_adventure_cases.mjs atlas/puros/guardian_pressure_cases.mjs atlas/puros/guide_next_cases.mjs atlas/puros/haptics_cases.mjs atlas/puros/holdings_map_cases.mjs atlas/puros/openworld_experience_cases.mjs atlas/puros/ow_calm_cases.mjs atlas/puros/way_by_ear_cases.mjs atlas/puros/worm_panels_cases.mjs	0s
+0	node --test atlas/puros/preceptor_talk_cases.mjs	0s
+0	node --test atlas/puros/near_label_cases.mjs	0s
+0	node --test atlas/puros/guardian_patrol_cases.mjs	0s
+0	node --test atlas/puros/click_trail_cases.mjs	0s
+0	node --test atlas/puros/open_talk_cases.mjs	1s
+0	node --test atlas/puros/holdings_wasm_cases.mjs atlas/puros/holdings_view_cases.mjs atlas/puros/holdings_live_cases.mjs	0s
+0	node --test atlas/puros/settings_cases.mjs	0s
+0	node --test atlas/puros/crab_stage_cases.mjs	0s
+0	node --test atlas/puros/crab_body_cases.mjs	0s
+0	node --test atlas/puros/panel_x_cases.mjs	0s
+0	node --test atlas/puros/map_aura_cases.mjs	0s
+0	node --test atlas/puros/mission_hotspots_cases.mjs	0s
+0	node --test tests/mission_shelf.test.mjs	0s
+0	node --test atlas/puros/node_live_cases.mjs	0s
+0	node --test atlas/hexelion_receipt_cases.mjs	0s
+0	node --test atlas/puros/map_links_cases.mjs	0s
+0	node --test atlas/puros/map_fog_cases.mjs	1s
+0	node --test atlas/puros/npc_place_cases.mjs	0s
+0	node --test atlas/puros/duel_face_cases.mjs	0s
+0	node --test atlas/puros/conquest_cases.mjs	0s
+0	node --test atlas/puros/pad_lift_cases.mjs	0s
+0	node --test atlas/puros/tower_cases.mjs	0s
+0	python3 bin/tower_ledger.py --check	0s
+0	node --test atlas/puros/type_scale_cases.mjs	0s
+0	node --test atlas/puros/pulse_cases.mjs	0s
+0	node --test atlas/puros/gacha_odds_cases.mjs	0s
+0	node --test atlas/puros/duel_states_cases.mjs	0s
+0	node --test atlas/puros/fog_cases.mjs	0s
+0	node --test atlas/puros/map_focus_cases.mjs	0s
+0	node --test atlas/puros/notebook_export_cases.mjs	0s
+0	node --test atlas/puros/place_name_cases.mjs	0s
+0	node --test atlas/puros/state_frames_cases.mjs	0s
+0	node --test atlas/puros/brain_frame_cases.mjs	0s
+0	node --test atlas/puros/brain_frame_hash_cases.mjs	0s
+0	node --test atlas/puros/acho_cases.mjs	0s
+0	node --test atlas/puros/acho_reads_cases.mjs	0s
+0	node --test atlas/puros/node_terrain_cases.mjs	0s
+0	node --test atlas/puros/room_voices_cases.mjs	1s
+0	node --test atlas/puros/colony_state_cases.mjs	0s
+0	node --test atlas/puros/hex_projection_cases.mjs	0s
+0	node --test atlas/puros/room_log_cases.mjs	0s
+0	node --test atlas/sweep_web_cases.mjs	0s
+0	node --test atlas/map_chart_cases.mjs	0s
+0	node --test atlas/puros/radio_frame_cases.mjs	0s
+0	node --test atlas/map_chunks_cases.mjs	0s
+0	node --test atlas/puros/gacha_exact_odds_cases.mjs	6s
+0	node --test atlas/web_node_brain_cases.mjs	1s
+0	node --test atlas/map_painter_cases.mjs	0s
+0	node --test atlas/visitor_walk_cases.mjs	0s
+0	node --test atlas/puros/crab_presence_cases.mjs	0s
+0	node --test atlas/puros/crab_presence_acho_cases.mjs	0s
+0	node --test atlas/puros/crab_presence_remote_cases.mjs	0s
+0	node --test atlas/puros/thread_window_cases.mjs	0s
+0	node --test atlas/puros/shared_crabs_cases.mjs	0s
+0	node --test atlas/puros/openworld_online_cases.mjs	1s
+0	node --test atlas/face_retirement_cases.mjs	0s
+0	node --test atlas/retired_names_cases.mjs	0s
+0	node --test atlas/f0_functions_cases.mjs	0s
+0	node --test atlas/map_zoom_colony_cases.mjs	0s
+0	node --test atlas/map_orbit_cases.mjs	0s
+0	node --test atlas/node_hall_scale_cases.mjs	0s
+0	node --test atlas/hitl_walkers_cases.mjs	0s
+0	node --test atlas/motor_35d_cases.mjs	0s
+0	node atlas/hex_projection_gate.mjs	1s
+0	node --test atlas/puros/catalog_iso_cases.mjs	0s
+0	node --test atlas/puros/colony_buildings_cases.mjs	0s
+0	node atlas/fixtures/first_journey_cases.mjs	1s
+0	node atlas/ojo/eye_descent_cases.mjs	18s
+0	node --test atlas/puros/battle_replay_controls_cases.mjs	0s
+0	node --test atlas/puros/bench_move_cases.mjs	0s
+0	node --test atlas/puros/colony_page_cases.mjs	0s
+0	node --test atlas/puros/colony_controls_cases.mjs	0s
+0	node --test atlas/puros/map_scene_cases.mjs	0s
+0	node --test atlas/puros/openworld_state_cases.mjs	0s
+0	node --test atlas/puros/tutorial_walk_cases.mjs	0s
+0	node --test atlas/puros/walk_route_cases.mjs	0s
+0	node --test atlas/building_chat_cases.mjs	0s
+0	node --test atlas/rack_ideas_cases.mjs	0s
+0	node --test atlas/voices_cases.mjs	0s
+0	node --test atlas/live_invocation_cases.mjs	0s
+0	node atlas/colony_buildings_gate.mjs	2s
+0	node --test atlas/puros/palette_cycle_cases.mjs	0s
+0	node --test atlas/puros/gamepad_cases.mjs	0s
+0	node atlas/palette_cycle_gate.mjs	2s
+0	node atlas/colony_page_gate.mjs	5s
+0	node --test atlas/lexicon_gate_cases.mjs	0s
+0	node atlas/lexicon_gate.mjs	0s
+0	python3 test_web.py	3s
+0	python3 atlas/test_atlas.py	1s
+0	python3 -m unittest tests.test_language_census	0s
+0	python3 bin/language_census.py --check	0s
+0	node sw_harness.mjs	0s
+0	node --test 'tests/*.test.mjs'	7s
+0	node atlas/npc_occupancy_cases.mjs	0s
+0	node atlas/window_cases.mjs	0s
+0	node atlas/radio_age_cases.mjs	0s
+0	node atlas/radio_mount_cases.mjs	0s
+0	node --test atlas/echoes_tutorial_cases.mjs	0s
+0	node atlas/hud_readings_cases.mjs	0s
+0	node atlas/acho_language_cases.mjs	0s
+0	node atlas/acho_style_cases.mjs	0s
+0	node atlas/acho_editor_cases.mjs	0s
+0	node atlas/acho_paint_cases.mjs	0s
+0	node atlas/front_door_browser.mjs	0s
+0	node atlas/egg_reload_browser.mjs	0s
+0	node atlas/combat_screen_browser.mjs	0s
+0	node --test atlas/day_d_building_cases.mjs	0s
+0	node atlas/landing_doors_browser.mjs	13s
+0	node atlas/openworld_browser.mjs	9s
+0	node atlas/node_hall_scale_browser.mjs	2s
+0	node atlas/live_invocation_browser.mjs	8s
+0	node atlas/two_clicks_browser.mjs	11s
+0	node atlas/eye_carbon_browser.mjs	6s
+0	node atlas/heartbeat_load_browser.mjs	3s
+0	node atlas/map_drag_browser.mjs	13s
+0	node atlas/map_wide_browser.mjs	3s
+0	node atlas/gamepad_browser.mjs	7s
+0	node atlas/dock_native_browser.mjs	2s
+0	node atlas/journey_single_mount_browser.mjs	5s
+0	node atlas/building_sheet_browser.mjs	34s
+0	node atlas/openworld_overlap_browser.mjs	29s
+0	node atlas/chatlive_close_browser.mjs	7s
+0	node atlas/first_joy_browser.mjs	4s
+0	node atlas/acho_claim_browser.mjs	2s
+0	node atlas/sound_first_browser.mjs	20s
+0	node atlas/type_scale_browser.mjs	20s
+0	node atlas/dark_terminals_browser.mjs	6s
+0	node atlas/classroom_chat_browser.mjs	4s
+0	node atlas/map_chat_draft_browser.mjs	3s
+0	node atlas/talk_head_browser.mjs	7s
+0	node atlas/sw_first_load_browser.mjs	16s
+0	node atlas/live_heartbeat_cases.mjs	0s
+0	node atlas/a11y_filler_browser.mjs	5s
+0	node atlas/companion_drafts_browser.mjs	1s
+0	node atlas/web_node_brain_browser.mjs	16s
+0	node atlas/offline_brain_browser.mjs	19s
+0	node atlas/rack_ideas_browser.mjs	16s
+0	node atlas/objectives_44_browser.mjs	3s
+0	node atlas/infant_browser.mjs	7s
+0	node atlas/walk_avatar_browser.mjs	3s
+0	node atlas/walk_keys_browser.mjs	2s
+0	node atlas/a11y_four_readings_browser.mjs	3s
+0	node atlas/visitor_account_browser.mjs	1s
+0	node atlas/crab_presence_browser.mjs	1s
+0	node atlas/shared_crabs_browser.mjs	19s
+0	node atlas/openworld_experience_browser.mjs	7s
+0	node atlas/visitor_eggs_browser.mjs	2s
+0	node --test atlas/voice_star_cases.mjs	1s
+0	node atlas/visitor_battle_browser.mjs	3s
+0	node atlas/visitor_conquest_browser.mjs	4s
+0	node atlas/army_master_browser.mjs	19s
+0	node atlas/battle_replay_controls_browser.mjs	3s
+0	node atlas/ephemeral_user_pass_browser.mjs	3s
+0	node atlas/wave_army_browser.mjs	4s
+0	node atlas/place_card_browser.mjs	0s
+0	node atlas/tutorial_places_browser.mjs	0s
+0	node atlas/tutorial_walk_browser.mjs	5s
+0	node atlas/wave_duel_browser.mjs	0s
+0	node atlas/acho_bestiary_cases.mjs	0s
+0	node atlas/acho_icons_cases.mjs	0s
+0	node atlas/acho_letters_cases.mjs	0s
+0	node atlas/codex_cases.mjs	0s
+0	node atlas/descent_sound_cases.mjs	0s
+0	node atlas/descent_view_cases.mjs	0s
+0	node atlas/mvp_cases.mjs	0s
+0	node atlas/card_cases.mjs	0s
+0	node atlas/math_cases.mjs	0s
+0	node questions/window_cases.mjs	0s
+0	node atlas/echoes_cases.mjs	0s
+0	node atlas/sweep_cases.mjs	0s
+0	node atlas/every_case.mjs --sabotage   # W-04: CI runs every case (odd/tasks/ci-every-case.md)	0s
+0	node atlas/every_case.mjs	7s
+0	node atlas/acho_bust_cases.mjs	0s
+0	node atlas/acho_crab_cases.mjs	0s
+0	node atlas/chrome_launch_cases.mjs	1s
+0	node atlas/comic_accents_cases.mjs	0s
+0	node atlas/comic_atoms_cases.mjs	0s
+0	node atlas/comic_css_parity_cases.mjs	0s
+0	node atlas/comic_tokens_cases.mjs	0s
+0	node atlas/sea_rift_cases.mjs	0s
+0	node atlas/param_gate_cases.mjs	0s
+0	node atlas/harness_agents_cases.mjs	1s
+0	node atlas/phase_M0_cases.mjs	0s
+0	node atlas/phase_T3_cases.mjs	0s
+0	node atlas/shell_schematics_cases.mjs	0s
+0	node atlas/z_cutoff_cases.mjs	0s
+0	node atlas/lexical_projector_cases.mjs	0s
+0	node atlas/map_acho_cases.mjs	0s
+0	node atlas/discovery_runner.mjs	25s
+0	python3 -m unittest tests.test_suite_census	0s
+DONE

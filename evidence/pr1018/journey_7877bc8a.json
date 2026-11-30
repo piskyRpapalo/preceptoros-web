@@ -1,0 +1,339 @@
+{
+ "piece": "journey-01",
+ "device": "chromium:360x716",
+ "receipt": "MEDIDO",
+ "first_break": null,
+ "passed": [
+  "enter",
+  "walk",
+  "reward",
+  "odds",
+  "summon",
+  "incubate",
+  "hatch",
+  "army",
+  "fight",
+  "return"
+ ],
+ "stages": [
+  {
+   "stage": "enter",
+   "ok": true,
+   "cause": "",
+   "evidence": {
+    "play": {
+     "exists": true,
+     "hidden": true,
+     "top": 0,
+     "bottom": 0,
+     "first_screen": false,
+     "text": "Play now"
+    },
+    "welcome": {
+     "exists": true,
+     "hidden": true,
+     "top": 0,
+     "bottom": 0,
+     "first_screen": false,
+     "text": "Sign HITL, and take a piece"
+    },
+    "gamepad_play": {
+     "exists": true,
+     "hidden": false,
+     "top": 613,
+     "bottom": 681,
+     "first_screen": true,
+     "text": "\u25b6"
+    },
+    "pressed": "#gp-play",
+    "hitl_entry_pressed": true
+   },
+   "guide_before": "Press Play now.",
+   "guide_after": "Summon a wave: press Summon at the Reef below.",
+   "bubble": "Preceptor \u00b7 local scriptVisit started. Copper 100, light 0.",
+   "brief": "Preceptor \u00b7 Visit started. Copper 100, light 0.",
+   "state": {
+    "copper": 100,
+    "light": 0,
+    "step": 0,
+    "eggs": [],
+    "troops": 0
+   }
+  },
+  {
+   "stage": "walk",
+   "ok": true,
+   "cause": "",
+   "evidence": {
+    "walk_button": {
+     "exists": true,
+     "hidden": false,
+     "top": 218,
+     "bottom": 262,
+     "first_screen": true,
+     "text": "Walk crab"
+    },
+    "hexes": 3
+   },
+   "guide_before": "Summon a wave: press Summon at the Reef below.",
+   "guide_after": "Summon a wave: press Summon at the Reef below.",
+   "bubble": "Preceptor \u00b7 local scriptWell walked! Each hex is one step of your visit.",
+   "brief": "Crab \u00b7 Moved east to hex 3, 0.",
+   "state": {
+    "copper": 100,
+    "light": 0,
+    "step": 3,
+    "eggs": [],
+    "troops": 0
+   }
+  },
+  {
+   "stage": "reward",
+   "ok": true,
+   "cause": "",
+   "evidence": {
+    "button_before_any_panel": {
+     "exists": true,
+     "hidden": true,
+     "top": 0,
+     "bottom": 0,
+     "first_screen": false,
+     "text": "Visit the beacon \u00b7 claim 100 copper once"
+    },
+    "panel": "opened Army",
+    "button": {
+     "exists": true,
+     "hidden": false,
+     "top": 1183,
+     "bottom": 1247,
+     "first_screen": false,
+     "text": "Visit the beacon \u00b7 claim 100 copper once"
+    },
+    "crab_at": [
+     3,
+     0
+    ],
+    "map_place_required": false,
+    "result_line": {
+     "exists": true,
+     "hidden": false,
+     "top": 79,
+     "bottom": 80,
+     "first_screen": true,
+     "text": "Crab \u00b7 Moved east to hex 3, 0."
+    },
+    "result_says_copper": false
+   },
+   "guide_before": "Summon a wave: press Summon at the Reef below.",
+   "guide_after": "Summon a wave: press Summon at the Reef below.",
+   "bubble": "Preceptor \u00b7 local scriptWell walked! Each hex is one step of your visit.",
+   "brief": "Crab \u00b7 Moved east to hex 3, 0.",
+   "state": {
+    "copper": 100,
+    "light": 0,
+    "step": 3,
+    "eggs": [],
+    "troops": 0
+   }
+  },
+  {
+   "stage": "odds",
+   "ok": true,
+   "cause": "",
+   "evidence": {
+    "panel": "opened Army",
+    "odds_lines": 4,
+    "odds_visible": 4,
+    "summon_button": {
+     "exists": true,
+     "hidden": false,
+     "top": 385,
+     "bottom": 460,
+     "first_screen": true,
+     "text": "Summon at the Reef \u00b7 50 copper"
+    },
+    "label_says_odds": false
+   },
+   "guide_before": "Summon a wave: press Summon at the Reef below.",
+   "guide_after": "Summon a wave: press Summon at the Reef below.",
+   "bubble": "Preceptor \u00b7 local scriptWell walked! Each hex is one step of your visit.",
+   "brief": "Crab \u00b7 Moved east to hex 3, 0.",
+   "state": {
+    "copper": 100,
+    "light": 0,
+    "step": 3,
+    "eggs": [],
+    "troops": 0
+   }
+  },
+  {
+   "stage": "summon",
+   "ok": true,
+   "cause": "",
+   "evidence": {
+    "panel": "already open",
+    "eggs": [
+     {
+      "seq": 1,
+      "tc": "tc1",
+      "ready": false,
+      "remaining": 20,
+      "total": 20
+     }
+    ]
+   },
+   "guide_before": "Summon a wave: press Summon at the Reef below.",
+   "guide_after": "Summon a wave: press Summon at the Reef below.",
+   "bubble": "Preceptor \u00b7 local scriptVisit updated: copper -50 (now 50).",
+   "brief": "Preceptor \u00b7 Visit updated: copper -50 (now 50).",
+   "state": {
+    "copper": 50,
+    "light": 0,
+    "step": 3,
+    "eggs": [
+     20
+    ],
+    "troops": 0
+   }
+  },
+  {
+   "stage": "incubate",
+   "ok": true,
+   "cause": "",
+   "evidence": {
+    "seconds_needed": 20,
+    "seconds_waited": 20,
+    "sign": {
+     "eggs": "1",
+     "said": "1 egg gestating",
+     "described": "am-desc",
+     "floating": false
+    },
+    "said": "Egg 1 hatched: a new wave joined your army."
+   },
+   "guide_before": "Summon a wave: press Summon at the Reef below.",
+   "guide_after": "Summon a wave: press Summon at the Reef below.",
+   "bubble": "Preceptor \u00b7 local scriptVisit updated: troops +1 (now 1).",
+   "brief": "Preceptor \u00b7 Visit updated: troops +1 (now 1).",
+   "state": {
+    "copper": 50,
+    "light": 0,
+    "step": 3,
+    "eggs": [],
+    "troops": 1
+   }
+  },
+  {
+   "stage": "hatch",
+   "ok": true,
+   "cause": "",
+   "evidence": {
+    "open_dialogs": []
+   },
+   "guide_before": "Summon a wave: press Summon at the Reef below.",
+   "guide_after": "Summon a wave: press Summon at the Reef below.",
+   "bubble": "Preceptor \u00b7 local scriptVisit updated: troops +1 (now 1).",
+   "brief": "Preceptor \u00b7 Visit updated: troops +1 (now 1).",
+   "state": {
+    "copper": 50,
+    "light": 0,
+    "step": 3,
+    "eggs": [],
+    "troops": 1
+   }
+  },
+  {
+   "stage": "army",
+   "ok": true,
+   "cause": "",
+   "evidence": {
+    "panel": "opened Army",
+    "troops": 1,
+    "squad_panel": {
+     "exists": true,
+     "hidden": false,
+     "top": 1446,
+     "bottom": 1693,
+     "first_screen": false,
+     "text": "Rank MagicLife 13Armour 2Speed 10"
+    }
+   },
+   "guide_before": "Summon a wave: press Summon at the Reef below.",
+   "guide_after": "Summon a wave: press Summon at the Reef below.",
+   "bubble": "Preceptor \u00b7 local scriptVisit updated: troops +1 (now 1).",
+   "brief": "Preceptor \u00b7 Visit updated: troops +1 (now 1).",
+   "state": {
+    "copper": 50,
+    "light": 0,
+    "step": 3,
+    "eggs": [],
+    "troops": 1
+   }
+  },
+  {
+   "stage": "fight",
+   "ok": true,
+   "cause": "",
+   "evidence": {
+    "legend": {
+     "exists": true,
+     "hidden": false,
+     "top": 1730,
+     "bottom": 1823,
+     "first_screen": false,
+     "text": "Fights: each grey building in the fog is held by an NPC guardian. Walk to one (the \u2694 arrow at the map edge points the wa"
+    },
+    "grey_total": 72,
+    "walked_to": {
+     "q": 6,
+     "r": 1,
+     "sel": "6,2"
+    },
+    "offer": {
+     "text": "Challenge the NPC of this customs",
+     "disabled": false
+    },
+    "result": "NPC wins \u00b7 2 rounds \u00b7 balance NO_DATA: historical provisional rules."
+   },
+   "guide_before": "Summon a wave: press Summon at the Reef below.",
+   "guide_after": "Summon a wave: press Summon at the Reef below.",
+   "bubble": "DuelNPC wins \u00b7 2 rounds \u00b7 balance NO_DATA: historical provisional rules.",
+   "brief": "Building reports \u00b7 Customs of three keys \u00b7 boundary",
+   "state": {
+    "copper": 50,
+    "light": 0,
+    "step": 7,
+    "eggs": [],
+    "troops": 1
+   }
+  },
+  {
+   "stage": "return",
+   "ok": true,
+   "cause": "",
+   "evidence": {
+    "map": {
+     "exists": true,
+     "hidden": false,
+     "top": 27,
+     "bottom": 571,
+     "first_screen": true,
+     "text": ""
+    },
+    "guide_after_fight": "Summon a wave: press Summon at the Reef below."
+   },
+   "guide_before": "Summon a wave: press Summon at the Reef below.",
+   "guide_after": "Summon a wave: press Summon at the Reef below.",
+   "bubble": "DuelNPC wins \u00b7 2 rounds \u00b7 balance NO_DATA: historical provisional rules.",
+   "brief": "Building reports \u00b7 Customs of three keys \u00b7 boundary",
+   "state": {
+    "copper": 50,
+    "light": 0,
+    "step": 7,
+    "eggs": [],
+    "troops": 1
+   }
+  }
+ ],
+ "errores": []
+}
