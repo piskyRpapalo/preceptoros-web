@@ -134,9 +134,10 @@
     }
     function refused(r) { stop((r && r.cause) || 'authority_unreachable'); }
     // auto: share once signed; a lost visit rejoins (same key, same id) up to 5 times, never after Disconnect.
+    // Quietly: the visitor list opens only when the visitor asks (Share, Players/Nodes), never over the map by itself.
     function auto() {
       if (!remote || !account || held || paused || me || joining) { return; }
-      join();
+      join(true);
     }
     function again(cause) {
       if (!remote || !account || held || retries >= 5 || cause === 'visitor_disconnected' || cause === '') { return; }
@@ -168,15 +169,15 @@
         hear(d.frame); redraw();
       }
     }
-    async function join() {
+    async function join(quiet) {
       if (joining || me) { return; }
       var w = walker();
       if (!account || !w) {
-        showConsent(); say('NO_DATA · start a local visitor session before sharing.', 'visitor_not_started', false); return;
+        if (!quiet) { showConsent(); } say('NO_DATA · start a local visitor session before sharing.', 'visitor_not_started', false); return;
       }
       joining = true; var ticket = ++generation; updateButton();
       if (remote) {
-        showConsent();
+        if (!quiet) { showConsent(); }
         adapter = remoteConfig(win, true);
         if (!adapter) { stop('no_data_public_backend'); return; }
       }
