@@ -74,7 +74,7 @@
     var n = [].filter.call(doc.querySelectorAll('#voices section.quests button, #visitor-beacon'), function (b) { return !b.disabled; }).length, e = doc.getElementById('tb-quest'); if (!e) { return n; }
     var was = e.dataset.ready || '0'; if (was === String(n)) { return n; } // unchanged: write nothing (each write is a mutation)
     e.dataset.ready = String(n); e.setAttribute('aria-label', 'Quest · missions and resources' + (n ? ' · ' + n + ' ready to claim' : ' · none ready'));
-    if (n > +was) { var l = doc.getElementById('tb-line'); if (l) { l.textContent = n + ' ready to claim · in Quest'; } }
+    var l = doc.getElementById('tb-line'); if (l && (n > +was || / ready to claim · in Quest$/.test(l.textContent))) { l.textContent = n ? n + ' ready to claim · in Quest' : ''; } // up: said; down (claimed, visit ended): never a stale count (ORC03 C)
     return n;
   }
   function pass() { mount(); share(); ready(); }

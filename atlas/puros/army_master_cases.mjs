@@ -98,3 +98,8 @@ test('sabotage: an open state that ignores the category, or a waiting line for z
   assert.notEqual(A.isOpen(false, 'Profile'), true);
   assert.notEqual(A.waiting(0), '0 new waves to meet in Army');
 });
+test('ORC03 B: lines that are not repainted every second hold no countdown (they read as a frozen clock)', () => {
+  const toast = read('gestation_toast.js'), guide = play.slice(play.indexOf('function next(s)'), play.indexOf('if (nextText && nextText.textContent !== t)'));
+  assert.ok(guide.length > 50 && !/remaining|s to hatch/.test(guide), 'the guide line holds a countdown that only the open panel redraws');
+  assert.ok(!/hatches in ' \+ clock/.test(toast) && / in all\. It hatches by itself/.test(toast), 'the start status reads as a live countdown');
+});
