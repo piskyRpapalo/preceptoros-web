@@ -65,7 +65,7 @@
     root.setTimeout(function () { brief(doc); }, 0);
     box = doc.getElementById('visitor-play'); if (!box || !build(doc)) { return; }
     box.addEventListener('visitor:render', render);
-    box.addEventListener('visitor:end', function () { eggs = []; done = {}; if (timer) { root.clearInterval(timer); timer = 0; } pill.hidden = true; });
+    box.addEventListener('visitor:end', function () { eggs = []; done = {}; if (timer) { root.clearInterval(timer); timer = 0; } pill.hidden = true; if (said) { said.textContent = ''; } }); // the ended visit's egg is not news (ORC03 C)
   }
   if (root.document && root.document.getElementById) {
     if (root.document.readyState === 'loading') { root.document.addEventListener('DOMContentLoaded', function () { mount(root.document); }); } else { mount(root.document); }
