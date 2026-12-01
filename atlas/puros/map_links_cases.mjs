@@ -28,3 +28,16 @@ test('a link never sends, signs or plays: no submit, no click on Play, no chance
   const src = read('game/map_links.js');
   assert.ok(!/requestSubmit|\.submit\(|welcome-play|play-now|Math\.random|Date\.now/.test(src));
 });
+test('a node\'s own page has an address: ?go=node&id=<node id>; a malformed id is dropped, never guessed', () => {
+  assert.deepEqual(D.parse('?go=node&id=tank-3'), { go: 'node', id: 'tank-3', ask: null });
+  assert.deepEqual(D.parse('?go=node&id=primer-ancla'), { go: 'node', id: 'primer-ancla', ask: null });
+  for (const bad of ['', 'Tank-3', '-x', 'a b', '<script>', '../x', 'x'.repeat(49)]) assert.deepEqual(D.parse('?go=node&id=' + encodeURIComponent(bad)), { go: null, id: null, ask: null }, bad);
+});
+test('a node link opens the page only of a node the map really shows', () => {
+  const seen = [], doc = { dispatchEvent: (e) => seen.push(e.detail.node.id) };
+  globalThis.CustomEvent = class { constructor(t, o) { this.type = t; this.detail = o.detail; } };
+  globalThis.AtlasNodeBeacon = { nodes: () => [{ id: 'tank-3' }] };
+  assert.equal(D.open(doc, { go: 'node', id: 'tank-3' }), true); assert.deepEqual(seen, ['tank-3']);
+  assert.equal(D.open(doc, { go: 'node', id: 'ghost-node' }), false); assert.deepEqual(seen, ['tank-3'], 'an unknown node opened a page');
+  delete globalThis.AtlasNodeBeacon; assert.equal(D.open(doc, { go: 'node', id: 'tank-3' }), false, 'opened before the map knew its nodes');
+});

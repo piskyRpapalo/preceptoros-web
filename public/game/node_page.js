@@ -64,6 +64,8 @@
       if (s.talk) { var t = el('button', 'sh-row', 'Talk to the rack assistant'); t.type = 'button'; t.addEventListener('click', function () { root.AtlasShell.shut(page); B.open(n); }); sec.appendChild(t); }
       body.appendChild(sec);
     });
+    var here = el('section', 'np-part'), url = '/openworld/?go=node&id=' + encodeURIComponent(n.id); here.appendChild(el('h3', null, 'This page'));
+    var a = el('a', 'np-link', 'Link to ' + nm + '\'s page'); a.href = url; here.appendChild(a); body.appendChild(here); // its own address (map_links.js go=node)
     page.dataset.node = n.id;
   }
   // The keyboard door: Players/Nodes chooses a LIVE node; this button opens the same page a tap on its tower opens.
