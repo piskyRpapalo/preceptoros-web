@@ -77,9 +77,32 @@
   // hall(g, x, y, step, sq, H, live): the town hall, a two-tier hexagonal tower with a dome and a lantern, drawn with the
   // building canon's ink outline and lit faces (map_chunks.js building): the dome is the canon's «dome» roof. (x, y) is
   // the centre of the node's cell top; step is one hex in pixels; sq the floor's vertical squash. Returns its box.
+  // well(g, x, y, step, sq, H, live, gold, paper): the light that marks a real node (BEAUTY02, 2026-12-01): still rays from
+  // the surface, a pool of light on the seabed around the hall, and its main entrance S, a lit causeway from the door
+  // toward the viewer with a lantern pair at each step. Only a node's hall wears it (the NPC buildings stay grey and
+  // dark); a node that is not LIVE keeps the shape, its lanterns out. Acho tokens only; no clock, no motion.
+  function well(g, x, y, step, sq, H, live, gold, paper) {
+    var a = live ? 1 : 0.45, c = function (rgb, k) { return H.css(rgb.concat(Math.round(255 * k * a))); }, i, gr;
+    g.save();
+    for (i = -2; i <= 2; i++) { // the rays: five slanted beams, widening as they fall
+      var top = y - 7 * step, tx = x + i * step * 0.55 - step * 0.9, bx = x + i * step * 0.95;
+      gr = g.createLinearGradient(0, top, 0, y); gr.addColorStop(0, c(paper, 0)); gr.addColorStop(0.75, c(paper, 0.14)); gr.addColorStop(1, c(paper, 0));
+      g.fillStyle = gr; g.beginPath(); g.moveTo(tx - step * 0.12, top); g.lineTo(tx + step * 0.12, top); g.lineTo(bx + step * 0.42, y + step * sq); g.lineTo(bx - step * 0.42, y + step * sq); g.closePath(); g.fill();
+    }
+    g.save(); g.translate(x, y); g.scale(1, sq); // the pool: the seabed lit around the hall
+    gr = g.createRadialGradient(0, 0, step * 0.4, 0, 0, step * 3.4); gr.addColorStop(0, c(paper, 0.42)); gr.addColorStop(0.55, c(paper, 0.18)); gr.addColorStop(1, c(paper, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, step * 3.4, 0, 7); g.fill(); g.restore();
+    var y0 = y + step * sq * 0.55, L = step * 3.2; // S, the main entrance: a causeway that widens toward the viewer
+    gr = g.createLinearGradient(0, y0, 0, y0 + L); gr.addColorStop(0, c(paper, 0.5)); gr.addColorStop(1, c(paper, 0));
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x - step * 0.24, y0); g.lineTo(x + step * 0.24, y0); g.lineTo(x + step * 0.5, y0 + L); g.lineTo(x - step * 0.5, y0 + L); g.closePath(); g.fill();
+    for (i = 1; i <= 3; i++) { var ly = y0 + i * L / 4, lx = step * (0.3 + 0.06 * i), lr = step * 0.06;
+      [-1, 1].forEach(function (sd) { g.fillStyle = live ? c(gold, 0.9) : c(paper, 0.5); g.beginPath(); g.arc(x + sd * lx, ly, lr, 0, 7); g.fill(); }); }
+    g.restore();
+  }
   function hall(g, x, y, step, sq, H, live) {
     var F = H.T.FRONT_DOOR, ink = H.css(H.rgbOf(H.T.NEUTRAL.ink)), paper = H.rgbOf(H.T.NEUTRAL.paper);
     var wall = H.mix(H.rgbOf(F.cyan), paper, 0.35), roof = H.mix(H.rgbOf(F['FIRMADO.base']), paper, 0.15), gold = H.rgbOf(F['PROPUESTA.base'] || H.T.NEUTRAL.paper);
+    well(g, x, y, step, sq, H, live, gold, paper);
     g.save(); g.lineJoin = 'round'; g.strokeStyle = ink; g.lineWidth = Math.max(1, step * 0.035);
     function prism(cx, cy, rad, h, col) {
       var P = []; for (var i = 0; i < 6; i++) { var a = Math.PI / 6 + i * Math.PI / 3; P.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a) * sq]); }

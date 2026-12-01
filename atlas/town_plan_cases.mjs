@@ -65,3 +65,27 @@ test('wall: the territory edge is 6(2R+1) hex sides, each from a hex at TERR to 
   const e = T.edges(T.TERR); assert.equal(e.length, 6 * (2 * T.TERR + 1));
   assert.ok(e.every(([a, b, c, d]) => T.hexDist(a, [0, 0]) === T.TERR && T.hexDist(b, [0, 0]) === T.TERR + 1 && T.hexDist(a, c) === 1 && T.hexDist(b, c) === 1 && T.hexDist(a, d) === 1 && T.hexDist(b, d) === 1));
 });
+// The light well (BEAUTY02, 2026-12-01): rays, a pool and the S causeway mark a real node's hall; its lanterns are lit
+// only when the node is LIVE; every colour comes from the Acho tokens handed in (H.T), none is invented here.
+function recorder() {
+  const fills = [], grads = [];
+  const g = new Proxy({}, { get: (t, k) => k in t ? t[k] : (k === 'createLinearGradient' || k === 'createRadialGradient') ? (...a) => { const o = { kind: k, stops: [], addColorStop(p, c) { this.stops.push(c); } }; grads.push(o); return o; } : () => {},
+    set: (t, k, v) => { if (k === 'fillStyle') fills.push(v); t[k] = v; return true; } });
+  return { g, fills, grads };
+}
+const TOK = { FRONT_DOOR: { cyan: '0b6e8f', 'FIRMADO.base': '7a52c7', 'PROPUESTA.base': 'd49a1c' }, NEUTRAL: { ink: '1d1b26', paper: 'fffdf6' } };
+const Hh = { T: TOK, rgbOf: (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)), mix: (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)), shade: (c) => c,
+  css: (c) => c.length === 4 ? `rgb(${c[0]} ${c[1]} ${c[2]} / ${(c[3] / 255).toFixed(3)})` : `rgb(${c.join(' ')})` };
+test('a LIVE hall wears the light well: rays and the causeway (linear), the pool (radial), gold lanterns', () => {
+  const r = recorder(); T.hall(r.g, 100, 100, 40, 0.8, Hh, true);
+  assert.ok(r.grads.filter((x) => x.kind === 'createLinearGradient').length >= 6, 'five rays and a causeway');
+  assert.ok(r.grads.some((x) => x.kind === 'createRadialGradient' && x.stops.length === 3), 'the pool');
+  assert.equal(r.fills.filter((f) => f === 'rgb(212 154 28 / 0.902)').length, 6, 'three lantern pairs, lit in the gold token');
+  const toks = new Set(['255 253 246', '212 154 28']); // paper and gold: the well uses no other colour
+  for (const x of r.grads.slice(0, 7)) for (const c of x.stops) assert.ok([...toks].some((t) => c.startsWith('rgb(' + t)), 'a colour outside the tokens: ' + c);
+});
+test('a hall that is not LIVE keeps the well\'s shape but its lanterns are out', () => {
+  const r = recorder(); T.hall(r.g, 100, 100, 40, 0.8, Hh, false);
+  assert.equal(r.fills.filter((f) => /^rgb\(212 154 28/.test(f)).length, 0, 'a lantern lit for a node that is not LIVE');
+  assert.ok(r.grads.some((x) => x.kind === 'createRadialGradient'), 'the pool keeps its shape');
+});
