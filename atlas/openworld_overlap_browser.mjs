@@ -107,7 +107,9 @@ try {
     await key(t, 'Tab', 'Tab'); const k2 = await t.ev(`document.activeElement && document.activeElement.id`);
     m.tab = [k1, k2]; ok(k1 === 'gp-letters' && k2 === 'tb-pn', w + ': Tab order ' + m.tab);
     // Open Visitors with Share (tutorial still running): cards apart, controls ≥ 44 px, ARIA in step with the panel.
-    await t.ev(`document.getElementById('online-share').click()`); await espera(500);
+    // The signed visit shares by itself and quietly (2026-12-01: the list never opens over the map on its own), so the
+    // visitor opens Visitors with Share while it is offered, else with Players/Nodes (ow_shell.js, the top-bar entry).
+    await t.ev(`(() => { const b = document.getElementById('online-share'); if (b && !b.disabled) { b.click(); } else { document.getElementById('tb-pn').click(); } })()`); await espera(500);
     m.open = await t.ev(overlaps); ok(!m.open.overlaps.length, w + ': overlap with Visitors open ' + m.open.overlaps);
     m.small = await t.ev(small); ok(!m.small.length, w + ': under 44 px ' + JSON.stringify(m.small));
     ok(await t.ev(`document.getElementById('online-players-toggle').getAttribute('aria-expanded') === 'true' && !document.getElementById('online-players').hidden`), w + ': aria-expanded out of step');

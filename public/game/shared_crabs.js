@@ -204,7 +204,7 @@
       timers.push(win.setInterval(function () { if (me && !paused && Date.now() - sentAt >= BEAT) { sentAt = Date.now(); me.beat().then(function (r) { if (me && r && r.ok === false && r.cause !== 'beat_too_soon') { refused(r); } }); } }, Math.max(250, Math.round(BEAT / 4))));
       look();
     }
-    button.addEventListener('click', function () { held = false; retries = 0; join(); });
+    button.addEventListener('click', function () { held = false; retries = 0; showConsent(); join(); }); // asked: the list opens, joined or not
     if (remote) {
       disconnect.addEventListener('click', function () { held = true; stop('visitor_disconnected'); });
       doc.addEventListener('visibilitychange', function () {
