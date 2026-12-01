@@ -3,10 +3,10 @@
 (function (root) {
   'use strict';
   var NAMES = { 'primer-ancla': 'Node 0', onexstation: 'Onexstation', 'doggee-s110': 'Doogee S110', 'tank-3': 'Tank 3' };
-  var TALKS = { 'primer-ancla': 'Node 0' }; // the chatbot each node declares; absent = cannot talk (NO_DATA)
+  var TALKS = Object.freeze(Object.assign(Object.create(null), { 'primer-ancla': 'rack assistant' })); // declared gateway route only; never the owner's AI
   var WS = '/api/world-state', nodes = [], landmarks = [], hits = [], asked = 0, cause = '', told = {}; // WS: a worker route, not a file
   var DAY = 86400000;
-  function nameOf(n) { return NAMES[n.id] || n.id; }
+  function nameOf(n) { return Object.hasOwn(NAMES, n.id) ? NAMES[n.id] : n.id; }
   // Pure: label(n) → the words on the node's pill: a speech mark when it can talk, its name, then live or asleep + day.
   function label(n) { return (TALKS[n.id] ? '💬 ' : '') + nameOf(n) + (n.seal === 'LIVE' ? ' · LIVE · measured day ' + (n.since || 'NO_DATA') : ' · asleep ' + (n.since ? n.since.slice(5) : 'NO_DATA')); }
   // Pure: age(since, today) → whole days between the last heartbeat day and today (YYYY-MM-DD), or null.
@@ -16,14 +16,16 @@
     var nm = /^Node\b/.test(nameOf(n)) ? nameOf(n) : nameOf(n) + ' node', t = TALKS[n.id], d = age(n.since, today), s; // «Node 0», never «Node 0 node»
     if (n.seal === 'LIVE') { s = nm + ', LIVE: its heartbeat arrived in the last 5 minutes; last reported measurement day ' + (n.since || 'NO_DATA') + '.'; }
     else { s = nm + ', asleep: no heartbeat in the last 5 minutes; the last one was ' + (n.since ? n.since + (d === null ? '' : d === 0 ? ', today' : ', ' + d + (d === 1 ? ' day' : ' days') + ' ago') : 'never measured (NO_DATA)') + '.'; }
-    return s + (t ? (t === nameOf(n) ? ' It answers through the gateway (the Hexelion model): press to talk.' : ' Its chatbot, ' + t + ', answers through the gateway: press to talk.') : ' It declares no chatbot (NO_DATA).');
+    return s + (t ? ' A gateway rack assistant route is declared; this is not the node\'s own AI. Model and runtime provenance: NO_DATA. Press to open the route.' : ' It declares no chatbot (NO_DATA).');
   }
   // Pure: only measured LIVE rows from Aduana are map doors. Pending admission and STALE stay in the publisher's
   // historical state; a missing measurement never becomes a visible node or inherited chatbot.
   var PLOTS = [[0,0],[17,-8],[8,9],[-9,17],[-17,8],[-8,-9],[9,-17]]; // map_chart neighbourhood([0,0], 8)
   function pick(d) {
-    var list = d && d.colonia && Array.isArray(d.colonia.nodes) ? d.colonia.nodes : [];
-    return list.filter(function (n) { return n && typeof n.id === 'string' && n.id !== '' && n.alive === true &&
+    var list = d && d.colonia && Array.isArray(d.colonia.nodes) ? d.colonia.nodes : [], counts = Object.create(null);
+    function validId(id) { return typeof id === 'string' && /^[a-z0-9][a-z0-9._-]{0,63}$/.test(id) && !(id in Object.prototype); }
+    list.forEach(function (n) { if (n && validId(n.id)) { counts[n.id] = (counts[n.id] || 0) + 1; } });
+    return list.filter(function (n) { return n && validId(n.id) && counts[n.id] === 1 && n.alive === true &&
       n.seal === 'LIVE' && Number.isSafeInteger(n.q) && Number.isSafeInteger(n.r) &&
       typeof n.since === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(n.since); })
       .map(function (n) { // Sovereign 2026-11-24: every node with its own building stands as the node0 tower, named on it
@@ -101,7 +103,7 @@
       var TP = root.AtlasTownPlan, main = n.principal;
       if ((talk || main) && TP && TP.hall) { // reuse the established dominant town-hall silhouette for principal buildings
         var e1 = V.P(n.q + 1, n.r), step = Math.max(8, Math.abs(e1.x - h0.x) * V.G.k), cx = x - 30 * k, cy = y - 0.5 * step * Math.min(1, 0.866 * (V.G.tilt || 1)); // stable hex pitch BEFORE orbit/tilt; only zoom changes size
-        var hb = TP.hall(g, cx, cy, step, Math.min(1, 0.866 * (V.G.tilt || 1)), H, live);
+        var hb = TP.hall(g, cx, cy, step, Math.min(1, 0.866 * (V.G.tilt || 1)), H, live, n.id);
         var t0 = main ? nameOf(n) + ' · ' + main.estado : label(n), f0 = Math.round(13 * dpr); g.save(); g.font = '800 ' + f0 + 'px ui-rounded, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = Math.max(1.5, 2.2 * k); g.strokeStyle = ink;
         var w0 = g.measureText(t0).width + 20 * dpr, h0 = f0 + 14 * dpr, ly0 = hb.y0 - h0 / 2 - 6 * dpr, lx0 = Math.max(w0 / 2 + 4, Math.min(s.width - w0 / 2 - 4, cx));
         for (var t1 = 0; t1 < 6 && placed.some(function (b) { return Math.abs(b.x - lx0) < (b.w + w0) / 2 && Math.abs(b.y - ly0) < (b.h + h0) / 2 + 2 * dpr; }); t1++) { ly0 -= h0 + 4 * dpr; }
@@ -136,7 +138,7 @@
       var x = V.G.cx + p.x * V.G.k, y = V.G.cy + p.y * V.G.k - (c ? V.height(c) * V.HSTEP : 0) * V.G.k;
       if (x < -100 || x > s.width + 100 || y < -120 || y > s.height + 120) { return; }
       var step = Math.max(8, Math.abs(V.P(b.q + 1, b.r).x - h0.x) * V.G.k), sq = Math.min(1, 0.866 * (V.G.tilt || 1));
-      var hb = TP.hall(g, x, y, step, sq, H, b.estado === 'LIVE');
+      var hb = TP.hall(g, x, y, step, sq, H, b.estado === 'LIVE', b.node || b.id);
       var caption = b.id + ' · ' + (NAMES[b.node] || b.node) + ' · ' + b.estado, fs = Math.round(12 * dpr);
       g.save(); g.font = '800 ' + fs + 'px ui-rounded, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       var w = g.measureText(caption).width + 20 * dpr, h = fs + 14 * dpr, lx = Math.max(w / 2 + 4, Math.min(s.width - w / 2 - 4, x)), ly = hb.y0 - h / 2 - 6 * dpr;

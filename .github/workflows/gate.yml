@@ -98,6 +98,8 @@ jobs:
             node --test atlas/puros/hatch_stats_cases.mjs
             node --test atlas/puros/quests_cases.mjs
             node --test atlas/puros/map_taps_cases.mjs
+            node --test atlas/puros/science_loader_cases.mjs
+            if SABOTAJE=echo-loader node --test atlas/puros/science_loader_cases.mjs >/dev/null 2>&1; then echo 'science_loader sabotage stayed green'; exit 1; fi
             node --test atlas/puros/hex_camera_cases.mjs
             if SABOTAJE=old-dirof node --test atlas/puros/hex_camera_cases.mjs >/dev/null 2>&1; then echo 'hex_camera sabotage stayed green'; exit 1; fi
             node --test atlas/puros/camera_input_cases.mjs

@@ -37,14 +37,14 @@ test('a future verified LIVE collaborator is visible but never inherits the Node
 
 test('describe: state, cause and age in words; talk only for the node that declares a chatbot', () => {
   const s = B.describe({ id: 'primer-ancla', seal: 'STALE', since: '2026-11-09' }, '2026-11-15');
-  assert.match(s, /^Node 0, asleep: no heartbeat in the last 5 minutes; the last one was 2026-11-09, 6 days ago\./); assert.match(s, /Hexelion/);
+  assert.match(s, /^Node 0, asleep: no heartbeat in the last 5 minutes; the last one was 2026-11-09, 6 days ago\./); assert.match(s, /gateway rack assistant route is declared; this is not the node's own AI/); assert.doesNotMatch(s, /Hexelion/);
   assert.match(B.describe({ id: 'primer-ancla', seal: 'LIVE', since: '2026-11-15' }, '2026-11-15'), /^Node 0, LIVE:.*last reported measurement day 2026-11-15/);
   const o = B.describe({ id: 'onexstation', seal: 'STALE', since: '' }, '2026-11-15');
   assert.match(o, /never measured \(NO_DATA\)/); assert.match(o, /declares no chatbot \(NO_DATA\)/); assert.doesNotMatch(o, /live/);
 });
 test('frame: the machine reads the same truth (status, source, age, talks) in under 1,024 bytes', () => {
   const f = B.frame({ id: 'primer-ancla', seal: 'STALE', since: '2026-11-09' }, '2026-11-15');
-  assert.equal(f.status, 'STALE'); assert.equal(f.age_days, 6); assert.equal(f.talks, 'Node 0'); assert.equal(f.source, 'gateway:/api/world-state');
+  assert.equal(f.status, 'STALE'); assert.equal(f.age_days, 6); assert.equal(f.talks, 'rack assistant'); assert.equal(f.source, 'gateway:/api/world-state');
   assert.equal(f.change[0], B.describe({ id: 'primer-ancla', seal: 'STALE', since: '2026-11-09' }, '2026-11-15'));
   assert.ok(new TextEncoder().encode(JSON.stringify(f)).length < 1024);
   assert.equal(B.frame({ id: 'doggee-s110', seal: 'STALE', since: '2026-11-09' }, '2026-11-15').talks, null);
@@ -97,4 +97,23 @@ test('one node building per plot: nodo.1..3 land in three different radius-8 plo
   assert.deepEqual(got.map((n) => [n.q, n.r]), [[0, 0], [17, -8], [8, 9], [5, 0]]);
   assert.deepEqual(got.slice(0, 3).map((n) => [n.q, n.r]), C.neighbourhood([0, 0], 8).slice(0, 3), 'the same plots the map draws');
   assert.equal(new Set(got.slice(0, 3).map((n) => C.key(C.chunkOf(n.q, n.r, 8)))).size, 3, 'three plots, one tower each');
+});
+
+// Source identity and ACHO provenance: a malformed or duplicate row cannot open a node route.
+test('canonical IDs remain unique; conflicting and prototype identifiers do not become nodes', () => {
+  const row = id => ({ id, q: 1, r: 0, alive: true, seal: 'LIVE', since: '2026-12-01' });
+  assert.deepEqual(B.pick({colonia:{nodes:['node_2.test','tank-3','tank-3','constructor','__proto__','bad/id'].map(row),buildings:[]}}).map(n=>n.id), ['node_2.test']);
+});
+test('rack assistant attribution agrees across the speech sentence and the machine frame', () => {
+  for (const seal of ['LIVE','STALE']) {
+    const n = {id:'primer-ancla',seal,since:'2026-12-01'};
+    const f = B.frame(n,'2026-12-01'), spoken = B.describe(n,'2026-12-01');
+    assert.equal(f.change[0], spoken);
+    assert.equal(f.atoms[0].r, spoken);
+    assert.equal(f.talks,'rack assistant');
+    assert.match(spoken,/not the node's own AI/);
+    assert.doesNotMatch(spoken,/Hexelion/);
+    assert.ok(new TextEncoder().encode(JSON.stringify(f)).length < 1024);
+  }
+  assert.equal(B.frame({id:'constructor',seal:'STALE',since:null},'2026-12-01').talks,null);
 });
