@@ -182,7 +182,8 @@
     function title(m) { var t = m.target.nodeType === 1 ? m.target : m.target.parentNode; return !!t && t.id === 'map-h'; } // the place name changes as the crab walks: not ours
     new root.MutationObserver(function (ms) { if (!ms.every(title)) { soon(); } }).observe(doc.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'aria-pressed', 'aria-expanded', 'disabled'] });
     root.addEventListener('resize', soon); if (root.ResizeObserver) { new root.ResizeObserver(soon).observe($('gamepad')); }
-    doc.addEventListener('keydown', function (e) { if (e.key !== 'Escape') { return; } [lore, quest, pre].forEach(function (s) { shut(s, !s.hidden); }); });
+    doc.addEventListener('keydown', function (e) { if (e.key !== 'Escape') { return; } [lore, quest, pre].forEach(function (s) { shut(s, !s.hidden); });
+      ['online-players', 'online-nodes'].forEach(function (id) { var o = $(id), t = $(id + '-toggle'); if (o && !o.hidden) { o.hidden = true; if (t) { t.setAttribute('aria-expanded', 'false'); } pn.setAttribute('aria-expanded', 'false'); } }); }); // Players/Nodes closes like every panel
     doc.addEventListener('pointerdown', function (e) { if (e.target && e.target.id === 'surface') { [lore, quest, pre].forEach(function (s) { shut(s, false); }); } });
     pass(); return true;
   }

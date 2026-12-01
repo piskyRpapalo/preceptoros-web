@@ -26,11 +26,10 @@
   // The four bands (sea, sand, moss, rock), house tokens only, each with a pattern.
   function bands() {
     var N = T.NEUTRAL, ocean = rgbOf(N.ocean), cyan = rgbOf(N.cyan), paper = rgbOf(N.paper);
-    // All walkable land shares one neutral base. Elevation/pattern carry terrain type;
-    // LIVE, STALE and signature colours must not be mistaken for territorial ownership.
-    var land = mix(paper, rgbOf(N.ink), 0.08);
+    // One base for all land (the seabed of map_sea.js); relief and pattern carry the terrain, never ownership.
+    var S = root.AtlasMapSea && root.AtlasMapSea.now(), land = S ? S.land : mix(paper, rgbOf(N.ink), 0.08);
     return [
-      { h: 0, kind: 'water', pattern: 'waves', base: mix(cyan, ocean, 0.08) },
+      { h: 0, kind: 'water', pattern: 'waves', base: S ? S.water : mix(cyan, ocean, 0.08) },
       { h: 1, kind: 'sand', pattern: 'solid', base: land },
       { h: 2, kind: 'moss', pattern: 'hatch', base: land },
       { h: 3, kind: 'rock', pattern: 'cross', base: land }];

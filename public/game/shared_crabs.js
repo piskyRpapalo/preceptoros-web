@@ -134,9 +134,10 @@
     }
     function refused(r) { stop((r && r.cause) || 'authority_unreachable'); }
     // auto: share once signed; a lost visit rejoins (same key, same id) up to 5 times, never after Disconnect.
+    // Quietly: the visitor list opens only when the visitor asks (Share, Players/Nodes), never over the map by itself.
     function auto() {
       if (!remote || !account || held || paused || me || joining) { return; }
-      join();
+      join(true);
     }
     function again(cause) {
       if (!remote || !account || held || retries >= 5 || cause === 'visitor_disconnected' || cause === '') { return; }
@@ -168,15 +169,15 @@
         hear(d.frame); redraw();
       }
     }
-    async function join() {
+    async function join(quiet) {
       if (joining || me) { return; }
       var w = walker();
       if (!account || !w) {
-        showConsent(); say('NO_DATA · start a local visitor session before sharing.', 'visitor_not_started', false); return;
+        if (!quiet) { showConsent(); } say('NO_DATA · start a local visitor session before sharing.', 'visitor_not_started', false); return;
       }
       joining = true; var ticket = ++generation; updateButton();
       if (remote) {
-        showConsent();
+        if (!quiet) { showConsent(); }
         adapter = remoteConfig(win, true);
         if (!adapter) { stop('no_data_public_backend'); return; }
       }
@@ -203,7 +204,7 @@
       timers.push(win.setInterval(function () { if (me && !paused && Date.now() - sentAt >= BEAT) { sentAt = Date.now(); me.beat().then(function (r) { if (me && r && r.ok === false && r.cause !== 'beat_too_soon') { refused(r); } }); } }, Math.max(250, Math.round(BEAT / 4))));
       look();
     }
-    button.addEventListener('click', function () { held = false; retries = 0; join(); });
+    button.addEventListener('click', function () { held = false; retries = 0; showConsent(); join(); }); // asked: the list opens, joined or not
     if (remote) {
       disconnect.addEventListener('click', function () { held = true; stop('visitor_disconnected'); });
       doc.addEventListener('visibilitychange', function () {
