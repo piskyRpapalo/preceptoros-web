@@ -16,7 +16,7 @@
   function model(doc, id) {
     if (!doc || !Array.isArray(doc.buildings)) { return { title: 'Node', cause: 'interiors_not_loaded', items: [] }; }
     if (id == null) {
-      return { title: 'Node · its buildings', items: doc.buildings.map(function (b) {
+      return { title: 'Node 0 · its rooms', items: doc.buildings.map(function (b) {
         var live = b.options.filter(ok).length;
         return { id: b.id, name: b.name, label: b.name + ' · ' + b.role + ' · ' + live + ' of ' + b.options.length + ' live', live: live > 0 };
       }) };
