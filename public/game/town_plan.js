@@ -108,15 +108,19 @@
     for (i = 0; i < n; i++) { var a = nx() * 2 * Math.PI, r = 1.3 + 2.3 * nx(); out.push([Math.cos(a) * r, Math.sin(a) * r, nx()]); }
     return out;
   }
-  // Adaptive quality: the page notes each redraw's measured time; an average with hysteresis sets the level (2 full,
-  // 1 fewer motes, 0 none). It steps down above 14 ms and back up only under 7 ms for 30 frames: never a flicker.
-  var quality = { level: 2, ema: 0, calm: 0, note: function (ms) {
-    var q = quality; q.ema = q.ema ? q.ema + 0.2 * (ms - q.ema) : ms;
-    if (q.ema > 14 && q.level > 0) { q.level--; q.ema = 10; q.calm = 0; } else if (q.ema < 7 && q.level < 2 && ++q.calm >= 30) { q.level++; q.calm = 0; }
-    return q.level; } };
+  // Adaptive quality, priced by the glow itself: glow() times its own drawing (spent), the page notes it once a frame
+  // (take). A slow floor no longer costs the plankton: only the glow's own time counts, against a 2 ms budget.
+  // Cost per mote = average / motes; it steps down above 2 ms, and up only when the next level is predicted under
+  // 1 ms for 30 frames. At level 0 nothing is drawn, nothing is measured: it stays, never a flicker.
   var MOTES = [0, 20, 48];
+  var quality = { level: 2, ema: 0, calm: 0, per: 0, spent: 0, take: function () { var s = quality.spent; quality.spent = 0; return s; }, note: function (ms) {
+    var q = quality, n = MOTES[q.level]; if (!n || !(ms >= 0)) { return q.level; }
+    q.ema = q.ema ? q.ema + 0.2 * (ms - q.ema) : ms; q.per = q.ema / n;
+    if (q.ema > 2) { q.level--; q.ema = q.per * MOTES[q.level]; q.calm = 0; }
+    else if (q.level < 2 && q.per * MOTES[q.level + 1] < 1 && ++q.calm >= 30) { q.level++; q.ema = q.per * MOTES[q.level]; q.calm = 0; }
+    return q.level; } };
   function glow(g, x, y, step, sq, H, live, id) {
-    var n = MOTES[quality.level]; if (!n) { return; }
+    var n = MOTES[quality.level]; if (!n) { return; } var pf = root.performance, t0 = pf ? pf.now() : 0;
     var cyan = H.rgbOf(H.T.NEUTRAL.cyan || H.T.FRONT_DOOR.cyan), a = live ? 1 : 0.4, c = function (k) { return H.css(cyan.concat(Math.round(255 * k * a))); };
     g.save(); g.globalCompositeOperation = 'lighter';
     [[1.25, 0.4], [2.3, 0.16]].forEach(function (o) { g.strokeStyle = c(o[1]); g.lineWidth = Math.max(1, step * 0.06); g.beginPath(); g.ellipse(x, y + step * sq * 0.1, step * o[0], step * o[0] * sq, 0, 0, 7); g.stroke(); }); // two reef rims
@@ -125,7 +129,7 @@
       g.fillStyle = c(0.2); g.beginPath(); g.arc(px, py, rr * 3.5, 0, 7); g.fill();
       g.fillStyle = c(0.85); g.beginPath(); g.arc(px, py, rr, 0, 7); g.fill();
     });
-    g.restore();
+    g.restore(); if (pf) { quality.spent += pf.now() - t0; }
   }
   function hall(g, x, y, step, sq, H, live, id) {
     var F = H.T.FRONT_DOOR, ink = H.css(H.rgbOf(H.T.NEUTRAL.ink)), paper = H.rgbOf(H.T.NEUTRAL.paper);
