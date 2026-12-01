@@ -34,7 +34,8 @@
       'Being on the map grants nobody this machine or its computing power.'] });
     out.push(p ? { h: 'About', lines: [p.name, p.role, p.about].filter(Boolean), links: p.links } : { h: 'About', lines: [], cause: c.cause });
     PARTS.forEach(function (k) { out.push(p && p[k[0]].length ? { h: k[1], lines: p[k[0]] } : { h: k[1], lines: [], cause: p ? 'none_published' : c.cause }); });
-    out.push(talks ? { h: 'Talk', lines: ['Its declared chat route: ' + talks + '. Answers come from that route or say NO_DATA.'], talk: true }
+    // The only route today is the gateway's rack assistant (map_chat.js): never presented as this node's own AI.
+    out.push(talks ? { h: 'Talk', lines: ['From this page you reach the gateway\'s rack assistant. It is not this node\'s own AI: its model and where it runs are NO_DATA (model_or_rag_provenance_unverified).'], talk: true, cause: 'per_node_ai_route_not_verified' }
       : { h: 'Talk', lines: [], cause: 'no_public_ai_route_declared' });
     return out;
   }
@@ -60,7 +61,7 @@
       s.lines.forEach(function (t) { sec.appendChild(el('p', null, t)); });
       (s.links || []).forEach(function (l) { var a = el('a', 'np-link', l.label); a.href = l.url; a.rel = 'noopener noreferrer nofollow'; a.target = '_blank'; sec.appendChild(a); });
       if (s.cause) { sec.appendChild(el('p', 'np-none', 'NO_DATA (' + s.cause + ')')); }
-      if (s.talk) { var t = el('button', 'sh-row', 'Talk to ' + nm); t.type = 'button'; t.addEventListener('click', function () { root.AtlasShell.shut(page); B.open(n); }); sec.appendChild(t); }
+      if (s.talk) { var t = el('button', 'sh-row', 'Talk to the rack assistant'); t.type = 'button'; t.addEventListener('click', function () { root.AtlasShell.shut(page); B.open(n); }); sec.appendChild(t); }
       body.appendChild(sec);
     });
     page.dataset.node = n.id;
