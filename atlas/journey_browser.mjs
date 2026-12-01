@@ -178,7 +178,7 @@ async function main() {
       return { total: list.length, on_screen: list.filter((m) => m.x > rc.left + 10 && m.x < rc.right - 10 && m.y > rc.top + 10 && m.y < rc.bottom - 10) }; })()`);
     // The legend names the Coliseum (practice wave, 2026-11-15): the person taps «Go to the Coliseum» and its card offers the practice.
     if ((!grey || !grey.total) && legend && /Coliseum/.test(legend.text || '') && await house(T) !== false && await T.ev(press('#house-coliseum'))) { // no NPC on the map: the practice
-      const offer = await until(T, `(() => { const b = document.getElementById('bs-challenge'); return b ? { text: b.textContent, disabled: b.disabled } : null; })()`, 8000);
+      const offer = await until(T, `(() => { const b = document.getElementById('bs-challenge'); return b ? { text: b.textContent, disabled: b.disabled, preview: (document.getElementById('bs-preview') || {}).textContent || null } : null; })()`, 8000);
       if (!offer) { return { ok: false, cause: 'the Coliseum card offered no practice', evidence: { legend } }; }
       if (offer.disabled) { return { ok: false, cause: 'the practice button is off: ' + offer.text, evidence: { legend, offer } }; }
       const before = await T.ev(`(() => { const c = [...document.querySelectorAll('#voices *')].filter((e) => /^(Fight once|Win a fight)$/.test((e.textContent || '').trim())).map((e) => (e.closest('.card, li, article, section, div') || e).textContent.replace(/\\s+/g, ' ').trim()); return 'held ' + [...document.querySelectorAll('.holdings-news')].map((e) => e.textContent).join(' / ') + ' · conquer ' + !!document.getElementById('visitor-conquer') + ' · ' + (c.join(' | ') || 'NO_DATA: no fight mission found'); })()`);
@@ -191,10 +191,11 @@ async function main() {
     if (!grey || !grey.total) { return { ok: false, cause: 'no grey NPC building on the map', evidence: { legend, grey } }; }
     // The guardian walk (2026-11-15): the person taps «Walk to the nearest guardian»; the map walks the crab there and opens its card.
     if (grey.total && legend && /guardian/.test(legend.text || '') && await house(T) !== false && await T.ev(press('#house-guardian'))) {
-      const offer = await until(T, `(() => { const b = document.getElementById('bs-challenge'); return b ? { text: b.textContent, disabled: b.disabled } : null; })()`, 90000);
+      const offer = await until(T, `(() => { const b = document.getElementById('bs-challenge'); return b ? { text: b.textContent, disabled: b.disabled, preview: (document.getElementById('bs-preview') || {}).textContent || null } : null; })()`, 90000);
       const at = await T.ev(`(() => { const w = AtlasOpenworldView().controls.walker(); return { q: w.q, r: w.r, sel: document.getElementById('surface').dataset.sel || null }; })()`);
       if (!offer) { return { ok: false, cause: 'the guardian walk ended without a challenge in the card', evidence: { legend, grey_total: grey.total, at } }; }
       if (offer.disabled) { return { ok: false, cause: 'the challenge is off: ' + offer.text, evidence: { legend, offer, at } }; }
+      if (!/^Preview · you \d+ · life \d+/.test(offer.preview || '')) { return { ok: false, cause: 'the challenge card shows no tactical preview', evidence: { offer } }; }
       await T.ev(press('#bs-challenge'));
       const said = await until(T, `(() => { const p = document.getElementById('visitor-battle-result'); if (!p) { return null; } const d = p.closest('dialog'); const fast = d && [...d.querySelectorAll('button')].filter((b) => /^×/.test(b.textContent)).pop(); if (fast && fast.getAttribute('aria-pressed') !== 'true') { fast.click(); } return /wins|Draw/.test(p.textContent) ? p.textContent : null; })()`, 60000);
       return { ok: !!said, cause: said ? '' : 'the battle never told its winner', evidence: { legend, grey_total: grey.total, walked_to: at, offer, result: said } };
@@ -202,7 +203,7 @@ async function main() {
     if (!grey.on_screen.length) { return { ok: false, cause: 'no grey NPC building inside the map view; the legend says «walk to one» but the map does not point to any', evidence: { legend, grey_total: grey.total } }; }
     const m = grey.on_screen[0];
     for (const type of ['mousePressed', 'mouseReleased']) { await T.cmd('Input.dispatchMouseEvent', { type, x: m.x, y: m.y, button: 'left', clickCount: 1 }); }
-    const offer = await until(T, `(() => { const b = document.getElementById('bs-challenge'); return b ? { text: b.textContent, disabled: b.disabled } : null; })()`, 6000);
+    const offer = await until(T, `(() => { const b = document.getElementById('bs-challenge'); return b ? { text: b.textContent, disabled: b.disabled, preview: (document.getElementById('bs-preview') || {}).textContent || null } : null; })()`, 6000);
     if (!offer) { const sel = await T.ev(`({ sel: document.getElementById('surface').dataset.sel || null, sheet: !document.getElementById('building-sheet').hidden })`); return { ok: false, cause: 'tapping the grey building offered no challenge', evidence: { legend, tapped: m, after_tap: sel } }; }
     await T.ev(press('#bs-challenge'));
     const result = await until(T, `(() => { const p = document.getElementById('visitor-battle-result'); if (!p) { return null; } const d = p.closest('dialog'); const fast = d && [...d.querySelectorAll('button')].filter((b) => /^×/.test(b.textContent)).pop(); if (fast && fast.getAttribute('aria-pressed') !== 'true') { fast.click(); } return /Round by round/.test(p.textContent) ? null : p.textContent; })()`, 60000, 300);
