@@ -28,6 +28,7 @@
     if (!doc.getElementById('sh-js')) { var sh = doc.createElement('script'); sh.id = 'sh-js'; sh.src = '/game/ow_shell.js'; doc.head.appendChild(sh); } // Human Experience shell
     if (!doc.getElementById('am-js')) { var am = doc.createElement('script'); am.id = 'am-js'; am.src = '/game/army_master.js'; doc.head.appendChild(am); } // Army Master
     if (!doc.getElementById('ms-js')) { var ms = doc.createElement('script'); ms.id = 'ms-js'; ms.src = '/game/map_sea.js'; doc.head.appendChild(ms); } // the sea of the one map (map_sea.js)
+    if (!doc.getElementById('np-js')) { var np = doc.createElement('script'); np.id = 'np-js'; np.src = '/game/node_page.js'; doc.head.appendChild(np); } // each node is a living page (node_page.js)
     return true;
   }
   function start() {
