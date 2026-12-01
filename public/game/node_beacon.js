@@ -1,7 +1,5 @@
-// The real nodes on the map (Sovereign 2026-11-15). Four truths, never mixed: admitted in World (/api/world-state) ·
-// heartbeat (LIVE only with one in the last 5 minutes) · can talk (a declared route: today only Node 0's page reaches the gateway's rack assistant, provenance unverified, map_chat.js) ·
-// can run tasks (never claimed). Eye (tower, lamp, words), ear (spoken + motif) and machine («acho:event») share one truth.
-// Projection only: this file sends nothing about the visitor; the only call is its read of /api/world-state.
+// The real nodes on the map. Admitted, heartbeat (LIVE: one in 5 min), can talk (declared route only), tasks (never
+// claimed): never mixed. Eye, ear and machine share one truth. Sends nothing; reads only /api/world-state.
 (function (root) {
   'use strict';
   var NAMES = { 'primer-ancla': 'Node 0', onexstation: 'Onexstation', 'doggee-s110': 'Doogee S110', 'tank-3': 'Tank 3' };
@@ -151,9 +149,7 @@
     });
   }
   function hitAt(px, py) { for (var i = 0; i < hits.length; i++) { var h = hits[i]; if (px >= h.x0 && px <= h.x1 && py >= h.y0 && py <= h.y1) { return h.n; } } return null; }
-  // open(n): a node that talks opens «Talk to <node>» — the Talk sheet (its field #question is in the Radio voice), «Who
-  // answers» set to its chatbot (map_chat.js), a first line in the conversation that says which node answers and its
-  // state, the field focused. A node that does not talk only says its description. Closing the sheet keeps the visit.
+  // open(n): a node with a declared route opens the Talk sheet on it (map_chat.js); one without only says its description.
   function open(n) {
     var doc = root.document, d = describe(n, today()), SF = root.AtlasSoundFirst, nm = nameOf(n);
     motif(n.seal === 'LIVE'); if (spoken() && SF && SF.speak) { SF.speak(root, d, true); }
@@ -175,7 +171,7 @@
   }
   if (root.document && root.document.addEventListener) {
     root.document.addEventListener('click', function (e) {
-      var sf = root.document.getElementById('surface'); if (!sf || e.target !== sf || !hits.length) { return; }
+      var sf = root.document.getElementById('surface'); if (!sf || e.target !== sf || !hits.length || (sf.mapZoom && sf.mapZoom.isGestureClick())) { return; } // a pinch or twist is not a tap
       var r = sf.getBoundingClientRect(), n = r.width ? hitAt((e.clientX - r.left) * (sf.width / r.width), (e.clientY - r.top) * (sf.height / r.height)) : null;
       if (n) { e.stopImmediatePropagation(); e.preventDefault();
         if (root.AtlasNodePage) { motif(n.seal === 'LIVE'); root.document.dispatchEvent(new root.CustomEvent('world:node-selected', { detail: { node: n } })); return; } // its page (node_page.js)

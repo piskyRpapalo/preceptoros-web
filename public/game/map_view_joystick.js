@@ -62,7 +62,7 @@
     var ow = root.AtlasOpenworldView && root.AtlasOpenworldView(), M = root.AtlasMapChunks, CP = root.AtlasColoniaPagina;
     if (!ow || !ow.controls || !M) { announce('NO_DATA: the character is not on the map yet.'); return; }
     if (Math.abs(lean[0]) + Math.abs(lean[1]) < 18) { return; }
-    ow.controls.step(M.dirOf(lean[0], lean[1], Number(canvas.dataset.angle) || 0, CP && CP.SQUASH));
+    ow.controls.step(M.dirOf(lean[0], lean[1], Number(canvas.dataset.angle) || 0, CP && CP.SQUASH, canvas.dataset.tilt));
   }
   make('character-joystick', 'right', '✥', { group: 'Character control', stick: 'Walk your character. Push toward a direction, or use arrow keys.' }, function (dx, dy, end) {
     if (end) { lean = [0, 0]; root.clearInterval(timer); timer = null; return; }

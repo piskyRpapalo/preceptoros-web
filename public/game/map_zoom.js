@@ -28,7 +28,7 @@
 
   function crea(c, opts) {
     opts = opts || {};
-    var zm = 1, ang = 0, pts = {}, g0 = null, drag = null, moved = 0, tween = 0, goal = null;
+    var zm = 1, ang = 0, pts = {}, g0 = null, drag = null, moved = 0, gesture = false, tween = 0, goal = null;
     var reduced = !!(raiz.matchMedia && raiz.matchMedia('(prefers-reduced-motion: reduce)').matches);
     c.dataset.zoom = '1.00'; c.dataset.angle = '0';
     function changed() { if (opts.changed) { opts.changed(); } }
@@ -38,21 +38,26 @@
       var r = c.getBoundingClientRect ? c.getBoundingClientRect() : { left: 0, top: 0, width: c.width, height: c.height };
       return [(x - r.left) * (c.width / (r.width || 1)), (y - r.top) * (c.height / (r.height || 1))];
     }
+    // BEAUTY03 (SWARM K R1-02/03): a number that is not finite never reaches the view; the last valid view stays.
+    // A missing or invalid anchor is the centre.
+    function fin(v) { return typeof v === 'number' && isFinite(v); }
+    function anchor(V, mx, my) { return fin(mx) && fin(my) ? [mx, my] : [V.w / 2, V.h / 2]; }
     // fija(v, mx, my): zoom to v, anchored at the canvas point (mx, my) — the centre when no point is given.
     function fija(v, mx, my) {
-      var z2 = Math.max(MIN, Math.min(MAX, v)), V = view();
-      if (mx === undefined) { mx = V.w / 2; my = V.h / 2; }
-      setPan(zoomAt(V, z2, mx, my)); zm = z2; c.dataset.zoom = zm.toFixed(2); changed();
+      if (!fin(v) || v <= 0) { return zm; }
+      var z2 = Math.max(MIN, Math.min(MAX, v)), V = view(), a = anchor(V, mx, my);
+      setPan(zoomAt(V, z2, a[0], a[1])); zm = z2; c.dataset.zoom = zm.toFixed(2); changed(); return zm;
     }
     // gira(d, mx, my): turn by d degrees around the canvas point (mx, my), the centre by default.
     function gira(d, mx, my) {
-      var V = view(), to = norm(ang + d), real = to - ang;
-      if (mx === undefined) { mx = V.w / 2; my = V.h / 2; }
-      setPan(turnAt(V, real, mx, my)); ang = to; c.dataset.angle = String(ang); changed();
+      if (!fin(d)) { return ang; }
+      var V = view(), to = norm(ang + d), real = to - ang, a = anchor(V, mx, my);
+      setPan(turnAt(V, real, a[0], a[1])); ang = to; c.dataset.angle = String(ang); changed();
     }
     // tilts(f, mx, my): the 2.5D tilt times f (0.6-1.8), anchored at (mx, my); the map redraws itself (the tilt is not in the page's view key).
     function tilts(f, mx, my) {
-      var V = view(), t2 = Math.max(0.6, Math.min(1.8, V.tilt * f)), r = t2 / V.tilt, oy = my - V.h / 2;
+      if (!fin(f) || f <= 0) { return view().tilt; }
+      var V = view(), t2 = Math.round(100 * Math.max(0.6, Math.min(1.8, V.tilt * f))) / 100, r = t2 / V.tilt, oy = anchor(V, mx, my)[1] - V.h / 2;
       c.dataset.pany = String(Math.round(oy - r * (oy - V.pany))); c.dataset.tilt = t2.toFixed(2);
       var ow = raiz.AtlasOpenworldView && raiz.AtlasOpenworldView(); if (ow && ow.redraw) { ow.redraw(); } changed();
     }
@@ -62,7 +67,9 @@
       return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, a: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, m: local((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) };
     }
     c.addEventListener('pointerdown', function (ev) {
-      pts[ev.pointerId] = [ev.clientX, ev.clientY]; moved = 0;
+      if (!Object.keys(pts).length) { moved = 0; gesture = false; }
+      pts[ev.pointerId] = [ev.clientX, ev.clientY];
+      if (Object.keys(pts).length >= 2) { gesture = true; }
       if (Object.keys(pts).length === 2) { g0 = pair(); drag = null; Object.keys(pts).forEach(function (k) { g0[k] = pts[k].slice(); }); }
       else if (ev.button === 2 || ev.shiftKey) { drag = { x: ev.clientX }; }
     });
@@ -94,9 +101,12 @@
       }
     });
     function suelta(ev) { delete pts[ev.pointerId]; g0 = null; if (!Object.keys(pts).length) { drag = null; } }
-    c.addEventListener('pointerup', suelta); c.addEventListener('pointercancel', suelta);
+    c.addEventListener('pointerup', suelta);
+    function cancelled(ev) { if (pts[ev.pointerId]) { gesture = true; suelta(ev); } }
+    c.addEventListener('pointercancel', cancelled); c.addEventListener('lostpointercapture', cancelled);
     // A turning drag or a pinch is not a tap: its click is swallowed so it never walks the crab.
-    c.addEventListener('click', function (ev) { if (moved > 6) { ev.stopImmediatePropagation(); moved = 0; } });
+    function isGestureClick() { return gesture || moved > 6; }
+    c.addEventListener('click', function (ev) { if (isGestureClick()) { ev.stopImmediatePropagation(); } });
     c.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
     c.addEventListener('wheel', function (ev) {
       if (ev.ctrlKey) { return; } ev.preventDefault();
@@ -119,7 +129,7 @@
     // A11Y: the same view without a pointer — set(v), step(+1|-1|0), turn(+1|-1), reset() and the spoken line.
     // The canvas keeps its view (c.mapZoom) so the left stick drives the very pinch and twist of two fingers.
     return c.mapZoom = {
-      factor: function () { return zm; }, angle: function () { return ang; }, set: fija,
+      factor: function () { return zm; }, angle: function () { return ang; }, set: fija, isGestureClick: isGestureClick,
       step: function (d) { fija(d === 0 ? 1 : zm * (d > 0 ? STEP : 1 / STEP)); return zm; },
       turn: snap, rotate: gira, tilt: tilts, reset: reset,
       say: function () { return 'Map view ' + ang + '° · zoom ' + zm.toFixed(2) + '×'; }
