@@ -1,4 +1,4 @@
-const VERSION = 'preceptoros-2026-25-me';
+const VERSION = 'preceptoros-2026-25-mf';
 const SHELL = 'shell-' + VERSION;
 const OBRA = 'obra-' + VERSION;
 
@@ -18,7 +18,7 @@ function sinRedireccion(res) {
 
 function precachear(cache, rutas) {
   return Promise.all(rutas.map(r => fetch(r)
-    .then(res => res && res.ok ? sinRedireccion(res).then(l => cache.put(r, l))
+    .then(res => res && res.ok ? sinRedireccion(res).then(stamped).then(l => cache.put(r, l))
                                : null)
     .catch(() => null)));
 }
@@ -33,6 +33,7 @@ function comprobarShellCritico(cache) {
 }
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL)
+    .then(c => c.put(BORN, new Response(String(Date.now()))).then(() => c))
     .then(c => precachear(c, rutasDelShell()).then(() => comprobarShellCritico(c)))
     .then(() => self.skipWaiting()));
 });
@@ -116,11 +117,33 @@ function paginaSinRed(url) {
 function refrescarDetras(req, cache) {
   return fetch(req).then(res => {
     if (!res || !res.ok) return res;
-    return sinRedireccion(res).then(limpia => {
+    return sinRedireccion(res).then(stamped).then(limpia => {
       cache.put(req, limpia.clone());
       return limpia;
     });
   });
+}
+
+// Settling (2026-12-01, measured: a deploy reaches every edge location within about 30 s, and meanwhile the new sw.js
+// can be served beside older statics). A copy stored in the first SETTLE ms after this version was born may hold an
+// older byte: it is still served at once (offline keeps working) and, once the window has passed, refreshed behind
+// one time. A copy stored after the window is settled and stays until the next seal.
+const SETTLE = 120000, BORN = '/__sw-born';
+let bornAt = 0;
+function born() {
+  if (bornAt) return Promise.resolve(bornAt);
+  return caches.open(SHELL).then(c => c.match(BORN)).then(r => r ? r.text() : '0').then(t => (bornAt = Number(t) || 0));
+}
+function stamped(res) {
+  if (typeof Headers === 'undefined' || !res || typeof res.blob !== 'function') return Promise.resolve(res); // not a Response: stored as is
+  return res.blob().then(b => {
+    const h = new Headers(res.headers); h.set('x-sw-put', String(Date.now()));
+    return new Response(b, { status: res.status, statusText: res.statusText, headers: h });
+  });
+}
+function unsettled(res, at, now) {
+  const put = Number(res.headers.get('x-sw-put')) || 0;
+  return at > 0 && now >= at + SETTLE && put < at + SETTLE && !(self.navigator && self.navigator.onLine === false);
 }
 
 function navegacion(e) {
@@ -146,7 +169,10 @@ function estatico(e) {
     cache.match(e.request).then(g => g || caches.match(e.request, { cacheName: SHELL })).then(guardada => {
       // Modo avion (2026-11-01, medido por CDP): un estatico guardado se entrega sin pedir nada. OBRA y SHELL llevan la
       // VERSION en el nombre y activate borra los de la anterior, asi que cada sello trae los bytes nuevos.
-      if (guardada) return guardada;
+      if (guardada) {
+        e.waitUntil(born().then(at => unsettled(guardada, at, Date.now()) ? refrescarDetras(e.request, cache) : null).catch(() => null));
+        return guardada;
+      }
       const red = refrescarDetras(e.request, cache).catch(() => null);
       return red.then(res => res || Response.error());
     }));
