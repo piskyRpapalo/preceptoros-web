@@ -146,9 +146,13 @@ async function main() {
       if (!(c && c.q === ${moved.to[0]} && c.r === ${moved.to[1]} && d && d.q === c.q && d.r === c.r)) { return null; }
       // Not only «the piece says it drew it»: the pixel of its label on the canvas must be the paper of the label, or
       // something else (the fog) was painted over the crab.
+      // Sampled one device pixel left of tag (x - tw/2 + 2 dpr): tag sits 1 px from the text, and DejaVu Sans (the Ubuntu
+      // runners' sans) overhangs an «f» into it — ids starting fc/ff read [231,234,236], i.e. ink, not fog (measured
+      // 2026-12-01: 25/4096 at 3 px, 0/4096 at 2 px over 4 fonts × 4 sub-pixel offsets × dpr 1, 2). Fog still covers it.
       const cv = document.getElementById('surface'), H = AtlasMapPainter.view().H, paper = H.rgbOf(H.T.NEUTRAL.paper);
-      const inside = d.tag[0] >= 0 && d.tag[1] >= 0 && d.tag[0] < cv.width && d.tag[1] < cv.height;
-      const px = inside ? Array.from(cv.getContext('2d').getImageData(d.tag[0], d.tag[1], 1, 1).data).slice(0, 3) : null;
+      const sx = d.tag[0] - Math.max(1, Math.round(window.devicePixelRatio || 1)), sy = d.tag[1];
+      const inside = sx >= 0 && sy >= 0 && sx < cv.width && sy < cv.height;
+      const px = inside ? Array.from(cv.getContext('2d').getImageData(sx, sy, 1, 1).data).slice(0, 3) : null;
       const visible = !inside ? 'off_canvas' : px.every((v, i) => Math.abs(v - paper[i]) <= 6);
       return { held: c, drawn: d, px, paper, visible }; })()`, 12000, 60);
     ok(seen && seen.visible !== false, watcher.name + ': the other crab is drawn but not visible (painted over): ' + JSON.stringify(seen && [seen.px, seen.paper]));

@@ -66,11 +66,22 @@
     });
     page.dataset.node = n.id;
   }
+  // The keyboard door: Players/Nodes chooses a LIVE node; this button opens the same page a tap on its tower opens.
+  function find(id) { var B = root.AtlasNodeBeacon; return id && B ? B.nodes().filter(function (x) { return x.id === id; })[0] : null; }
+  function door() {
+    var sel = doc.getElementById('online-node-select'), go = doc.getElementById('online-node-visit');
+    if (doc.getElementById('online-node-page')) { return true; } if (!sel || !go) { return false; }
+    var b = el('button', null, 'Open its page'); b.type = 'button'; b.id = 'online-node-page'; b.disabled = true;
+    var sync = function () { b.disabled = !find(sel.value); };
+    sel.addEventListener('change', sync); new root.MutationObserver(sync).observe(go, { attributes: true, attributeFilter: ['disabled'] });
+    b.addEventListener('click', function () { var n = find(sel.value); if (n) { doc.dispatchEvent(new root.CustomEvent('world:node-selected', { detail: { node: n } })); } });
+    go.parentNode.insertBefore(b, go.nextSibling); sync(); return true;
+  }
   function mount() {
-    var S = root.AtlasShell; if (!S || !S.panel || page) { return !!page; }
-    page = S.panel('node-page', 'Node', function () { return page.textContent.replace(/\s+/g, ' '); }); S.add('node', page); // eye, ear (Listen) and machine (data-acho) read one page
-    doc.addEventListener('world:node-selected', function (e) { var n = e.detail && e.detail.node; if (!n || typeof n.id !== 'string') { return; } fill(n); S.show(page); });
-    return true;
+    var S = root.AtlasShell; if (!S || !S.panel) { return false; }
+    if (!page) { page = S.panel('node-page', 'Node', function () { return page.textContent.replace(/\s+/g, ' '); }); S.add('node', page); // eye, ear (Listen) and machine (data-acho) read one page
+      doc.addEventListener('world:node-selected', function (e) { var n = e.detail && e.detail.node; if (!n || typeof n.id !== 'string') { return; } fill(n); S.show(page); }); }
+    return door();
   }
   if (doc && root.MutationObserver && !mount()) { var mo = new root.MutationObserver(function () { if (mount()) { mo.disconnect(); } }); mo.observe(doc.documentElement, { childList: true, subtree: true }); }
 })(typeof window !== 'undefined' ? window : globalThis);
