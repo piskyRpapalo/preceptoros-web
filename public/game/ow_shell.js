@@ -32,7 +32,7 @@
   }
   var api = { ORDER: ORDER, LORE: LORE, shown: shown, closing: closing, tour: tour };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
-  root.AtlasShell = api;
+  root.AtlasShell = api; api.panel = panel; api.show = show; api.shut = shut; // node_page.js opens its page in this same panel system
   if (!doc || !doc.getElementById || doc.documentElement.classList.contains('sh')) { return; }
   var $ = function (id) { return doc.getElementById(id); };
   function el(tag, props, text) { var e = doc.createElement(tag); Object.keys(props || {}).forEach(function (k) { e.setAttribute(k, props[k]); }); if (text) { e.textContent = text; } return e; }
@@ -139,6 +139,7 @@
       quest: [function () { return !quest.hidden; }, function () { shut(quest); }],
       pre: [function () { return !pre.hidden; }, function () { shut(pre); }]
     };
+    api.add = function (k, s) { PANELS[k] = [function () { return !s.hidden; }, function () { shut(s); }]; }; // one panel at a time, for later pages too
     function counts() {
       var pt = $('online-players-toggle'), ns = $('online-nodes-state'), nt = $('online-nodes-toggle'), first = doc.querySelector('#online-players li');
       var pm = /(\d+)/.exec(pt ? pt.textContent : ''), nm = /(\d+)/.exec(nt ? nt.textContent : '');

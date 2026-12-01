@@ -178,6 +178,7 @@
       var sf = root.document.getElementById('surface'); if (!sf || e.target !== sf || !hits.length) { return; }
       var r = sf.getBoundingClientRect(), n = r.width ? hitAt((e.clientX - r.left) * (sf.width / r.width), (e.clientY - r.top) * (sf.height / r.height)) : null;
       if (n) { e.stopImmediatePropagation(); e.preventDefault();
+        if (root.AtlasNodePage) { motif(n.seal === 'LIVE'); root.document.dispatchEvent(new root.CustomEvent('world:node-selected', { detail: { node: n } })); return; } // its page (node_page.js)
         if (n.principal) { root.document.dispatchEvent(new root.CustomEvent('world:building-selected', { detail: { building: n.principal } })); }
         else { open(n); } }
     }, true);
