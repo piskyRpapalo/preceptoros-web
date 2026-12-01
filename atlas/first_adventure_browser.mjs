@@ -104,7 +104,7 @@ async function main() {
     await ev(`(()=>{window.AtlasVisitorEggs.clock.skip(120000); document.getElementById('visitor-play').dispatchEvent(new CustomEvent('visitor:tick')); return 1})()`);
   }
   for (let i = 0; i < 40; i++) { const r = await ev(`(()=>{const b=document.querySelector('#stage > .revela.on-map .revela-ok'); if(b){b.click(); return 1} return document.getElementById('fa-go').disabled?2:0})()`); if (!r) { break; } await espera(500); }
-  path = JSON.parse(await walkTo(`!!document.getElementById('bs-challenge') && /Challenge the NPC/.test(document.getElementById('bs-challenge').textContent)`)); medidas.toGrey = path.length - 1;
+  path = JSON.parse(await walkTo(`!!document.getElementById('bs-challenge') && /Guardian challenge/.test(document.getElementById('bs-challenge').textContent)`)); medidas.toGrey = path.length - 1;
   ok(path.length >= 2 && hop(path), 'Go to the grey building is not a walk of one hex per step: ' + JSON.stringify(path.slice(0, 12)));
   s = await st(); ok(s.marks.join() === 'bs-challenge', 'at the grey building «!» is not on the challenge: ' + JSON.stringify(s.marks));
   await press(); await hasta(`/wins|Draw/.test((document.getElementById('visitor-battle-result')||{}).textContent||'')`, 90000); await espera(1200);

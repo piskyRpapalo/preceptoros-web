@@ -51,7 +51,7 @@
     if (!sheet || sheet.hidden || !mk || !(mk.fog || pat)) { return; }
     var st = cur && cur.game && cur.game.state && cur.game.state(), b = doc.createElement('button'), ready = !!(st && st.troops && st.troops.length); b.type = 'button'; b.id = 'bs-challenge'; b.className = 'bs-card';
     b.style.minHeight = '44px'; b.disabled = running; var GP = root.AtlasGamepad; if (GP && GP.paint) { GP.paint(b, 'Army'); } // Acho spectrum, like every sheet card
-    b.textContent = !ready ? (cur ? 'No troop yet · go to House and hatch one' : 'No visit yet · press Play') : drill ? 'Practice wave · your squad against the house patrol · no reward' : 'Challenge the NPC of this ' + String(mk.id).replace(/-/g, ' ');
+    b.textContent = !ready ? (cur ? 'No troop yet · go to House and hatch one' : 'No visit yet · press Play') : drill ? 'Practice wave · your squad against the house patrol · no reward' : 'Guardian challenge · the NPC holding this ' + String(mk.id).replace(/-/g, ' ') + ' · a win holds it for this visit';
     b.addEventListener('click', function () { var x = sheet.querySelector('.bs-bar button:last-child'); if (x) { x.click(); }
       if (!ready) { var go = cur ? doc.querySelector('.cats [data-cat=Army]') : ['gp-play', 'welcome-play', 'play-now'].map(function (i) { return doc.getElementById(i); }).find(function (e) { return e && !e.hidden && e.offsetParent; }); if (go) { go.click(); } /* House lives in Profile */ root.setTimeout(function () { box.scrollIntoView({ block: 'start' }); }, 300); return; } /* a way forward, not a dead end (2026-11-15) */ /* the card closes: the wave gets the whole map */ if (drill) { fight(pat.id, b, null, true); } else { fight('b:' + mk.id + ':' + mk.q + ',' + mk.r, b, mk); } });
     sheet.insertBefore(b, sheet.lastChild);
@@ -63,13 +63,16 @@
     if (renderer) { renderer.para(); }
     var dialog = root.document.createElement('dialog'); dialog.setAttribute('aria-label', 'Wave battle over OpenWorld'); dialog.style.width = 'min(90vw, 800px)';
     var sentence = root.document.createElement('p'); sentence.id = 'visitor-battle-result';
+    // BEAUTY04: the mode is named before the replay; the conquest is told only with the result (no spoiler).
+    var mode = root.document.createElement('p'); mode.id = 'visitor-battle-mode'; mode.textContent = result.practice ? 'Practice · the house patrol · no reward, nothing stored' : 'Guardian challenge · a win holds this building for this visit';
+    var won = result.combat.gana === 'asalto', outcome = result.practice ? '' : won ? ' · Conquered for this visit' : ' · The guardian keeps the building';
     var winner = (result.combat.gana === 'asalto' ? (result.practice ? 'Your squad wins' : 'Visitor wins') : result.combat.gana === 'defensa' ? (result.practice ? 'The patrol wins' : 'NPC wins') : 'Draw') + ' · ' + result.combat.rondas + ' rounds' + (result.practice ? ' · practice: no reward, no territory' : '') + ' · balance NO_DATA: historical provisional rules.';
     sentence.textContent = 'Round by round…'; // the winner is set only when the replay ends (finish)
     var canvas = root.document.createElement('canvas'); canvas.style.width = '100%'; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', sentence.textContent);
     var close = root.document.createElement('button'); close.textContent = 'Return to the map'; close.style.minHeight = '44px'; close.addEventListener('click', function () { dialog.close(); });
-    dialog.addEventListener('close', function () { if (renderer) { renderer.para(); renderer = null; } });
+    dialog.addEventListener('close', function () { if (renderer && renderer === dialog.r) { renderer.para(); renderer = null; } }); // close fires later: stop only this dialog's replay
     var replay = root.AtlasBattleReplayControls, state = replay.start(), bar = root.document.createElement('div');
-    var status = root.document.createElement('p'); status.setAttribute('role', 'status'); status.textContent = replay.label(state);
+    var status = root.document.createElement('p'); status.id = 'visitor-battle-status'; status.setAttribute('role', 'status'); status.textContent = replay.label(state);
     function control(text, action, pressed) {
       var b = root.document.createElement('button'); b.type = 'button'; b.textContent = text; b.style.minHeight = '44px'; b.style.minWidth = '44px';
       if (pressed !== undefined) { b.setAttribute('aria-pressed', String(pressed)); }
@@ -78,18 +81,20 @@
     }
     function render() {
       bar.replaceChildren();
+      if (state.ended) { var again = control('Replay again', function (st) { return st; }); again.id = 'visitor-battle-again'; again.addEventListener('click', function () { show(result); }); bar.append(again); return; }
       bar.append(state.paused ? control('Play', replay.play) : control('Pause', replay.pause));
       replay.SPEEDS.forEach(function (v) { bar.append(control('×' + v, function (st) { return replay.setSpeed(st, v); }, state.speed === v)); });
     }
     render();
     var CA = root.AtlasCombatAcho, still = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var strip = CA ? CA.strip(root.document, result, { practice: result.practice, reduce: still, names: [result.practice ? 'The patrol' : 'The NPC', 'Your squad'] }) : null;
-    dialog.append(sentence, canvas); if (strip) { dialog.append(strip.el); } dialog.append(bar, status, close);
+    dialog.append(mode, sentence, canvas); if (strip) { dialog.append(strip.el); } dialog.append(bar, status, close);
     var CS = root.AtlasCrabStage; if (!(CS && CS.hold(dialog))) { box.append(dialog); dialog.showModal(); } // on the map, over the crab (crab_stage.js)
-    function finish() { sentence.textContent = winner; canvas.setAttribute('aria-label', winner); if (strip) { strip.end(); } }
+    function finish() { sentence.textContent = winner + outcome; canvas.setAttribute('aria-label', winner + outcome); if (strip) { strip.end(); } state = replay.end(state); status.textContent = replay.label(state); render(); }
     var F = root.AtlasDuelFace, L = { log: function () { return result.hits || []; }, alGolpe: function (k) { if (strip) { strip.at(k); } } };
     // the creature-wave face when the wave renderer is there (duel_face.js); else the older face, never a blank
     renderer = F && F.ready() ? F.scene(canvas, result.defenders, result.attackers, result.combat, Object.assign(L, { campo: true, lugar: result.place, semilla: result.seed, quieto: root.matchMedia('(prefers-reduced-motion: reduce)').matches, emulado: 0, alFin: finish, origen: dialog.classList.contains('duel') ? [0.5, 0.5] : null })) : root.AtlasWaveDuel.escena(canvas, result.defenders, result.attackers, result.combat, { semilla: result.seed, quieto: root.matchMedia('(prefers-reduced-motion: reduce)').matches, emulado: 0, alFin: finish, origen: dialog.classList.contains('duel') ? [0.5, 0.5] : null }); // staged: the camera centres the crab
+    dialog.r = renderer;
     if (root.matchMedia('(prefers-reduced-motion: reduce)').matches) { renderer.salta(); finish(); }
   }
   root.addEventListener('pagehide', function () { last = null; if (renderer) { renderer.para(); } });
