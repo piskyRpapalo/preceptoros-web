@@ -1,5 +1,5 @@
-// town_plan_cases.mjs · the node's town (public/game/town_plan.js, 2026-11-15): hall at the node, ten buildings inside the
-// coloured territory, every NPC building outside it, the fog's clearing = the territory.
+// town_plan_cases.mjs · the node's ground (public/game/town_plan.js; 2026-11-15, clean ground 2026-12-01): the hall at the
+// node and nothing else inside its territory, every NPC building outside it, the fog's clearing = the territory.
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module';
 const req = createRequire(import.meta.url), T = req('../public/game/town_plan.js'), MC = req('../public/game/map_chunks.js');
 const cells = []; for (let q = -20; q <= 20; q++) for (let r = -20; r <= 20; r++) if (T.hexDist([q, r], [0, 0]) <= 20) cells.push([q, r, 0, 'floor']);
@@ -39,19 +39,23 @@ test('ring(R) has 6R distinct hexes, all at distance R; slots spread evenly', ()
   const s = T.slots(10); assert.equal(new Set(s.map(String)).size, 10);
   for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) assert.ok(T.hexDist(s[i], s[j]) >= 2, 'two buildings side by side');
 });
-test('plan: one of each kind is the node\'s, on the ring, inside the territory; every NPC building is outside', () => {
-  const p = T.plan(world(), MC.KINDS, mix, []), own = p.markList.filter((m) => !m.fog), npc = p.markList.filter((m) => m.fog);
-  assert.deepEqual(own.map((m) => m.id).sort(), MC.KINDS.filter((k) => k[0]).map((k) => k[0]).sort()); // the retired lottery slot stays empty
-  assert.ok(own.every((m) => T.hexDist([m.q, m.r], [0, 0]) === T.RING && p.city[m.q + ',' + m.r]));
-  assert.ok(npc.length > 10 && npc.every((m) => T.hexDist([m.q, m.r], [0, 0]) > T.TERR + 1 && !p.city[m.q + ',' + m.r]));
+test('clean ground (2026-12-01): no town ring; inside the territory stands nothing but the node; every NPC building is outside', () => {
+  const p = T.plan(world(), MC.KINDS, mix, []), npc = p.markList.filter((m) => m.fog);
+  assert.equal(p.markList.filter((m) => m.town || !m.fog).length, 0, 'a retired town building came back');
+  assert.ok(p.markList.every((m) => T.hexDist([m.q, m.r], [0, 0]) > T.TERR + 1), 'a building inside the territory');
+  assert.ok(npc.length > 10 && npc.every((m) => !p.city[m.q + ',' + m.r]));
 });
-test('plan: the territory is coloured to TERR and nothing beyond; the square around the hall is paved', () => {
+test('clean ground: only the square around the hall is paved; the rest of the territory is open floor', () => {
   const p = T.plan(world(), MC.KINDS, mix, []);
-  for (const c of cells) { const d = T.hexDist(c, [0, 0]), v = p.city[c[0] + ',' + c[1]]; assert.equal(!!v, d <= T.TERR, 'hex ' + c); if (d <= T.SQUARE) assert.equal(v, 1); }
+  for (const c of cells) { const d = T.hexDist(c, [0, 0]), v = p.city[c[0] + ',' + c[1]]; assert.equal(!!v, d <= T.SQUARE, 'hex ' + c); if (v) assert.equal(v, 1); }
 });
 test('plan is deterministic, and map_chunks.landmarks uses it', () => {
   assert.deepEqual(T.plan(world(), MC.KINDS, mix, []).markList, T.plan(world(), MC.KINDS, mix, []).markList);
-  const w = world(); MC.landmarks(w); assert.equal(w.markList.filter((m) => !m.fog).length, MC.KINDS.filter((k) => k[0]).length); assert.ok(w.city['0,0']);
+  const w = world(); MC.landmarks(w); assert.equal(w.markList.filter((m) => !m.fog || m.town).length, 0); assert.ok(w.city['0,0']);
+});
+test('a building this device built in Settings still stands where it was built', () => {
+  const p = T.plan(world(), MC.KINDS, mix, [{ q: 2, r: 1, id: 'choir', own: true }]);
+  assert.ok(p.markList.some((m) => m.q === 2 && m.r === 1 && m.own && !m.fog));
 });
 test('sabotage: an NPC building moved inside the territory is caught', () => {
   const p = T.plan(world(), MC.KINDS, mix, []), m = p.markList.find((x) => x.fog); m.q = 1; m.r = 1;

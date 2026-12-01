@@ -1,4 +1,4 @@
-// Fog of war on the floor: the clearings are pure, the node keeps one building of each kind, the rest are NPCs'.
+// Fog of war on the floor: the clearings are pure; around the node, clean ground (2026-12-01); every map building is an NPC's.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -14,17 +14,14 @@ test('a hex is clear inside a clearing and fogged outside every one', () => {
   assert.equal(F.clear(list, 10, -1), true);
   assert.equal(F.clear([], 0, 0), false);
 });
-test('the node shows one building of each kind in colour; the rest are grey NPC buildings; the city reaches them all', () => {
+test('clean ground (2026-12-01): no building of the node in colour around it; every map building is a grey NPC building outside the city', () => {
   const cells = []; for (let q = -12; q <= 12; q++) for (let r = -12; r <= 12; r++) if (Math.abs(q + r) <= 12) cells.push([q, r, 1, 'land']);
   const world = { cells: { list: cells, at: Object.fromEntries(cells.map((c) => [c[0] + ',' + c[1], c])) } };
   MC.landmarks(world);
-  const kinds = {}; world.markList.forEach((m) => { (kinds[m.id] = kinds[m.id] || []).push(m); });
-  Object.values(kinds).forEach((list) => { assert.equal(list.filter((m) => !m.fog).length, 1, 'exactly one of each kind is the node\'s'); });
-  assert.ok(world.markList.some((m) => m.fog), 'the rest are NPC buildings');
-  const d = (m) => (Math.abs(m.q) + Math.abs(m.r) + Math.abs(m.q + m.r)) / 2;
-  assert.ok(world.markList.filter((m) => !m.fog).every((m) => world.city[m.q + ',' + m.r]), 'the city holds the node\'s buildings');
-  assert.ok(world.markList.filter((m) => m.fog).every((m) => !world.city[m.q + ',' + m.r]), 'no NPC building stands in the city');
-  assert.ok(world.city['0,0'] && !world.city['12,0'], 'the city is the cabin district, not the whole map');
+  assert.equal(world.markList.filter((m) => !m.fog || m.town).length, 0, 'a retired town building is back');
+  assert.ok(world.markList.length > 0 && world.markList.every((m) => m.fog), 'the NPC buildings stay');
+  assert.ok(world.markList.every((m) => !world.city[m.q + ',' + m.r]), 'no NPC building stands in the city');
+  assert.ok(world.city['0,0'] && !world.city['12,0'], 'the city is the square around the hall, not the whole map');
 });
 test('no chance in the fog', () => {
   assert.ok(!/Math\.random/.test(readFileSync(new URL('../../public/game/map_fog_layer.js', import.meta.url), 'utf8')));

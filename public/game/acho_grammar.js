@@ -55,7 +55,6 @@
   function card(doc, b) {
     if (b.dataset.ag) { return; }
     b.dataset.ag = '1'; b.classList.add('ag-card');
-    b.appendChild(mark(doc, nameOf(b), 20, 'ag-fig'));
     var seal = b.querySelector('.bs-seal');
     if (seal && GLYPH[seal.textContent]) {
       var g = doc.createElement('span'); g.className = 'ag-glyph'; g.setAttribute('aria-hidden', 'true'); g.textContent = GLYPH[seal.textContent];

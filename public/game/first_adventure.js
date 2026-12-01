@@ -164,8 +164,9 @@
   go.addEventListener('click', function () {
     if (walking) { stop(); draw(); return; }
     var V = view(), list = V && V.world && V.world.markList || [], id = now(), m = null;
-    if (id === 'practice') { m = list.filter(function (x) { return x.town && x.id === 'coliseum'; })[0]; }
-    if (id === 'conquest') { var ow = root.AtlasOpenworldView && root.AtlasOpenworldView(), w = ow && ow.controls && ow.controls.walker && ow.controls.walker(), tr = st && st.troops || [], pick = w && weakest(list, w, tr); m = pick && pick.m;
+    var ow = root.AtlasOpenworldView && root.AtlasOpenworldView(), w = ow && ow.controls && ow.controls.walker && ow.controls.walker();
+    if (id === 'practice' && w) { m = list.filter(function (x) { return x.id === 'coliseum'; }).sort(function (a, b) { return hexDist(w, a) - hexDist(w, b); })[0]; }
+    if (id === 'conquest') { var tr = st && st.troops || [], pick = w && weakest(list, w, tr); m = pick && pick.m;
       if (!pick && tr.length) { unfair = tr.length; draw(); return; }
       if (pick) { threat = line.textContent = 'Walking to the ' + String(m.id).replace(/-/g, ' ') + ' · ' + pick.d + ' hexes · its guardian fields ' + pick.n + ' ' + pick.kind + ' (' + pick.tc + '): the weakest near you.'; } }
     if (!m) { line.textContent = 'NO_DATA: no place for this step on the map.'; return; }

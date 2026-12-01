@@ -57,8 +57,8 @@
   function plan(world, KINDS, mixHash, built) {
     if (world && world.singleNexo === true) { return nexoPlan(world, KINDS, mixHash); }
     var marks = {}, list = [], at = world.cells.at;
-    slots(KINDS.length).forEach(function (c, i) { var k = KINDS[i]; if (!k[0] || !at[c[0] + ',' + c[1]]) { return; } // an empty slot keeps the others in place
-      var m = { q: c[0], r: c[1], id: k[0], roof: k[1], tone: k[2], fog: false, town: true }; marks[c[0] + ',' + c[1]] = m; list.push(m); });
+    // Clean ground (Sovereign 2026-12-01): the old ring of nine town buildings around the node is retired. Node 0 is its
+    // one building (node_beacon.js); its territory is open floor. The NPC buildings outside stay (the Army's to conquer).
     var out = world.cells.list.filter(function (c) { return c[3] !== 'water' && hexDist(c, [0, 0]) > TERR + 1; }), picked = [];
     out.sort(function (a, b) { return mixHash(a[0], a[1]) - mixHash(b[0], b[1]) || a[0] - b[0] || a[1] - b[1]; });
     out.forEach(function (c) {
