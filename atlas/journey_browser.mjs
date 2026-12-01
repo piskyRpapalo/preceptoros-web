@@ -195,7 +195,7 @@ async function main() {
       const at = await T.ev(`(() => { const w = AtlasOpenworldView().controls.walker(); return { q: w.q, r: w.r, sel: document.getElementById('surface').dataset.sel || null }; })()`);
       if (!offer) { return { ok: false, cause: 'the guardian walk ended without a challenge in the card', evidence: { legend, grey_total: grey.total, at } }; }
       if (offer.disabled) { return { ok: false, cause: 'the challenge is off: ' + offer.text, evidence: { legend, offer, at } }; }
-      if (!/^Preview · you \d+ · life \d+/.test(offer.preview || '')) { return { ok: false, cause: 'the challenge card shows no tactical preview', evidence: { offer } }; }
+      if (!/^Preview · you \d+ · life \d+.* · guardian (alert|watching|patrol), \d+ hex(es)? from you, pressure \d+ %$/.test(offer.preview || '')) { return { ok: false, cause: 'the challenge card shows no tactical preview', evidence: { offer } }; }
       await T.ev(press('#bs-challenge'));
       const said = await until(T, `(() => { const p = document.getElementById('visitor-battle-result'); if (!p) { return null; } const d = p.closest('dialog'); const fast = d && [...d.querySelectorAll('button')].filter((b) => /^×/.test(b.textContent)).pop(); if (fast && fast.getAttribute('aria-pressed') !== 'true') { fast.click(); } return /wins|Draw/.test(p.textContent) ? p.textContent : null; })()`, 60000);
       return { ok: !!said, cause: said ? '' : 'the battle never told its winner', evidence: { legend, grey_total: grey.total, walked_to: at, offer, result: said } };
