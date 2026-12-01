@@ -16,16 +16,19 @@
   }
 
   // pause(state) and play(state): the speed is kept while paused, so resuming goes back to the same speed.
-  function pause(state) { return { speed: state.speed, paused: true }; }
-  function play(state) { return { speed: state.speed, paused: false }; }
+  function pause(state) { return state.ended ? state : { speed: state.speed, paused: true }; }
+  function play(state) { return state.ended ? state : { speed: state.speed, paused: false }; }
+  // end(state): the record has been shown to its last event (BEAUTY04). The screen stops saying PLAYING; the only
+  // way on is to replay the same record from its first event. Nothing about the result changes.
+  function end(state) { return { speed: state.speed, paused: false, ended: true }; }
 
   // rate(state) → the value given to the scene's velocidad(): 0 freezes the event time, otherwise the speed.
-  function rate(state) { return state.paused ? 0 : state.speed; }
+  function rate(state) { return state.paused || state.ended ? 0 : state.speed; }
 
   // label(state) → what the screen says, in English. A paused replay says so.
-  function label(state) { return state.paused ? 'PAUSED · ×' + state.speed : 'PLAYING · ×' + state.speed; }
+  function label(state) { return state.ended ? 'FINISHED · the full record is shown' : state.paused ? 'PAUSED · ×' + state.speed : 'PLAYING · ×' + state.speed; }
 
-  var AtlasBattleReplayControls = { SPEEDS: SPEEDS, start: start, setSpeed: setSpeed, pause: pause, play: play, rate: rate, label: label };
+  var AtlasBattleReplayControls = { SPEEDS: SPEEDS, start: start, setSpeed: setSpeed, pause: pause, play: play, end: end, rate: rate, label: label };
   if (common) { module.exports = AtlasBattleReplayControls; }
   else { root.AtlasBattleReplayControls = AtlasBattleReplayControls; }
 })(typeof globalThis === 'object' ? globalThis : this);

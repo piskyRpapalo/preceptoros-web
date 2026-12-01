@@ -58,3 +58,13 @@ test('the module reads no random number, no clock and no network', () => {
   const src = readFileSync(new URL('./battle_replay_controls.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /Math\.random|Date\.now|new Date|performance\.now|fetch\(|XMLHttpRequest/);
 });
+// BEAUTY04 (ORC03 finding A): a replay that reached its last event says FINISHED, never PLAYING or PAUSED; pause and
+// play cannot revive it; its rate is 0; the speed is kept for the next replay of the same record.
+test('a finished replay says so, stops, and cannot be paused or played back to life', () => {
+  const R = require('../../public/game/battle_replay_controls.js');
+  const s = R.end(R.setSpeed(R.start(), 4));
+  assert.equal(s.ended, true); assert.equal(R.rate(s), 0);
+  assert.match(R.label(s), /^FINISHED/); assert.doesNotMatch(R.label(s), /PLAYING|PAUSED/);
+  assert.deepEqual(R.play(s), s); assert.deepEqual(R.pause(s), s); assert.equal(s.speed, 4);
+  assert.equal(R.label(R.start()), 'PLAYING · ×1', 'a fresh replay is unchanged');
+});

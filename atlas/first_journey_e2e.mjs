@@ -126,7 +126,7 @@ async function main() {
     ok(await hasta(`!document.getElementById('fa-go').disabled || !!document.querySelector('#stage > .revela.on-map')`, 200000), 'the real fight never became possible');
     await press(); // Go (after any reveal)
     await espera(150); const threat = await ev(`document.querySelector('#fa .fa-line').textContent`); if (!t) { scenes.push({ n: '05b', scene: 'threat', file: null, result: threat.slice(0, 160), evidence: 'measured (read from npcPlace before the fight)' }); }
-    if (!(await hasta(`!!document.getElementById('bs-challenge') && /Challenge the NPC/.test(document.getElementById('bs-challenge').textContent)`, 30000))) { tries.push('no guardian reached'); break; }
+    if (!(await hasta(`!!document.getElementById('bs-challenge') && /Guardian challenge/.test(document.getElementById('bs-challenge').textContent)`, 30000))) { tries.push('no guardian reached'); break; }
     await ev(`document.getElementById('bs-challenge').click()`);
     await hasta(`/wins|Draw/.test((document.getElementById('visitor-battle-result')||{}).textContent||'')`, 60000);
     const v = await ev(`(document.getElementById('visitor-battle-result')||{}).textContent||''`); tries.push(v.slice(0, 60));

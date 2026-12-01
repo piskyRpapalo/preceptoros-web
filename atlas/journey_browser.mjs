@@ -209,6 +209,12 @@ async function main() {
     return { ok: !!result, cause: result ? '' : 'the battle never told its winner', evidence: { legend, tapped: m, offer, result } };
   });
   await stage(T, 'return', async (b) => {
+    // BEAUTY04 (ORC03 finding A): a finished battle says FINISHED, offers no Pause, and «Replay again» replays the same record.
+    const fin = await until(T, `(() => { const r = document.getElementById('visitor-battle-result'), d = r && r.closest('dialog'); const st = d && d.querySelector('#visitor-battle-status'); if (!st || !/^FINISHED/.test(st.textContent)) { return null; } return { status: st.textContent, mode: (d.querySelector('#visitor-battle-mode') || {}).textContent || '', pause: [...d.querySelectorAll('button')].some((x) => x.textContent === 'Pause'), again: !!d.querySelector('#visitor-battle-again'), verdict: document.getElementById('visitor-battle-result').textContent }; })()`, 20000);
+    if (!fin || fin.pause || !fin.again || !/^(Practice|Guardian challenge)/.test(fin.mode)) { return { ok: false, cause: 'the finished battle still looks like it is playing, or names no mode', evidence: fin }; }
+    await T.ev(`document.getElementById('visitor-battle-again').click()`);
+    const again = await until(T, `(() => { const r = document.getElementById('visitor-battle-result'), d = r && r.closest('dialog'); const fast = d && [...d.querySelectorAll('button')].filter((b) => /^×/.test(b.textContent)).pop(); if (fast && fast.getAttribute('aria-pressed') !== 'true') { fast.click(); } const st = d && d.querySelector('#visitor-battle-status'); return st && /^FINISHED/.test(st.textContent) ? document.getElementById('visitor-battle-result').textContent : null; })()`, 30000);
+    if (again !== fin.verdict) { return { ok: false, cause: 'Replay again did not reach the same verdict', evidence: { first: fin.verdict, again } }; }
     const ok = await T.ev(`(() => { const b = [...document.querySelectorAll('dialog[open] button')].find((x) => /Return to the map/.test(x.textContent)); if (!b) { return false; } b.click(); return true; })()`);
     await espera(400);
     const map = await T.ev(fold('#surface')), open = await T.ev(`document.querySelectorAll('dialog[open]').length`);
