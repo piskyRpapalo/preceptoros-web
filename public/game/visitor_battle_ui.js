@@ -58,8 +58,9 @@
     var VB = root.AtlasVisitorBattle, pv = ready && VB && VB.preview && VB.preview(drill ? pat.id : 'b:' + mk.id + ':' + mk.q + ',' + mk.r, st.troops.slice(0, 10).map(function (x) { return x.adopcion.tropa; }));
     if (pv) { var p = doc.createElement('p'), f = function (s) { return s.n + ' · life ' + s.life + ' · armour ' + s.armour + ' · attack ' + s.attack + ' · top speed ' + s.speed; };
       p.id = 'bs-preview'; p.textContent = 'Preview · you ' + f(pv.you) + ' | they ' + f(pv.them) + ' · ' + { you: 'you move first', them: 'they move first', seeded: 'equal speed: the seed decides who moves first' }[pv.first];
-      var GPr = root.AtlasGuardianPressure, gk = mk.id + ':' + mk.q + ',' + mk.r, g = !drill && GPr && GPr.read ? GPr.read().find(function (x) { return x.key === gk; }) : null;
-      if (g && g.p != null) { p.textContent += ' · guardian ' + g.state + ', ' + g.d + ' hex' + (g.d === 1 ? '' : 'es') + ' from you, pressure ' + Math.round(100 * g.p) + ' %'; } // guardian_pressure.read(): the same measured state the map draws
+      var GPr = root.AtlasGuardianPressure, HP = root.HexProjection, ow = root.AtlasOpenworldView && root.AtlasOpenworldView(), w = ow && ow.controls && ow.controls.walker && ow.controls.walker();
+      if (!drill && w && GPr && GPr.pressure && HP && HP.dist) { var gd = HP.dist(w, mk); // the same distance and functions the map's guardian uses (map_fog_layer.js), not the last frame
+        p.textContent += ' · guardian ' + GPr.state(gd) + ', ' + gd + ' hex' + (gd === 1 ? '' : 'es') + ' from you, pressure ' + Math.round(100 * GPr.pressure(gd)) + ' %'; }
       sheet.insertBefore(p, sheet.lastChild); }
   }
   if (surface && root.MutationObserver) { new root.MutationObserver(offer).observe(surface, { attributes: true, attributeFilter: ['data-sel'] }); }
