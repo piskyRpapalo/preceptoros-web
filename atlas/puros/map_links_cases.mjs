@@ -31,7 +31,8 @@ test('a link never sends, signs or plays: no submit, no click on Play, no chance
 test('a node\'s own page has an address: ?go=node&id=<node id>; a malformed id is dropped, never guessed', () => {
   assert.deepEqual(D.parse('?go=node&id=tank-3'), { go: 'node', id: 'tank-3', ask: null });
   assert.deepEqual(D.parse('?go=node&id=primer-ancla'), { go: 'node', id: 'primer-ancla', ask: null });
-  for (const bad of ['', 'Tank-3', '-x', 'a b', '<script>', '../x', 'x'.repeat(49)]) assert.deepEqual(D.parse('?go=node&id=' + encodeURIComponent(bad)), { go: null, id: null, ask: null }, bad);
+  for (const id of ['node_2.test', 'x'.repeat(64)]) assert.deepEqual(D.parse('?go=node&id=' + id), { go: 'node', id, ask: null });
+  for (const bad of ['', 'Tank-3', '-x', 'a b', '<script>', '../x', 'x'.repeat(65), 'constructor', '__proto__']) assert.deepEqual(D.parse('?go=node&id=' + encodeURIComponent(bad)), { go: null, id: null, ask: null }, bad);
 });
 test('a node link opens the page only of a node the map really shows', () => {
   const seen = [], doc = { dispatchEvent: (e) => seen.push(e.detail.node.id) };
@@ -39,5 +40,10 @@ test('a node link opens the page only of a node the map really shows', () => {
   globalThis.AtlasNodeBeacon = { nodes: () => [{ id: 'tank-3' }] };
   assert.equal(D.open(doc, { go: 'node', id: 'tank-3' }), true); assert.deepEqual(seen, ['tank-3']);
   assert.equal(D.open(doc, { go: 'node', id: 'ghost-node' }), false); assert.deepEqual(seen, ['tank-3'], 'an unknown node opened a page');
+  globalThis.AtlasNodeBeacon = { nodes: () => [{ id: 'tank-3' }, { id: 'tank-3' }] };
+  assert.equal(D.open(doc, { go: 'node', id: 'tank-3' }), false, 'duplicate destination must not open');
+  globalThis.AtlasNodeBeacon = { nodes: () => [{ id: 'constructor' }] };
+  assert.equal(D.open(doc, { go: 'node', id: 'constructor' }), false, 'direct intent must obey identifier grammar');
+  assert.deepEqual(seen, ['tank-3']);
   delete globalThis.AtlasNodeBeacon; assert.equal(D.open(doc, { go: 'node', id: 'tank-3' }), false, 'opened before the map knew its nodes');
 });

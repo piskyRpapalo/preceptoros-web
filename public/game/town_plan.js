@@ -99,10 +99,38 @@
       [-1, 1].forEach(function (sd) { g.fillStyle = live ? c(gold, 0.9) : c(paper, 0.5); g.beginPath(); g.arc(x + sd * lx, ly, lr, 0, 7); g.fill(); }); }
     g.restore();
   }
-  function hall(g, x, y, step, sq, H, live) {
+  // Bioluminescence (BEAUTY03): each real node's reef glows with its own plankton. motes(id, n) → n points [x, y, z] on
+  // the seabed annulus 1.3–3.6 cells, z the float height, from a seed of the id alone: the same node always glows the
+  // same way, on every device. Additive light, so the night floor shows it most; no clock, no motion.
+  function seedOf(id) { for (var h = 2166136261, i = 0; i < id.length; i++) { h = Math.imul(h ^ id.charCodeAt(i), 16777619); } return h >>> 0; }
+  function motes(id, n) {
+    var s = seedOf(String(id || '')), out = [], i, nx = function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+    for (i = 0; i < n; i++) { var a = nx() * 2 * Math.PI, r = 1.3 + 2.3 * nx(); out.push([Math.cos(a) * r, Math.sin(a) * r, nx()]); }
+    return out;
+  }
+  // Adaptive quality: the page notes each redraw's measured time; an average with hysteresis sets the level (2 full,
+  // 1 fewer motes, 0 none). It steps down above 14 ms and back up only under 7 ms for 30 frames: never a flicker.
+  var quality = { level: 2, ema: 0, calm: 0, note: function (ms) {
+    var q = quality; q.ema = q.ema ? q.ema + 0.2 * (ms - q.ema) : ms;
+    if (q.ema > 14 && q.level > 0) { q.level--; q.ema = 10; q.calm = 0; } else if (q.ema < 7 && q.level < 2 && ++q.calm >= 30) { q.level++; q.calm = 0; }
+    return q.level; } };
+  var MOTES = [0, 20, 48];
+  function glow(g, x, y, step, sq, H, live, id) {
+    var n = MOTES[quality.level]; if (!n) { return; }
+    var cyan = H.rgbOf(H.T.NEUTRAL.cyan || H.T.FRONT_DOOR.cyan), a = live ? 1 : 0.4, c = function (k) { return H.css(cyan.concat(Math.round(255 * k * a))); };
+    g.save(); g.globalCompositeOperation = 'lighter';
+    [[1.25, 0.4], [2.3, 0.16]].forEach(function (o) { g.strokeStyle = c(o[1]); g.lineWidth = Math.max(1, step * 0.06); g.beginPath(); g.ellipse(x, y + step * sq * 0.1, step * o[0], step * o[0] * sq, 0, 0, 7); g.stroke(); }); // two reef rims
+    motes(id, n).forEach(function (m) {
+      var px = x + m[0] * step, py = y + m[1] * step * sq - m[2] * step * 0.9, rr = step * (0.05 + 0.06 * m[2]);
+      g.fillStyle = c(0.2); g.beginPath(); g.arc(px, py, rr * 3.5, 0, 7); g.fill();
+      g.fillStyle = c(0.85); g.beginPath(); g.arc(px, py, rr, 0, 7); g.fill();
+    });
+    g.restore();
+  }
+  function hall(g, x, y, step, sq, H, live, id) {
     var F = H.T.FRONT_DOOR, ink = H.css(H.rgbOf(H.T.NEUTRAL.ink)), paper = H.rgbOf(H.T.NEUTRAL.paper);
     var wall = H.mix(H.rgbOf(F.cyan), paper, 0.35), roof = H.mix(H.rgbOf(F['FIRMADO.base']), paper, 0.15), gold = H.rgbOf(F['PROPUESTA.base'] || H.T.NEUTRAL.paper);
-    well(g, x, y, step, sq, H, live, gold, paper);
+    well(g, x, y, step, sq, H, live, gold, paper); glow(g, x, y, step, sq, H, live, id);
     g.save(); g.lineJoin = 'round'; g.strokeStyle = ink; g.lineWidth = Math.max(1, step * 0.035);
     function prism(cx, cy, rad, h, col) {
       var P = []; for (var i = 0; i < 6; i++) { var a = Math.PI / 6 + i * Math.PI / 3; P.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a) * sq]); }
@@ -145,7 +173,7 @@
     if (reef) { g.globalAlpha = 0.3; g.lineWidth = Math.max(5, step * 0.28); g.stroke(); g.globalAlpha = 1; g.lineWidth = Math.max(1.5, step * 0.05); } else { g.lineWidth = Math.max(2, step * 0.09); }
     g.stroke(); g.restore();
   }
-  var api = { edges: edges, wall: wall, TERR: TERR, RING: RING, SQUARE: SQUARE, TUTORIAL: TUTORIAL, ring: ring, slots: slots, plan: plan, hall: hall, hexDist: hexDist };
+  var api = { edges: edges, wall: wall, TERR: TERR, RING: RING, SQUARE: SQUARE, TUTORIAL: TUTORIAL, ring: ring, slots: slots, plan: plan, hall: hall, hexDist: hexDist, motes: motes, quality: quality };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasTownPlan = api;
 })(typeof window !== 'undefined' ? window : globalThis);

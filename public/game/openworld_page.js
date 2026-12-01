@@ -68,7 +68,7 @@
       try { CP.draw(surface, colonia, entrada.t, quieto, colony_looks, colony_seals, CCT ? CCT.walker() : null, colony_mana, true); visitorLayer(); return; }
       catch (e) { colonia_error = e.message || 'the colony is refused'; }
     }
-    var g = surface.getContext('2d');
+    var g = surface.getContext('2d'), t0 = raiz.performance ? raiz.performance.now() : 0, TP = raiz.AtlasTownPlan;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     var fit = Math.min(width / 480, height / 240);
     var scene = M.mapa(entrada);
@@ -76,6 +76,7 @@
     var cx = width / 2, cy = height / 2 + 14 * fit;
     if (CP && raiz.AtlasMapPainter) { g.setTransform(1, 0, 0, 1, 0, 0); raiz.AtlasMapPainter.draw(g, CP.geometry({ tiles: [] }, surface), entrada.t, quieto === true); }
     visitorLayer();
+    if (t0 && TP && TP.quality) { surface.dataset.quality = TP.quality.note(raiz.performance.now() - t0); } // adaptive quality (town_plan.js)
   }
   function visitorLayer() {
     surface.dispatchEvent(new CustomEvent('visitor:draw'));

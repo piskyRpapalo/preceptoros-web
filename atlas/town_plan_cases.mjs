@@ -89,3 +89,33 @@ test('a hall that is not LIVE keeps the well\'s shape but its lanterns are out',
   assert.equal(r.fills.filter((f) => /^rgb\(212 154 28/.test(f)).length, 0, 'a lantern lit for a node that is not LIVE');
   assert.ok(r.grads.some((x) => x.kind === 'createRadialGradient'), 'the pool keeps its shape');
 });
+// Bioluminescence (BEAUTY03): each real node's reef glows with plankton seeded by its id alone; additive light, cyan
+// token only; an adaptive quality level (measured redraw time, hysteresis) thins it on a slow device and never flickers.
+test('the plankton of a node is deterministic, its own, and stays on the seabed annulus', () => {
+  const a = T.motes('tank-3', 48), b = T.motes('tank-3', 48), c = T.motes('primer-ancla', 48);
+  assert.deepEqual(a, b, 'the same node glows the same way on every device');
+  assert.notDeepEqual(a, c, 'two nodes do not share one reef');
+  for (const [x, y, z] of a.concat(c)) { const r = Math.hypot(x, y); assert.ok(r >= 1.3 - 1e-9 && r <= 3.6 + 1e-9 && z >= 0 && z < 1); }
+});
+test('a LIVE hall glows in the cyan token with additive light; quality 0 draws no plankton; asleep is dimmer', () => {
+  const ops = [];
+  const rec = () => { const r = recorder(); const g = new Proxy(r.g, { set: (t, k, v) => { if (k === 'globalCompositeOperation') ops.push(v); t[k] = v; return true; } }); return { ...r, g }; };
+  const cyanFills = (r) => r.fills.filter((f) => /^rgb\(11 110 143 \//.test(f));
+  T.quality.level = 2; const r2 = rec(); T.hall(r2.g, 100, 100, 40, 0.8, Hh, true, 'tank-3');
+  assert.equal(cyanFills(r2).length, 96, 'halo and core for each of 48 motes'); assert.ok(ops.includes('lighter'));
+  T.quality.level = 1; const r1 = rec(); T.hall(r1.g, 100, 100, 40, 0.8, Hh, true, 'tank-3'); assert.equal(cyanFills(r1).length, 40);
+  T.quality.level = 0; const r0 = rec(); T.hall(r0.g, 100, 100, 40, 0.8, Hh, true, 'tank-3'); assert.equal(cyanFills(r0).length, 0);
+  T.quality.level = 2; const rs = rec(); T.hall(rs.g, 100, 100, 40, 0.8, Hh, false, 'tank-3');
+  const alpha = (f) => parseFloat(f.split('/ ')[1]); assert.ok(Math.max(...cyanFills(rs).map(alpha)) < Math.max(...cyanFills(r2).map(alpha)), 'asleep glows less');
+  assert.equal(rs.fills.filter((f) => /^rgb\(212 154 28/.test(f)).length, 0, 'still no lantern lit for a node that is not LIVE');
+});
+test('adaptive quality: slow frames step it down, only a long calm brings it back, and it never flickers', () => {
+  const Q = T.quality, run = (ms, n) => { for (let i = 0; i < n; i++) Q.note(typeof ms === 'function' ? ms(i) : ms); return Q.level; };
+  Object.assign(Q, { level: 2, ema: 0, calm: 0 });
+  assert.equal(run(22, 40), 0, 'a device at 22 ms a frame loses the plankton');
+  assert.equal(run(5, 29), 0, 'one calm second is not enough');
+  assert.equal(run(5, 40), 2, 'a long calm brings it back');
+  let changes = 0, last = Q.level; for (let i = 0; i < 600; i++) { Q.note(i % 2 ? 6 : 13); if (Q.level !== last) { changes++; last = Q.level; } }
+  assert.equal(changes, 0, 'a frame time hovering between the thresholds never flips the level');
+  Object.assign(Q, { level: 2, ema: 0, calm: 0 });
+});
