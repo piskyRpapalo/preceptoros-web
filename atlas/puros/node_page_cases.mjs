@@ -21,10 +21,12 @@ test('asleep keeps its place; a missing building is NO_DATA, never invented', ()
   assert.match(s[0].lines[0], /^Asleep · no heartbeat now; its place stays on the map/);
   assert.match(s[0].lines[2], /NO_DATA \(persistent_building_projection_not_published\)/);
 });
-test('a declared route is offered as a button, named, never answered here', () => {
+test('a declared route reaches the rack assistant, never presented as the node\'s own AI', () => {
   const s = P.sections(n, 'x', 'Node 0');
   assert.equal(s.at(-1).talk, true);
-  assert.match(s.at(-1).lines[0], /declared chat route: Node 0.*NO_DATA/);
+  assert.match(s.at(-1).lines[0], /rack assistant\. It is not this node's own AI.*NO_DATA \(model_or_rag_provenance_unverified\)/);
+  assert.equal(s.at(-1).cause, 'per_node_ai_route_not_verified');
+  assert.doesNotMatch(JSON.stringify(s), /Node 0 answers|Hexelion/);
 });
 test('the profile is plain text: tags, controls and over-long fields are cut', () => {
   const c = P.clean({ v: 'preceptoros.node-profile/1', name: '<b>Ana</b>\u0007', about: 'x'.repeat(900), projects: ['<script>a</script>', '', 'ok'] });

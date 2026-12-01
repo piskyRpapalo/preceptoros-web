@@ -1,5 +1,5 @@
 // The real nodes on the map (Sovereign 2026-11-15). Four truths, never mixed: admitted in World (/api/world-state) ·
-// heartbeat (LIVE only with one in the last 5 minutes) · can talk (a declared chatbot: today only Node 0, Hexelion) ·
+// heartbeat (LIVE only with one in the last 5 minutes) · can talk (a declared route: today only Node 0's page reaches the gateway's rack assistant, provenance unverified, map_chat.js) ·
 // can run tasks (never claimed). Eye (tower, lamp, words), ear (spoken + motif) and machine («acho:event») share one truth.
 // Projection only: this file sends nothing about the visitor; the only call is its read of /api/world-state.
 (function (root) {
@@ -165,11 +165,11 @@
       var off = function () { delete v.dataset.talk; }; if (mode) { mode.addEventListener('change', function () { if (mode.value !== 'hexelion') { off(); } }); }
       new root.MutationObserver(function () { if (v.hidden || v.dataset.activeCategory !== 'Communication') { off(); } }).observe(v, { attributes: true, attributeFilter: ['hidden', 'data-active-category'] }); } }
     var q = doc.getElementById('question'), f = doc.getElementById('entry'), log = doc.getElementById('log');
-    if (log) { var li = doc.createElement('li'); li.className = 'node-intro'; li.dataset.node = n.id; li.textContent = nm + ' node · ' + (n.seal === 'LIVE' ? 'live' : 'asleep since ' + (n.since || 'NO_DATA')) + ' · ' + TALKS[n.id] + ' answers from it through the gateway.'; log.appendChild(li); }
+    if (log) { var li = doc.createElement('li'); li.className = 'node-intro'; li.dataset.node = n.id; li.textContent = nm + ' node · ' + (n.seal === 'LIVE' ? 'live' : 'asleep since ' + (n.since || 'NO_DATA')) + ' · the rack assistant answers through the gateway; its model and whether it runs on this node: NO_DATA (model_or_rag_provenance_unverified).'; log.appendChild(li); }
     root.setTimeout(function () { // after the sheet names itself (panel_sheet.js)
       var h = doc.getElementById('chat-h'), tt = doc.getElementById('voices-title');
-      if (h) { h.textContent = TALKS[n.id] === nm ? nm : nm + ' · ' + TALKS[n.id]; } if (tt) { tt.textContent = 'Talk to ' + nm; }
-      if (q) { q.placeholder = 'Ask the ' + nm + ' node'; } if (f && f.scrollIntoView) { f.scrollIntoView({ block: 'center' }); } if (q) { q.focus({ preventScroll: true }); }
+      if (h) { h.textContent = 'Rack assistant · from ' + nm; } if (tt) { tt.textContent = 'Talk · rack assistant'; }
+      if (q) { q.placeholder = 'Ask the rack assistant'; } if (f && f.scrollIntoView) { f.scrollIntoView({ block: 'center' }); } if (q) { q.focus({ preventScroll: true }); }
     }, 120);
     return d;
   }
