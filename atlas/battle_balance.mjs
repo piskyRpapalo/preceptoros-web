@@ -64,10 +64,36 @@ export function run(seeds = 100, values = V) {
     not_measured: ['retreat effect (simula orders): NO_DATA', 'formations: projection only, they do not change combat (battle_choreography)', 'mobile frame time: separate measurement'] };
   return { ...body, sha256: createHash('sha256').update(JSON.stringify(body)).digest('hex') };
 }
+// signTest(b, c) → exact two-sided binomial p for b vs c discordant pairs (McNemar exact); 1 when there are none.
+export function signTest(b, c) {
+  const n = b + c; if (!n) return 1;
+  let lp = -Infinity; const k = Math.min(b, c), lf = (x) => { let s = 0; for (let i = 2; i <= x; i++) s += Math.log(i); return s; };
+  for (let i = 0; i <= k; i++) { const t = lf(n) - lf(i) - lf(n - i) - n * Math.LN2; lp = Math.max(lp, t) + Math.log1p(Math.exp(Math.min(lp, t) - Math.max(lp, t))); }
+  return Math.min(1, 2 * Math.exp(lp));
+}
+// retreat(tA, tB, n, seeds, tick) → the paired effect of one retreat order (simula: unit n-1 of the attacker leaves
+// at that tick) on the attacker's result, the SAME rosters and battle seeds as cohort(). Separate from run(): the
+// pinned baseline digest does not move.
+export function retreat(tA, tB, n, seeds, tick = 2, values = V) {
+  let base = 0, kept = 0, lost = 0, gained = 0, rb = 0, rr = 0;
+  for (let i = 0; i < seeds; i++) {
+    const b0 = seedOf(`${tA}:${tB}:${n}:${i}`), A = roster(b0, 'A', tA, n), B = roster(b0, 'B', tB, n), s = K.sha(b0 + ':battle');
+    const plain = C.combate(B, A, s, values), r = C.simula(B, A, s, [{ tick, lado: 1, i: n - 1, accion: 'retira' }], values).combate;
+    const w0 = plain.gana === 'asalto', w1 = r.gana === 'asalto'; rb += plain.rondas; rr += r.rondas;
+    if (w0) base++; if (w1) kept++; if (w0 && !w1) lost++; if (!w0 && w1) gained++;
+  }
+  return { tiers: [tA, tB], n, seeds, tick, attacker_wins: { plain: base, with_retreat: kept, wilson95_plain: wilson(base, seeds).map(r4), wilson95_retreat: wilson(kept, seeds).map(r4) },
+    discordant: { lost_by_retreat: lost, won_by_retreat: gained, exact_p: r4(signTest(lost, gained)) }, mean_rounds: [r4(rb / seeds), r4(rr / seeds)] };
+}
 // compare(baseline, candidate) → per cohort, the change in A's share and in side flips on the SAME seeds.
 export function compare(base, cand) {
   return base.cohorts.map((b, i) => ({ tiers: b.tiers, n: b.n, a_win_share: [b.a_win_share, cand.cohorts[i].a_win_share], side_flips: [b.side_flips.k, cand.cohorts[i].side_flips.k] }));
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
-  console.log(JSON.stringify(run(Number(process.argv[2]) || 100)));
+  if (process.argv[2] === '--retreat') {
+    const seeds = Number(process.argv[3]) || 100, rows = [];
+    for (const [a, b] of [['tc1', 'tc1'], ['tc2', 'tc2'], ['tc3', 'tc3'], ['tc4', 'tc4'], ['tc2', 'tc1'], ['tc1', 'tc2']]) for (const n of [2, 3, 10]) for (const tick of [1, 5]) rows.push(retreat(a, b, n, seeds, tick));
+    const body = { v: 'preceptoros.battle_retreat/1', rules: 'atlas.combate/1', seeds_per_cohort: seeds, order: 'attacker unit n-1 retira at tick', rows };
+    console.log(JSON.stringify({ ...body, sha256: createHash('sha256').update(JSON.stringify(body)).digest('hex') }));
+  } else console.log(JSON.stringify(run(Number(process.argv[2]) || 100)));
 }

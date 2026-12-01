@@ -18,6 +18,18 @@
     for (var j = 0; j < p.n; j++) { troops.push({ tc: p.tc, semilla: K.sha(s + ':patrulla:' + j) }); }
     return { id: id, name: 'NPC ' + m[1].replace(/-/g, ' '), troops: troops, coordinate: [+m[2], +m[3]] };
   }
+  // preview(placeId, troops) → what both squads bring, before any seed: the exact combat stats (combat_ticks.unidades)
+  // and who moves first by speed. The verdict needs the visit's battle seed, so a preview never tells it.
+  function preview(placeId, troops) {
+    var place = npcPlace(placeId) || places().find(function (p) { return p.id === placeId; });
+    if (!place || !Array.isArray(troops) || !troops.length) { return null; }
+    function sum(ts, side) {
+      var u = T.unidades(ts.slice(0, V.combate.tropas_max), side, V), o = { n: u.length, life: 0, armour: 0, attack: 0, speed: 0 };
+      u.forEach(function (x) { o.life += x.vida; o.armour += x.arm; o.attack += x.atk; o.speed = Math.max(o.speed, x.vel); }); return o;
+    }
+    var you = sum(troops, 1), them = sum(place.troops, 0); them.name = place.name;
+    return { you: you, them: them, first: you.speed > them.speed ? 'you' : you.speed < them.speed ? 'them' : 'seeded' };
+  }
   async function seal(round, events) {
     var a = JSON.stringify(events.filter(function (e) { return e[1] === 0; }));
     var b = JSON.stringify(events.filter(function (e) { return e[1] === 1; }));
@@ -54,5 +66,5 @@
       return JSON.stringify(result) === JSON.stringify(canonical);
     } catch (_) { return false; }
   }
-  root.AtlasVisitorBattle = Object.freeze({ places: places, npcPlace: npcPlace, run: run, verify: verify });
+  root.AtlasVisitorBattle = Object.freeze({ places: places, npcPlace: npcPlace, preview: preview, run: run, verify: verify });
 })(globalThis);

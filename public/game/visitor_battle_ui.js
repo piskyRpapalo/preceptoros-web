@@ -44,7 +44,7 @@
   }
   // offer(): while a grey NPC building's card is open, the card offers the challenge (or says why it cannot).
   function offer() {
-    var sheet = doc.getElementById('building-sheet'), old = doc.getElementById('bs-challenge'); if (old) { old.remove(); }
+    var sheet = doc.getElementById('building-sheet'), old = doc.getElementById('bs-challenge'); if (old) { old.remove(); } var o2 = doc.getElementById('bs-preview'); if (o2) { o2.remove(); }
     var V = root.AtlasMapPainter && root.AtlasMapPainter.view && root.AtlasMapPainter.view(), key = surface && surface.dataset.sel;
     var mk = V && key && V.world.marks && V.world.marks[key];
     var drill = mk && !mk.fog && mk.id === 'coliseum', pat = drill && root.AtlasValores && root.AtlasValores.patrullas[0];
@@ -55,6 +55,12 @@
     b.addEventListener('click', function () { var x = sheet.querySelector('.bs-bar button:last-child'); if (x) { x.click(); }
       if (!ready) { var go = cur ? doc.querySelector('.cats [data-cat=Army]') : ['gp-play', 'welcome-play', 'play-now'].map(function (i) { return doc.getElementById(i); }).find(function (e) { return e && !e.hidden && e.offsetParent; }); if (go) { go.click(); } /* House lives in Profile */ root.setTimeout(function () { box.scrollIntoView({ block: 'start' }); }, 300); return; } /* a way forward, not a dead end (2026-11-15) */ /* the card closes: the wave gets the whole map */ if (drill) { fight(pat.id, b, null, true); } else { fight('b:' + mk.id + ':' + mk.q + ',' + mk.r, b, mk); } });
     sheet.insertBefore(b, sheet.lastChild);
+    var VB = root.AtlasVisitorBattle, pv = ready && VB && VB.preview && VB.preview(drill ? pat.id : 'b:' + mk.id + ':' + mk.q + ',' + mk.r, st.troops.slice(0, 10).map(function (x) { return x.adopcion.tropa; }));
+    if (pv) { var p = doc.createElement('p'), f = function (s) { return s.n + ' · life ' + s.life + ' · armour ' + s.armour + ' · attack ' + s.attack + ' · top speed ' + s.speed; };
+      p.id = 'bs-preview'; p.textContent = 'Preview · you ' + f(pv.you) + ' | they ' + f(pv.them) + ' · ' + { you: 'you move first', them: 'they move first', seeded: 'equal speed: the seed decides who moves first' }[pv.first];
+      var GPr = root.AtlasGuardianPressure, gk = mk.id + ':' + mk.q + ',' + mk.r, g = !drill && GPr && GPr.read ? GPr.read().find(function (x) { return x.key === gk; }) : null;
+      if (g && g.p != null) { p.textContent += ' · guardian ' + g.state + ', ' + g.d + ' hex' + (g.d === 1 ? '' : 'es') + ' from you, pressure ' + Math.round(100 * g.p) + ' %'; } // guardian_pressure.read(): the same measured state the map draws
+      sheet.insertBefore(p, sheet.lastChild); }
   }
   if (surface && root.MutationObserver) { new root.MutationObserver(offer).observe(surface, { attributes: true, attributeFilter: ['data-sel'] }); }
   root.AtlasVisitorConquer = conquer; // the guard checks the conquest path without depending on a duel's outcome

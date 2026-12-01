@@ -125,6 +125,7 @@ jobs:
             node --test atlas/puros/map_links_cases.mjs
             node --test atlas/puros/map_fog_cases.mjs
             node --test atlas/puros/npc_place_cases.mjs
+            node --test atlas/puros/battle_preview_cases.mjs
             node --test atlas/puros/duel_face_cases.mjs
             node --test atlas/puros/conquest_cases.mjs
             node --test atlas/puros/pad_lift_cases.mjs
