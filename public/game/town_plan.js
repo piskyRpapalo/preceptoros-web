@@ -116,8 +116,10 @@
   }
   function wall(g, P, H, step) {
     var ink = H.css(H.rgbOf(H.T.NEUTRAL.ink)), m = function (a, b, c) { return [(a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3]; };
-    g.save(); g.strokeStyle = ink; g.lineCap = 'round'; g.lineWidth = Math.max(2, step * 0.09); g.beginPath();
+    var S = root.AtlasMapSea && root.AtlasMapSea.now(), reef = S && S.reef; // underwater: a reef edge, glow under a fine line (map_sea.js)
+    g.save(); g.strokeStyle = reef ? H.css(reef) : ink; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
     edges(TERR).forEach(function (e) { var A = P(e[0][0], e[0][1]), B = P(e[1][0], e[1][1]), p = m(A, B, P(e[2][0], e[2][1])), q = m(A, B, P(e[3][0], e[3][1])); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); });
+    if (reef) { g.globalAlpha = 0.3; g.lineWidth = Math.max(5, step * 0.28); g.stroke(); g.globalAlpha = 1; g.lineWidth = Math.max(1.5, step * 0.05); } else { g.lineWidth = Math.max(2, step * 0.09); }
     g.stroke(); g.restore();
   }
   var api = { edges: edges, wall: wall, TERR: TERR, RING: RING, SQUARE: SQUARE, TUTORIAL: TUTORIAL, ring: ring, slots: slots, plan: plan, hall: hall, hexDist: hexDist };

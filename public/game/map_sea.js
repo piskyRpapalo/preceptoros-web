@@ -5,12 +5,16 @@
 // theme changes, one re-bake of the floor through the painter's existing resetCache + redraw. Loaded by beauty_hud.js.
 (function (root) {
   'use strict';
-  var doc = root.document, SHALLOW = 'a8e3ff', DEEP = '04334a', PEARL = 'fffdf6', REEF = '0b6e8f', memo = { key: '', v: null };
+  var doc = root.document, SHALLOW = 'a8e3ff', DEEP = '04334a', PEARL = 'fffdf6', REEF = '0b6e8f', INK = '1d1b26', memo = { key: '', v: null };
   // Pure: seabed(read, C, night) → { land, water } as [r, g, b]. read(hex) is the Acho colour's current value (#rrggbb);
   // C = { rgbOf, mix } (the painter's own helpers). By day a pale shelf in the shallows; by night the same shelf under
   // deep water, lit by the reef glow so the walkable floor stays the brightest thing. The open sea is always darker than the floor, so a walkable hex never reads as water.
   function seabed(read, C, night) {
-    var shallow = C.rgbOf(read(SHALLOW)), deep = C.rgbOf(read(DEEP));
+    var shallow = C.rgbOf(read(SHALLOW)), deep = C.rgbOf(read(DEEP)), out = sea(read, C, night, shallow, deep);
+    // reef: the territory's edge (town_plan.js wall), Acho ink toward the reef: dark by day, pale by night, always seen.
+    out.reef = C.mix(C.rgbOf(read(INK)), C.rgbOf(read(REEF)), 0.45); return out;
+  }
+  function sea(read, C, night, shallow, deep) {
     // haze: the water not yet explored (map_fog_layer.js veils it at 62 %), deeper than the floor, never grey.
     return night ? { land: C.mix(shallow, C.rgbOf(read(REEF)), 0.78), water: C.mix(deep, shallow, 0.12), haze: C.mix(deep, shallow, 0.3) }
       : { land: C.mix(shallow, C.rgbOf(read(PEARL)), 0.58), water: C.mix(deep, shallow, 0.35), haze: C.mix(shallow, deep, 0.42) };
@@ -42,7 +46,7 @@
     new root.MutationObserver(repaint).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-acho'] });
     repaint(); return true;
   }
-  var api = { seabed: seabed, now: now, SHALLOW: SHALLOW, DEEP: DEEP, PEARL: PEARL, REEF: REEF };
+  var api = { seabed: seabed, now: now, SHALLOW: SHALLOW, DEEP: DEEP, PEARL: PEARL, REEF: REEF, INK: INK };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasMapSea = api;
   if (doc && !doc.getElementById('map-sea-css')) {

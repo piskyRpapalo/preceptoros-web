@@ -43,6 +43,13 @@ test('the unexplored haze is sea, never grey, and deeper than the walkable floor
     assert.ok(lum(s.haze) < lum(s.land), 'haze deeper than the floor');
   }
 });
+test('the reef edge (the territory wall) stands out from the floor and the haze in both themes', () => {
+  for (const [read, isNight] of [[day, false], [night, true]]) {
+    const s = S.seabed(read, C, isNight);
+    assert.ok(Math.abs(lum(s.reef) - lum(s.land)) > 45, 'reef vs floor ' + s.reef + ' ' + s.land);
+    assert.ok(Math.abs(lum(s.reef) - lum(s.haze)) > 30, 'reef vs haze ' + s.reef + ' ' + s.haze);
+  }
+});
 test('sabotage: a seabed whose sea is lighter than its floor is caught', () => {
   const bad = { land: [10, 10, 10], water: [200, 200, 200] };
   assert.ok(!(lum(bad.water) < lum(bad.land) - 20));
