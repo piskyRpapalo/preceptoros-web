@@ -7,6 +7,10 @@ html.sh :is(#voices.map-voices,#settings-sheet,#building-sheet,#stage>.tb-menu,#
 html.sh :is(#voices.map-voices,#settings-sheet,#building-sheet,#stage>.tb-menu,.sh-panel)[hidden]{display:none!important}
 html.sh #online-panels:not(:has(>:not([hidden]))){display:none!important}
 html.sh #online-panels>*{position:static!important;inset:auto!important;width:auto!important;max-width:none!important;margin:0 0 8px!important;transform:none!important}
+/* Players/Nodes reads as one panel: its two parts are sections of it, not boxed cards; one scroll for the whole (2026-12-01) */
+html.sh #online-panels{overflow:auto!important;align-items:stretch!important;pointer-events:auto!important}
+html.sh #online-panels>section{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-height:none!important;overflow:visible!important;padding:12px 16px!important;color:inherit!important}
+html.sh #online-panels>section+section{border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)!important}
 html.sh #voices.map-voices[data-active-category=Communication]{left:0!important;right:0!important;border-radius:0 0 16px 16px!important;border-top:0!important}
 html.sh #stage>.tb-menu{display:flex;flex-direction:column;gap:8px;padding:12px}
 html.sh #stage>.tb-menu .tb-row,html.sh .sh-row{min-height:48px;width:100%;padding:0 14px;border:1px solid var(--bh-line);border-radius:10px;background:var(--bh-sel);color:var(--bh-ink);font:650 .95rem/1.2 system-ui,sans-serif;text-align:left}
