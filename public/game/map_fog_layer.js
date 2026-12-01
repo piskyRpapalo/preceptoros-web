@@ -177,7 +177,7 @@
   }
   if (root.document && root.document.addEventListener) {
     root.document.addEventListener('click', function (e) {
-      var sf = root.document.getElementById('surface'); if (!sf || e.target !== sf || (!asks.length && !guideHit)) { return; }
+      var sf = root.document.getElementById('surface'); if (!sf || e.target !== sf || (!asks.length && !guideHit) || (sf.mapZoom && sf.mapZoom.isGestureClick())) { return; } // a pinch or twist is not a tap
       var r = sf.getBoundingClientRect(), px = (e.clientX - r.left) * (sf.width / (r.width || 1)), py = (e.clientY - r.top) * (sf.height / (r.height || 1)), m = r.width ? askAt(px, py) : null, h = guideHit;
       if (h && px >= h.x0 && px <= h.x1 && py >= h.y0 && py <= h.y1) { e.stopImmediatePropagation(); e.preventDefault(); go(); return; }
       if (m) { e.stopImmediatePropagation(); e.preventDefault(); profile(m); }

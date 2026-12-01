@@ -155,14 +155,11 @@
     return best;
   }
 
-  // dirOf(dx, dy, deg, squash): a screen gesture → one of the six hex steps. The vector is turned back to the 0° view on
-  // the ground (as the map tap does), so «up the screen» stays up at any orbit angle.
-  var SIX = [['east', 0], ['north-east', 60], ['north-west', 120], ['west', 180], ['south-west', 240], ['south-east', 300], ['east', 360]];
-  function dirOf(dx, dy, deg, squash) {
-    var q = squash || 1, vy = dy / q, th = -(deg || 0) * Math.PI / 180;
-    var ux = dx * Math.cos(th) - vy * Math.sin(th), uy = (dx * Math.sin(th) + vy * Math.cos(th)) * q, a = (Math.atan2(-uy, ux) * 180 / Math.PI + 360) % 360;
-    return SIX.reduce(function (b, d) { return Math.abs(a - d[1]) < Math.abs(a - b[1]) ? d : b; })[0];
-  }
+  // dirOf(dx, dy, deg, squash, tilt): a screen gesture → one of the six hex steps: the neighbour whose ground direction is
+  // nearest the push, through the exact inverse camera (hex_projection.js), tilt included (BEAUTY03).
+  var HP = root.HexProjection || (typeof require === 'function' ? require('./hex_projection.js') : null);
+  function dirOf(dx, dy, deg, squash, tilt) { return HP.dirOf(dx, dy, deg, squash, tilt); }
+
   // The crab's body and glide: crab_body.js (without it, no crab: NO_DATA).
   // names(): buildings within REACH hexes of the crab carry a small Acho name pill; the map reads as it is walked.
   var REACH = 6, NAMES = { hostel: 'Hostel', coliseum: 'Coliseum', choir: 'Choir', workshop: 'Workshop', tower: 'Model tower',
@@ -219,6 +216,7 @@
     var s = doc.getElementById('surface');
     if (!s) { return; }
     s.addEventListener('click', function (e) {
+      if (s.mapZoom && s.mapZoom.isGestureClick()) { return; } // a pinch or twist is not a tap (map_zoom guard)
       var MP = root.AtlasMapPainter, BS = root.AtlasBuildingSheet, r = s.getBoundingClientRect();
       var mk = MP && MP.markAt && r.width ? MP.markAt((e.clientX - r.left) * (s.width / r.width), (e.clientY - r.top) * (s.height / r.height)) : null;
       if (mk && mk.fog && root.AtlasMapFog && root.AtlasMapFog.hidden(mk)) { e.stopImmediatePropagation(); root.AtlasMapFog.tell(mk); return; }

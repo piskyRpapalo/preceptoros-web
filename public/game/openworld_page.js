@@ -186,13 +186,9 @@
     // Tap-to-step (compact terminal, 2026-11-02, the pad retired): a tap off any node, with free walk on, steps the crab
     // one cell toward the tap: the nearest of the six hex directions by screen angle, same names as the arrow keys.
     if (!id && CCT.step && surface.dataset.youx) {
-      // Orbit: the tap vector is turned back to the 0° view on the ground (the inverse of geometry().turn), so the six
-      // directions keep their names at any view angle and the step lands on the cell under the finger.
-      var vx = px - Number(surface.dataset.youx), vy = (py - Number(surface.dataset.youy)) / (CP.SQUASH || 1);
-      var th = -(Number(surface.dataset.angle) || 0) * Math.PI / 180, ux = vx * Math.cos(th) - vy * Math.sin(th), uy = (vx * Math.sin(th) + vy * Math.cos(th)) * (CP.SQUASH || 1);
-      var a = (Math.atan2(-uy, ux) * 180 / Math.PI + 360) % 360;
-      var dir = [['east', 0], ['north-east', 60], ['north-west', 120], ['west', 180], ['south-west', 240], ['south-east', 300], ['east', 360]]
-        .reduce(function (b, d) { return Math.abs(a - d[1]) < Math.abs(a - b[1]) ? d : b; })[0];
+      // The tap vector goes back to the ground through the exact inverse camera (tilt included), and the step is the
+      // neighbour nearest that direction: the step lands on the cell under the finger (BEAUTY03, map_chunks.dirOf).
+      var MC = raiz.AtlasMapChunks, dir = MC && MC.dirOf(px - Number(surface.dataset.youx), py - Number(surface.dataset.youy), Number(surface.dataset.angle) || 0, CP.SQUASH || 1, surface.dataset.tilt);
       if (CCT.step(dir)) { draw(); renderFrases(); return; }
     }
     if (!id) { CCT.say('NO_DATA: no visible node on that hex.'); return; }
