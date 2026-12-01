@@ -45,7 +45,7 @@
     var s = ev.detail && ev.detail.state; if (!s || !pill || !Array.isArray(s.eggs)) { return; }
     var t = now(), was = eggs.map(function (e) { return e.seq; });
     eggs = s.eggs.map(function (e) { var old = eggs.filter(function (x) { return x.seq === e.seq; })[0]; return { seq: e.seq, tc: e.tc, total: e.total || 1, end: old ? old.end : t + e.remaining * 1000 }; });
-    eggs.forEach(function (e) { if (was.indexOf(e.seq) < 0) { tell('Egg ' + e.seq + ' is gestating: it hatches in ' + clock((e.end - t) / 1000) + '.', 'start'); } });
+    eggs.forEach(function (e) { if (was.indexOf(e.seq) < 0) { tell('Egg ' + e.seq + ' started gestating: ' + clock((e.end - t) / 1000) + ' in all. It hatches by itself; Army shows its clock.', 'start'); } });
     was.forEach(function (seq) { if (!eggs.some(function (e) { return e.seq === seq; })) { // it left the list: hatched
       tell('Egg ' + seq + ' hatched: a new wave joined your army.', 'hatched');
       pill.hidden = false; pill.dataset.state = 'hatched'; ring.style.strokeDasharray = '100 100'; words.textContent = 'Hatched · new wave';
