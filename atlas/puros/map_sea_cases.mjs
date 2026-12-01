@@ -34,6 +34,15 @@ test('the painter takes the seabed when present and keeps its old floor otherwis
   finally { delete globalThis.AtlasMapSea; }
   assert.deepEqual(MP.bands()[1].base, was);
 });
+test('the unexplored haze is sea, never grey, and deeper than the walkable floor in both themes', () => {
+  const sat = (c) => Math.max(...c) - Math.min(...c);
+  for (const [read, isNight] of [[day, false], [night, true]]) {
+    const s = S.seabed(read, C, isNight);
+    assert.ok(sat(s.haze) > 40, 'haze has colour ' + s.haze);
+    assert.ok(s.haze[2] > s.haze[0], 'haze leans blue ' + s.haze);
+    assert.ok(lum(s.haze) < lum(s.land), 'haze deeper than the floor');
+  }
+});
 test('sabotage: a seabed whose sea is lighter than its floor is caught', () => {
   const bad = { land: [10, 10, 10], water: [200, 200, 200] };
   assert.ok(!(lum(bad.water) < lum(bad.land) - 20));

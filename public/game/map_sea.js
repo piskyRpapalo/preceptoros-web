@@ -11,8 +11,9 @@
   // deep water, lit by the reef glow so the walkable floor stays the brightest thing. The open sea is always darker than the floor, so a walkable hex never reads as water.
   function seabed(read, C, night) {
     var shallow = C.rgbOf(read(SHALLOW)), deep = C.rgbOf(read(DEEP));
-    return night ? { land: C.mix(shallow, C.rgbOf(read(REEF)), 0.78), water: C.mix(deep, shallow, 0.12) }
-      : { land: C.mix(shallow, C.rgbOf(read(PEARL)), 0.58), water: C.mix(deep, shallow, 0.35) };
+    // haze: the water not yet explored (map_fog_layer.js veils it at 62 %), deeper than the floor, never grey.
+    return night ? { land: C.mix(shallow, C.rgbOf(read(REEF)), 0.78), water: C.mix(deep, shallow, 0.12), haze: C.mix(deep, shallow, 0.3) }
+      : { land: C.mix(shallow, C.rgbOf(read(PEARL)), 0.58), water: C.mix(deep, shallow, 0.35), haze: C.mix(shallow, deep, 0.42) };
   }
   function theme() { return doc && doc.documentElement.dataset.acho === 'light' ? 'light' : 'dark'; }
   // now() → the seabed for the current theme, read once per theme (the painter asks for it on every bake).

@@ -155,7 +155,7 @@
     if (!fc) { fc = (root.document || {}).createElement ? root.document.createElement('canvas') : null; }
     if (!fc) { return; }
     if (fc.width !== W || fc.height !== Hh) { fc.width = W; fc.height = Hh; }
-    var f = fc.getContext('2d'), fog = V.H.mix(V.H.rgbOf(V.H.T.NEUTRAL.paper), V.H.rgbOf(V.H.T.NEUTRAL.ink), 0.42);
+    var f = fc.getContext('2d'), sea = root.AtlasMapSea && root.AtlasMapSea.now(), fog = sea && sea.haze ? sea.haze : V.H.mix(V.H.rgbOf(V.H.T.NEUTRAL.paper), V.H.rgbOf(V.H.T.NEUTRAL.ink), 0.42); // deep-water haze (map_sea.js)
     f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, W, Hh); f.fillStyle = V.H.css(fog) + '9e'; f.fillRect(0, 0, W, Hh); // the token fog at 62 % (#rrggbbaa)
     f.globalCompositeOperation = 'destination-out';
     centres.forEach(function (c) {
