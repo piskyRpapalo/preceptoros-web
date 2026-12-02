@@ -9,6 +9,7 @@
   var surface = doc.getElementById('surface');
   var press = doc.querySelector('#terrain-actions');
   var state = doc.getElementById('state');
+  if (/[?&]debug=1(&|$)/.test((raiz.location && raiz.location.search) || '')) { doc.documentElement.classList.add('ow-debug'); } // the hidden place line, shown on demand
   var quieto = raiz.matchMedia && raiz.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var alone = /[?&]colony=alone\b/.test(raiz.location.search), CP = raiz.AtlasColoniaPagina, colonia_ocultos = 0, colonia = null, colonia_fuente = 'NO_DATA', colonia_error = '';
   var live = 'pending', live_fuente = 'NO_DATA'; // the heartbeat: pending, ok, or its cause
@@ -68,7 +69,7 @@
       try { CP.draw(surface, colonia, entrada.t, quieto, colony_looks, colony_seals, CCT ? CCT.walker() : null, colony_mana, true); visitorLayer(); return; }
       catch (e) { colonia_error = e.message || 'the colony is refused'; }
     }
-    var g = surface.getContext('2d'), TP = raiz.AtlasTownPlan;
+    var g = surface.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     var fit = Math.min(width / 480, height / 240);
     var scene = M.mapa(entrada);
@@ -76,7 +77,6 @@
     var cx = width / 2, cy = height / 2 + 14 * fit;
     if (CP && raiz.AtlasMapPainter) { g.setTransform(1, 0, 0, 1, 0, 0); raiz.AtlasMapPainter.draw(g, CP.geometry({ tiles: [] }, surface), entrada.t, quieto === true); }
     visitorLayer();
-    if (TP && TP.quality && TP.quality.take) { surface.dataset.quality = TP.quality.note(TP.quality.take()); } // adaptive quality, priced by the glow alone (town_plan.js)
   }
   function visitorLayer() {
     surface.dispatchEvent(new CustomEvent('visitor:draw'));

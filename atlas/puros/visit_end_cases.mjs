@@ -18,3 +18,12 @@ test('the Quest line says a new claim, follows the count down, and is empty at z
 test('a line that holds other news is not erased by a falling count', () => {
   set(2); line.textContent = 'Shared · the beacon needs two crabs'; set(1); assert.equal(line.textContent, 'Shared · the beacon needs two crabs');
 });
+// Owner 2026-12-02 11:20 WET: no floating BEACON label and no persistent beacon message on the map. The beacon (two crabs
+// light it together) stays as a mechanic: its bar appears only with something to do (Ask, Yes, a pending ask) or an
+// outcome, and only a lit beacon writes its result on the canvas.
+test('the idle beacon writes nothing on the map: no canvas label, no bottom message', async () => {
+  const { readFileSync } = await import('node:fs'), src = readFileSync(new URL('../../public/game/coop_beacon.js', import.meta.url), 'utf8');
+  assert.match(src, /var at = L \? tag\(/, 'the canvas label is drawn without a lit beacon');
+  assert.match(src, /show\(fx \|\| isLit \|\| !askB\.hidden \|\| !yesB\.hidden \|\| !!mine\);/, 'the bar shows when idle');
+  assert.match(src, /bar\.style\.display = on \? 'flex' : 'none'/, 'hidden alone loses to the inline display:flex');
+});

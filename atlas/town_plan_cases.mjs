@@ -89,40 +89,10 @@ test('a hall that is not LIVE keeps the well\'s shape but its lanterns are out',
   assert.equal(r.fills.filter((f) => /^rgb\(212 154 28/.test(f)).length, 0, 'a lantern lit for a node that is not LIVE');
   assert.ok(r.grads.some((x) => x.kind === 'createRadialGradient'), 'the pool keeps its shape');
 });
-// Bioluminescence (BEAUTY03): each real node's reef glows with plankton seeded by its id alone; additive light, cyan
-// token only; an adaptive quality level (measured redraw time, hysteresis) thins it on a slow device and never flickers.
-test('the plankton of a node is deterministic, its own, and stays on the seabed annulus', () => {
-  const a = T.motes('tank-3', 48), b = T.motes('tank-3', 48), c = T.motes('primer-ancla', 48);
-  assert.deepEqual(a, b, 'the same node glows the same way on every device');
-  assert.notDeepEqual(a, c, 'two nodes do not share one reef');
-  for (const [x, y, z] of a.concat(c)) { const r = Math.hypot(x, y); assert.ok(r >= 1.3 - 1e-9 && r <= 3.6 + 1e-9 && z >= 0 && z < 1); }
-});
-test('a LIVE hall glows in the cyan token with additive light; quality 0 draws no plankton; asleep is dimmer', () => {
-  const ops = [];
-  const rec = () => { const r = recorder(); const g = new Proxy(r.g, { set: (t, k, v) => { if (k === 'globalCompositeOperation') ops.push(v); t[k] = v; return true; } }); return { ...r, g }; };
-  const cyanFills = (r) => r.fills.filter((f) => /^rgb\(11 110 143 \//.test(f));
-  T.quality.level = 2; const r2 = rec(); T.hall(r2.g, 100, 100, 40, 0.8, Hh, true, 'tank-3');
-  assert.equal(cyanFills(r2).length, 96, 'halo and core for each of 48 motes'); assert.ok(ops.includes('lighter'));
-  T.quality.level = 1; const r1 = rec(); T.hall(r1.g, 100, 100, 40, 0.8, Hh, true, 'tank-3'); assert.equal(cyanFills(r1).length, 40);
-  T.quality.level = 0; const r0 = rec(); T.hall(r0.g, 100, 100, 40, 0.8, Hh, true, 'tank-3'); assert.equal(cyanFills(r0).length, 0);
-  T.quality.level = 2; const rs = rec(); T.hall(rs.g, 100, 100, 40, 0.8, Hh, false, 'tank-3');
-  const alpha = (f) => parseFloat(f.split('/ ')[1]); assert.ok(Math.max(...cyanFills(rs).map(alpha)) < Math.max(...cyanFills(r2).map(alpha)), 'asleep glows less');
-  assert.equal(rs.fills.filter((f) => /^rgb\(212 154 28/.test(f)).length, 0, 'still no lantern lit for a node that is not LIVE');
-});
-test('adaptive quality is priced by the glow alone: it thins on a costly glow, stays off unmeasured, returns when cheap, never flickers', () => {
-  const Q = T.quality, run = (ms, n) => { for (let i = 0; i < n; i++) Q.note(ms); return Q.level; }, reset = (level) => Object.assign(Q, { level, ema: 0, calm: 0, per: 0, spent: 0 });
-  reset(2); assert.equal(run(4, 40), 0, 'a glow costing 4 ms a frame loses its plankton');
-  assert.equal(run(0, 200), 0, 'at level 0 nothing is drawn or measured: it stays off, no flicker');
-  reset(1); assert.equal(run(0.2, 29), 1, 'one calm second is not enough');
-  assert.equal(run(0.2, 2), 2, 'a cheap glow (48 motes predicted under 1 ms) comes back');
-  reset(2); let changes = 0, last = Q.level; for (let i = 0; i < 600; i++) { Q.note(i % 2 ? 1.2 : 1.9); if (Q.level !== last) { changes++; last = Q.level; } }
-  assert.equal(changes, 0, 'a glow time hovering under the budget never flips the level');
-  reset(1); for (let i = 0; i < 600; i++) { Q.note(i % 2 ? 0.5 : 0.7); } assert.equal(Q.level, 1, 'level 2 predicted over 1 ms: it does not climb and fall back');
-  reset(2); for (let i = 0; i < 100; i++) { Q.note(NaN); Q.note(-1); } assert.equal(Q.level, 2, 'a broken measurement changes nothing');
-  reset(2);
-});
-test('the glow times itself and the page takes that time once per frame', () => {
-  const Q = T.quality; Object.assign(Q, { level: 2, spent: 0 });
-  const r = recorder(); T.hall(r.g, 100, 100, 40, 0.8, Hh, true, 'tank-3'); T.hall(r.g, 200, 100, 40, 0.8, Hh, true, 'primer-ancla');
-  const s = Q.take(); assert.ok(s >= 0 && Number.isFinite(s)); assert.equal(Q.take(), 0, 'take() resets');
+// Owner, 2026-12-02 11:20 WET: no floating blue spheres around Node 0; the original underwater art stays. The hall draws
+// no additive ("lighter") layer and no plankton.
+test('the hall keeps its original art: no floating plankton, no additive glow layer', () => {
+  const ops = [], r = recorder(); const g = new Proxy(r.g, { set: (t, k, v) => { if (k === 'globalCompositeOperation') ops.push(v); t[k] = v; return true; } });
+  T.hall(g, 100, 100, 40, 0.8, Hh, true, 'primer-ancla'); T.hall(g, 300, 100, 40, 0.8, Hh, false, 'tank-3');
+  assert.ok(!ops.includes('lighter'), 'an additive glow layer is drawn'); assert.equal(T.motes, undefined); assert.equal(T.quality, undefined);
 });
