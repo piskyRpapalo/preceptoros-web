@@ -29,7 +29,7 @@ test('la suma de la vecindad cumple neighbourhood_b (imprime suma y margen)', ()
   const suma = carta.chunks.reduce((a, c) => a + c.bytes, 0);
   const n = carta.budget.neighbourhood_b;
   console.log(`suma vecindad: ${suma} B de ${n} B · margen ${n - suma} B`);
-  assert.equal(carta.chunks.length, 7);
+  assert.equal(carta.chunks.length, 8); // the 7 node-plot tiles and the public Capital (2026-12-02): all load at once
   assert.ok(suma <= n, 'neighbourhood over budget: ' + suma + ' > ' + n);
 });
 
@@ -43,7 +43,7 @@ test('una vecindad que pasa de 65536 da «neighbourhood over budget»', () => {
   const c = copia();
   c.budget.chunk_b = 10000;
   for (const k of c.chunks) k.bytes = 9500;
-  assert.equal(C.checkCarta(c), 'neighbourhood over budget: 66500 > 65536');
+  assert.equal(C.checkCarta(c), 'neighbourhood over budget: ' + 9500 * c.chunks.length + ' > 65536');
 });
 
 test('sin budget, o con números que no son enteros > 0, da error', () => {

@@ -105,7 +105,7 @@
     var town = doc.getElementById('building-sheet'), list = town && town.querySelector('.bs-list'), h = town && town.querySelector('#bs-h');
     if (!list || !h) { if ((tries || 0) < 40) { w.setTimeout(function () { mount(doc, w, (tries || 0) + 1); }, 250); } return; }
     var put = function () {
-      if (!/^Node/.test(h.textContent) || !list.firstElementChild || doc.getElementById('bs-conquest')) { return; }
+      if (!/^(Node|Capital)/.test(h.textContent) || !list.firstElementChild || doc.getElementById('bs-conquest')) { return; }
       var li = doc.createElement('li'), b = card(doc, '\u2691 Conquest · flags and building types', 'bs-conquest');
       b.addEventListener('click', function () { toggle(doc, w, doc.getElementById('gp-town')); });
       li.appendChild(b); list.insertBefore(li, list.firstElementChild);
