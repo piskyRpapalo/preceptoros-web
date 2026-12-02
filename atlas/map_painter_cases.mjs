@@ -23,7 +23,7 @@ test('el fixture visual conserva los bytes del chunk horneado de la cabina', () 
 
 test('la carta identifica cada chunk por el SHA-256 de sus bytes', () => {
   const carta = JSON.parse(readFileSync(new URL('../public/map/chart.json', import.meta.url), 'utf8'));
-  assert.equal(carta.chunks.length, 7);
+  assert.equal(carta.chunks.length, 8); // the 7 node-plot tiles and the Capital's (2026-12-02)
   for (const entry of carta.chunks) {
     const file = entry.id + '.' + entry.sha256.slice(0, 8) + '.json';
     const raw = readFileSync(new URL(file, dir));
@@ -33,7 +33,7 @@ test('la carta identifica cada chunk por el SHA-256 de sus bytes', () => {
 });
 
 test('cada chunk cita exactamente el marco del pintor en el tick inicial', () => {
-  assert.equal(Object.keys(chunks).length, 7);
+  assert.equal(Object.keys(chunks).length, 8); // + the Capital's tile (2026-12-02)
   for (const c of Object.values(chunks)) {
     assert.deepEqual(c.floor, M.frameOf(c, 0, false));
     assert.ok(bytes(c.floor) < 1024);

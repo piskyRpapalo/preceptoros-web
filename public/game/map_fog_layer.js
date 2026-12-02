@@ -14,6 +14,7 @@
   function seed(V) {
     if (centres.length) { return; }
     var TP = root.AtlasTownPlan; add(0, 0, TP ? TP.TERR : CABIN); // the node's territory (town_plan.js) is always seen; the fog starts at its edge
+    if (TP && TP.CAPITAL) { add(TP.CAPITAL.q, TP.CAPITAL.r, TP.CAPITAL.R + 1); } // the Capital is public: always seen
     (V.world.markList || []).forEach(function (m) { if (!m.fog) { add(m.q, m.r, OWN); } });
   }
   function hidden(m) { return !clear(centres, m.q, m.r); }

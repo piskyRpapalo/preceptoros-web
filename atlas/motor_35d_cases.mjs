@@ -23,10 +23,10 @@ const world = () => ({ cells: M.cellsOf(chunks) });
 test('horneado: un bitmap por chunk la primera vez; el segundo cuadro sólo acierta y blitea', () => {
   M.resetCache(); const w = world(), e = env(), ops = [];
   M.floorBaked(ctx(ops), { cx: 195, cy: 120, k: 0.6 }, w, 0, false, e);
-  assert.equal(e.made.length, 14, 'siete chunks, día y noche: catorce hornadas');
+  assert.equal(e.made.length, 16, 'ocho chunks (siete parcelas y la Capital), día y noche: dieciséis hornadas');
   const ops2 = []; M.floorBaked(ctx(ops2), { cx: 195, cy: 120, k: 0.6 }, w, 0, false, e);
-  assert.equal(e.made.length, 14, 'sin re-hornear');
-  assert.ok(M.cacheStats().hits >= 7);
+  assert.equal(e.made.length, 16, 'sin re-hornear');
+  assert.ok(M.cacheStats().hits >= 8);
   const prismas = []; M.floor(ctx(prismas), { cx: 195, cy: 120, k: 0.6 }, w, 0, false);
   assert.ok(ops2.length * 3 < prismas.length, 'el cuadro horneado pinta mucho menos que el vivo: ' + ops2.length + ' vs ' + prismas.length);
   assert.ok(ops2.filter((o) => o === 'drawImage').length >= 1);
@@ -37,9 +37,9 @@ test('invalidación: cambiar zoom, ángulo o dpr re-hornea; el mismo cubo de zoo
   const G = { cx: 195, cy: 120, k: 0.6 };
   M.floorBaked(ctx([]), G, w, 0, false, e); const n0 = e.made.length;
   M.floorBaked(ctx([]), { ...G, k: 0.6 + 1 / 1000 }, w, 0, false, e); assert.equal(e.made.length, n0, 'mismo cubo de zoom');
-  M.floorBaked(ctx([]), { ...G, k: 0.75 }, w, 0, false, e); assert.equal(e.made.length, n0 + 14, 'zoom');
-  e.angle = 60; M.floorBaked(ctx([]), { ...G, k: 0.75 }, w, 0, false, e); assert.equal(e.made.length, n0 + 28, 'ángulo');
-  e.dpr = 2; M.floorBaked(ctx([]), { ...G, k: 0.75 }, w, 0, false, e); assert.equal(e.made.length, n0 + 42, 'dpr');
+  M.floorBaked(ctx([]), { ...G, k: 0.75 }, w, 0, false, e); assert.equal(e.made.length, n0 + 16, 'zoom');
+  e.angle = 60; M.floorBaked(ctx([]), { ...G, k: 0.75 }, w, 0, false, e); assert.equal(e.made.length, n0 + 32, 'ángulo');
+  e.dpr = 2; M.floorBaked(ctx([]), { ...G, k: 0.75 }, w, 0, false, e); assert.equal(e.made.length, n0 + 48, 'dpr');
   assert.match(M.cacheStats().scope, /\|60\|2$/);
 });
 

@@ -28,7 +28,7 @@
   // Pure: flags(markList) → the buildings this player controls, each with how it came to be held.
   function flags(list) {
     return (list || []).filter(function (m) { return !m.fog || m.won; }).map(function (m) {
-      return { id: m.id, q: m.q, r: m.r, name: m.name || NAMES[m.id] || m.id, how: m.won ? 'conquered this visit' : m.own ? 'built on this device' : "the node's own" };
+      return { id: m.id, q: m.q, r: m.r, name: m.name || NAMES[m.id] || m.id, how: m.won ? 'conquered this visit' : m.own ? 'built on this device' : m.capital ? 'the Capital\'s, public' : "the node's own" };
     });
   }
   // Pure: types(mapKinds, built) → one row per kind: roof, tone, how many stand on this device, the level reached and why
@@ -105,7 +105,7 @@
     var town = doc.getElementById('building-sheet'), list = town && town.querySelector('.bs-list'), h = town && town.querySelector('#bs-h');
     if (!list || !h) { if ((tries || 0) < 40) { w.setTimeout(function () { mount(doc, w, (tries || 0) + 1); }, 250); } return; }
     var put = function () {
-      if (!/^Node/.test(h.textContent) || !list.firstElementChild || doc.getElementById('bs-conquest')) { return; }
+      if (!/^(Node|Capital)/.test(h.textContent) || !list.firstElementChild || doc.getElementById('bs-conquest')) { return; }
       var li = doc.createElement('li'), b = card(doc, '\u2691 Conquest · flags and building types', 'bs-conquest');
       b.addEventListener('click', function () { toggle(doc, w, doc.getElementById('gp-town')); });
       li.appendChild(b); list.insertBefore(li, list.firstElementChild);

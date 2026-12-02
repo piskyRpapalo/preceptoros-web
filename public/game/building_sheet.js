@@ -1,5 +1,5 @@
-// Building interiors, piece 2: the Acho sheet (docs/reparto-paneles-20261108.md §2). One «Town» button opens one
-// sheet: the eight buildings, then the options of the chosen one, from /game/building_interiors.json. LIVE is a press
+// Building interiors, piece 2: the Acho sheet (docs/reparto-paneles-20261108.md §2). One «Places» button opens one
+// sheet: the Capital's eight buildings, then the chosen one's options (/game/building_interiors.json). LIVE is a press
 // that does something (building_doors.js live: an action or a door); a piece alone, or none, says NO_DATA and its
 // cause. One mould: 44 px targets, an aria-live line, Escape goes back, reduced motion stays still.
 (function (root) {
@@ -12,17 +12,17 @@
     var head = building.name + ' · ' + option.label + ' · ', p = option.piece ? ' · piece ' + option.piece.split('/').pop() : '';
     return head + (ok(option) ? 'LIVE' : 'NO_DATA · ' + (option.cause || 'no_interaction_yet')) + p + ' · missions ' + option.missions.join(', ');
   }
-  // Pure: the sheet model. id null → the nine doors; id of a building → its options.
+  // Pure: the sheet model. id null → the doors; id of a building → its options.
   function model(doc, id) {
-    if (!doc || !Array.isArray(doc.buildings)) { return { title: 'Node', cause: 'interiors_not_loaded', items: [] }; }
+    if (!doc || !Array.isArray(doc.buildings)) { return { title: 'Capital', cause: 'interiors_not_loaded', items: [] }; }
     if (id == null) {
-      return { title: 'Node 0 · its rooms', items: doc.buildings.map(function (b) {
+      return { title: 'Capital · its buildings', items: doc.buildings.map(function (b) {
         var live = b.options.filter(ok).length;
         return { id: b.id, name: b.name, label: b.name + ' · ' + b.role + ' · ' + live + ' of ' + b.options.length + ' live', live: live > 0 };
       }) };
     }
     var b = doc.buildings.filter(function (x) { return x.id === id; })[0];
-    if (!b) { return { title: 'Node', cause: 'building_unknown', items: [] }; }
+    if (!b) { return { title: 'Capital', cause: 'building_unknown', items: [] }; }
     return { title: b.name + ' · ' + b.role, building: b, items: b.options.map(function (o) {
       return { id: o.id, name: b.name + ' ' + o.id, label: o.label, live: ok(o), say: verdict(b, o), action: o.action || null };
     }) };
@@ -51,14 +51,14 @@
     });
   }
 
-  // Actions: an option with an action runs its real piece, loaded on first use. The line says the verdict, then the result.
+  // Actions: an option's action runs its real piece, loaded on first use.
   function load(src, name, then) {
     if (root[name]) { then(root[name]); return; }
     var sc = sheet.ownerDocument.createElement('script'); sc.src = src;
     sc.onload = function () { then(root[name] || null); }; sc.onerror = function () { then(null); };
     sheet.ownerDocument.head.appendChild(sc);
   }
-  // The actions live in /game/town_actions.js, loaded on the first press (the sheet keeps its byte ceiling).
+  // Pieces load late (town_actions.js, capital_walk.js): the sheet keeps its byte ceiling.
   function act(name, head) {
     load('/game/town_actions.js', 'AtlasTownActions', function (TA) {
       if (!TA) { say(head + ' · NO_DATA · piece_not_loaded'); return; }
@@ -76,22 +76,22 @@
     load('/game/building_doors.js', 'AtlasBuildingDoors', function () { // the seals need the doors before the first draw
     var f = win.fetch ? win.fetch(URL_DOC, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }) : Promise.resolve(null);
     f.catch(function () { return null; }).then(function (d) {
-      data = d; draw(want); if (d) { say(want ? head.textContent : 'Node · choose a building'); focusFirst(); } want = null;
+      data = d; draw(want); if (d) { say(want ? head.textContent : 'Capital · walk there, or choose a building'); focusFirst(); } want = null;
     }); });
   }
 
-  // mount(doc, w) → the Town button in the gamepad middle and its hidden sheet; null when the gamepad is not there.
+  // mount(doc, w) → the Places button in the gamepad middle and its hidden sheet; null without the gamepad.
   function mount(doc, w) {
     pad = doc.getElementById('gamepad'); var mid = pad && pad.querySelector('.gp-mid');
     if (!mid || doc.getElementById('gp-town')) { return null; }
     win = w;
     btn = button(doc, 'gp-b', '⌂', 'Node'); btn.id = 'gp-town';
-    btn.title = 'Buildings: the buildings of this node'; btn.setAttribute('aria-label', btn.title);
+    btn.title = 'Capital: the way there and its buildings'; btn.setAttribute('aria-label', btn.title);
     btn.setAttribute('aria-controls', 'building-sheet'); btn.setAttribute('aria-expanded', 'false');
     sheet = doc.createElement('section'); sheet.id = 'building-sheet'; sheet.className = 'bs-sheet'; sheet.hidden = true; sheet.setAttribute('aria-labelledby', 'bs-h');
     var bar = doc.createElement('div'); bar.className = 'bs-bar';
     back = button(doc, 'bs-tool', 'Back', 'Back'); back.addEventListener('click', function () { draw(null); focusFirst(); });
-    head = doc.createElement('h2'); head.id = 'bs-h'; head.textContent = 'Node';
+    head = doc.createElement('h2'); head.id = 'bs-h'; head.textContent = 'Capital';
     var shut = button(doc, 'bs-tool', 'Close', 'Close'); shut.addEventListener('click', close);
     bar.appendChild(back); bar.appendChild(head); bar.appendChild(shut);
     list = doc.createElement('ul'); list.className = 'bs-list';
@@ -104,7 +104,7 @@
     });
     btn.addEventListener('click', function () { if (sheet.hidden) { openSheet(); } else { close(); } });
     mid.appendChild(btn);
-    pad.parentNode.insertBefore(sheet, pad);
+    pad.parentNode.insertBefore(sheet, pad); load('/game/capital_walk.js', 'AtlasCapitalWalk', function () {});
     return sheet;
   }
 

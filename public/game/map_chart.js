@@ -78,7 +78,7 @@
     return frameCause(o.frame) ? 'asset ' + frameCause(o.frame) : null;
   }
 
-  var api = { V: V, FRAME_MAX: FRAME_MAX, chunkOf: chunkOf, neighbourhood: neighbourhood, key: key, dist: dist,
+  var api = { V: V, FRAME_MAX: FRAME_MAX, chunkOf: chunkOf, neighbourhood: neighbourhood, key: key, dist: dist, center: center,
     checkCarta: checkCarta, checkChunk: checkChunk, checkAsset: checkAsset, frameCause: frameCause };
   root.AtlasMapCarta = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }

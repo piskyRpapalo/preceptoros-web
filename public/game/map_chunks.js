@@ -1,5 +1,6 @@
 // P3 · loads the map by neighbourhood (odd/tasks/mapa-25d-aldea.md F3). It asks for /map/chart.json, then ONLY the
-// 7 chunks around the area key of a cell (AtlasMapCarta.neighbourhood), never an exact position. Each chunk is checked
+// 7 chunks around the area key of a cell (AtlasMapCarta.neighbourhood) and the carta's public ones (the Capital, the same
+// for everyone), never an exact position. Each chunk is checked
 // by SHA-256 (the chunk_router.js pattern: chunk_hash_mismatch, cache_chunk_missing) and by its contract; anything
 // missing or wrong is NO_DATA with its cause (honest fog). Every request is declared in the result. No server state.
 (function (root) {
@@ -26,8 +27,9 @@
       var R = carta.radius, here = C.chunkOf(cell[0], cell[1], R), index = {};
       out.key = C.key(here);
       carta.chunks.forEach(function (c) { index[c.id] = c; });
-      return Promise.all(C.neighbourhood(here, R).map(function (c) {
-        var k = C.key(c), entry = index[k];
+      var want = C.neighbourhood(here, R).map(C.key); (carta.public || []).forEach(function (k) { if (want.indexOf(k) < 0) { want.push(k); } }); out.n = want.length;
+      return Promise.all(want.map(function (k) {
+        var entry = index[k];
         if (!entry) { out.missing.push({ key: k, cause: 'cache_chunk_missing: not baked yet' }); return null; }
         return ask(base + 'chunks/' + k + '.' + entry.sha256.slice(0, 8) + '.json').then(function (b) {
           return sha256(b).then(function (hex) {
@@ -41,8 +43,8 @@
     }).then(function () {
       var n = Object.keys(out.chunks).length;
       // Terminal familia (TF-1): say is the visitor's sentence; detail keeps chunk keys and causes for Technical details.
-      out.detail = 'Map chunks: ' + n + ' of 7 around area ' + out.key + (out.missing.length ? ' · NO_DATA ' + out.missing.map(function (m) { return m.key + ' (' + m.cause + ')'; }).join(', ') : '');
-      out.say = n === 7 ? 'Map loaded' : n ? 'Part of the map is still missing' : 'The map has not loaded';
+      out.detail = 'Map chunks: ' + n + ' of ' + out.n + ' around area ' + out.key + (out.missing.length ? ' · NO_DATA ' + out.missing.map(function (m) { return m.key + ' (' + m.cause + ')'; }).join(', ') : '');
+      out.say = n === out.n ? 'Map loaded' : n ? 'Part of the map is still missing' : 'The map has not loaded';
       return out;
     }, function (e) {
       out.detail = 'Map chunks: NO_DATA · ' + e.message; out.say = 'The map has not loaded'; return out;
@@ -50,8 +52,7 @@
   }
 
 
-  // Landmarks: the node's town (town_plan.js, 2026-11-15): its nine buildings ring the town hall inside the coloured
-  // territory; outside, scattered grey buildings held by NPCs. Kinds: the eight town buildings and the model tower.
+  // Landmarks (town_plan.js): the Capital's nine buildings and the NPC-held grey ones. Kinds: eight town ones + the tower.
   var KINDS = [['hostel', 'cone', 'PROPUESTA.base'], ['coliseum', 'arch', 'LIVE.base'], ['choir', 'dome', 'FIRMADO.base'],
     ['workshop', 'chimney', 'PROPUESTA.base'], ['tower', 'spire', 'cyan'], ['agora', 'dome', 'LIVE.base'], ['customs', 'flag', 'FIRMADO.base'],
     [null], ['visitor-house', 'cone', 'cyan'], ['doctor', 'flag', 'LIVE.base']]; // [null]: a retired slot

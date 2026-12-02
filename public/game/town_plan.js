@@ -53,22 +53,40 @@
       tutorialMissing: TUTORIAL.filter(function (k) { return !list.some(function (m) { return m.id === k; }); }) };
   }
 
+  // The Capital (owner 2026-12-02, Lanternsea R2): the historical Town, permanent and public, on its own parcel; it is no node's
+  // and needs nobody's connection. Its buildings (map_chunks KINDS, the retired slot skipped) stand evenly on ring R round
+  // the centre, placed after the NPC records so none of those moves; a hex already held or missing stays empty (NO_DATA).
+  // Its parcel P (2026-12-02) is the lattice tile (-2, 1) of map_chart (radius 8), outside the seven node plots: no NPC
+  // record is placed on it, so the 72 records stand exactly where they stood before the Capital existed.
+  var CAPITAL = { q: -26, r: 25, R: 3, P: 8 };
+  function capital(world, KINDS, marks, list) {
+    var at = world.cells.at, kinds = KINDS.filter(function (k) { return k[0]; }), r = ring(CAPITAL.R), L = r.length;
+    kinds.forEach(function (k, i) {
+      var c = r[Math.round(i * L / kinds.length) % L], q = c[0] + CAPITAL.q, rr = c[1] + CAPITAL.r, key = q + ',' + rr;
+      if (marks[key] || !at[key]) { return; }
+      var m = { q: q, r: rr, id: k[0], roof: k[1], tone: k[2], fog: false, town: true, capital: true }; marks[key] = m; list.push(m);
+    });
+  }
+  function near(c, ms) { var best = ms[0] || {}, bd = 99; ms.forEach(function (m) { var d = hexDist(c, [m.q, m.r]); if (d < bd) { bd = d; best = m; } }); return best; }
   // Pure: plan(world, KINDS, mixHash, built) → { marks, markList, city }. KINDS rows: [id, roof, tone].
   function plan(world, KINDS, mixHash, built) {
     if (world && world.singleNexo === true) { return nexoPlan(world, KINDS, mixHash); }
     var marks = {}, list = [], at = world.cells.at;
     // Clean ground (Sovereign 2026-12-01): the old ring of nine town buildings around the node is retired. Node 0 is its
     // one building (node_beacon.js); its territory is open floor. The NPC buildings outside stay (the Army's to conquer).
-    var out = world.cells.list.filter(function (c) { return c[3] !== 'water' && hexDist(c, [0, 0]) > TERR + 1; }), picked = [];
+    var out = world.cells.list.filter(function (c) { return c[3] !== 'water' && hexDist(c, [0, 0]) > TERR + 1 && hexDist(c, [CAPITAL.q, CAPITAL.r]) > CAPITAL.P; }), picked = [];
     out.sort(function (a, b) { return mixHash(a[0], a[1]) - mixHash(b[0], b[1]) || a[0] - b[0] || a[1] - b[1]; });
     out.forEach(function (c) {
       if (picked.some(function (p) { return hexDist(p, c) < SPACE; })) { return; }
       var k = KINDS[mixHash(c[1], c[0]) % KINDS.length]; picked.push(c); if (!k[0]) { return; }
       var m = { q: c[0], r: c[1], id: k[0], roof: k[1], tone: k[2], fog: true }; marks[c[0] + ',' + c[1]] = m; list.push(m);
     });
+    capital(world, KINDS, marks, list);
     (built || []).forEach(function (m) { var key = m.q + ',' + m.r; if (!marks[key] && at[key]) { m.fog = false; marks[key] = m; list.push(m); } }); // built in Settings
-    var city = {}, own = list.filter(function (m) { return m.town; });
-    world.cells.list.forEach(function (c) { if (c[3] === 'water') { return; } var d0 = hexDist(c, [0, 0]); if (d0 > TERR) { return; }
+    var city = {}, own = list.filter(function (m) { return m.town && !m.capital; }), cap = list.filter(function (m) { return m.capital; });
+    world.cells.list.forEach(function (c) { if (c[3] === 'water') { return; } var d0 = hexDist(c, [0, 0]), dc = hexDist(c, [CAPITAL.q, CAPITAL.r]);
+      if (dc <= CAPITAL.R + 1) { city[c[0] + ',' + c[1]] = dc <= SQUARE ? 1 : near(c, cap).tone; return; } // the Capital's square and districts
+      if (d0 > TERR) { return; }
       if (d0 <= SQUARE) { city[c[0] + ',' + c[1]] = 1; return; }
       var best = null, bd = 99; own.forEach(function (m) { var d = hexDist(c, [m.q, m.r]); if (d < bd) { bd = d; best = m; } });
       if (best) { city[c[0] + ',' + c[1]] = best.tone; } });
@@ -145,7 +163,7 @@
     if (reef) { g.globalAlpha = 0.12; g.lineWidth = Math.max(4, step * 0.22); g.stroke(); g.globalAlpha = 0.35; g.lineWidth = Math.max(1, step * 0.035); } // Lanternsea: a faint edge, not a marquee else { g.lineWidth = Math.max(2, step * 0.09); }
     g.stroke(); g.restore();
   }
-  var api = { edges: edges, wall: wall, TERR: TERR, RING: RING, SQUARE: SQUARE, TUTORIAL: TUTORIAL, ring: ring, slots: slots, plan: plan, hall: hall, hexDist: hexDist };
+  var api = { CAPITAL: CAPITAL, capital: capital, edges: edges, wall: wall, TERR: TERR, RING: RING, SQUARE: SQUARE, TUTORIAL: TUTORIAL, ring: ring, slots: slots, plan: plan, hall: hall, hexDist: hexDist };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasTownPlan = api;
 })(typeof window !== 'undefined' ? window : globalThis);

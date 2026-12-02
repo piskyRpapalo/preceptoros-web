@@ -1,6 +1,6 @@
 // town_plan_cases.mjs · the node's ground (public/game/town_plan.js; 2026-11-15, clean ground 2026-12-01): the hall at the
 // node and nothing else inside its territory, every NPC building outside it, the fog's clearing = the territory.
-import { test } from 'node:test'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module';
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs';
 const req = createRequire(import.meta.url), T = req('../public/game/town_plan.js'), MC = req('../public/game/map_chunks.js');
 const cells = []; for (let q = -20; q <= 20; q++) for (let r = -20; r <= 20; r++) if (T.hexDist([q, r], [0, 0]) <= 20) cells.push([q, r, 0, 'floor']);
 const world = () => ({ cells: { list: cells, at: Object.fromEntries(cells.map((c) => [c[0] + ',' + c[1], c])) } });
@@ -95,4 +95,36 @@ test('the hall keeps its original art: no floating plankton, no additive glow la
   const ops = [], r = recorder(); const g = new Proxy(r.g, { set: (t, k, v) => { if (k === 'globalCompositeOperation') ops.push(v); t[k] = v; return true; } });
   T.hall(g, 100, 100, 40, 0.8, Hh, true, 'primer-ancla'); T.hall(g, 300, 100, 40, 0.8, Hh, false, 'tank-3');
   assert.ok(!ops.includes('lighter'), 'an additive glow layer is drawn'); assert.equal(T.motes, undefined); assert.equal(T.quality, undefined);
+});
+// The Capital (owner 2026-12-02, Lanternsea R2): the historical Town on its own lattice tile, public and permanent, no
+// node's. Measured on the real world: the 7 node-plot tiles of map_chart plus the Capital's tile, radius 8 each.
+const CH = req('../public/game/map_chart.js'), RAD = 8, PLOTS = CH.neighbourhood([0, 0], RAD);
+const tile = (c) => { const out = []; for (let dq = -RAD; dq <= RAD; dq++) for (let dr = Math.max(-RAD, -dq - RAD); dr <= Math.min(RAD, -dq + RAD); dr++) out.push([c[0] + dq, c[1] + dr, 1, 'floor']); return out; };
+const lattice = (withCapital) => { const L = PLOTS.concat(withCapital ? [CH.center(-2, 1, RAD)] : []).flatMap(tile); return { cells: { list: L, at: Object.fromEntries(L.map((c) => [c[0] + ',' + c[1], c])) } }; };
+const inPlot = (m) => PLOTS.some((p) => T.hexDist([m.q, m.r], p) <= RAD);
+test('the Capital stands on its own tile: nine historical buildings on its ring, none on any node plot', () => {
+  const p = T.plan(lattice(true), MC.KINDS, mix, []), cap = p.markList.filter((m) => m.capital), K = T.CAPITAL;
+  assert.deepEqual([K.q, K.r], CH.center(-2, 1, RAD));
+  assert.deepEqual(cap.map((m) => m.id), MC.KINDS.filter((k) => k[0]).map((k) => k[0]), 'a historical town building is missing');
+  assert.ok(cap.every((m) => m.town && !m.fog && T.hexDist([m.q, m.r], [K.q, K.r]) === K.R), 'off the ring');
+  assert.ok(cap.every((m) => !inPlot(m)), 'a Capital building on a node plot');
+  for (let i = 0; i < cap.length; i++) for (let j = i + 1; j < cap.length; j++) assert.ok(T.hexDist([cap[i].q, cap[i].r], [cap[j].q, cap[j].r]) >= 2, 'two buildings side by side');
+  assert.equal(p.city[K.q + ',' + K.r], 1, 'the square is not paved');
+});
+test('the Capital moves no NPC record and keeps Node 0 clean: the same 72 with and without its tile', () => {
+  const a = T.plan(lattice(false), MC.KINDS, mix, []), b = T.plan(lattice(true), MC.KINDS, mix, []);
+  const npc = (p) => p.markList.filter((m) => m.fog).map((m) => [m.q, m.r, m.id]);
+  assert.equal(npc(a).length, 72); assert.deepEqual(npc(b), npc(a));
+  assert.ok(b.markList.every((m) => T.hexDist([m.q, m.r], [0, 0]) > T.TERR + 1), 'a building inside Node 0 territory');
+  for (const c of lattice(true).cells.list) { const d = T.hexDist(c, [0, 0]); if (d <= T.TERR) assert.equal(!!b.city[c[0] + ',' + c[1]], d <= T.SQUARE, 'Node 0 ground ' + c); }
+});
+test('sabotage: a Capital placed on a node plot, or one that pushes an NPC record, is caught', () => {
+  const b = T.plan(lattice(true), MC.KINDS, mix, []), m = b.markList.find((x) => x.capital); m.q = 17; m.r = -6;
+  assert.ok(b.markList.some((x) => x.capital && inPlot(x)));
+  // the same plan with the Capital tile no longer kept out of NPC placement: the 72 records are no longer the same
+  const src = readFileSync(new URL('../public/game/town_plan.js', import.meta.url), 'utf8').replace('> CAPITAL.P;', '> -1;');
+  assert.notEqual(src, readFileSync(new URL('../public/game/town_plan.js', import.meta.url), 'utf8'), 'sabotage did not apply');
+  const mod = { exports: {} }; new Function('module', 'globalThis', src)(mod, {}); const S = mod.exports;
+  const npc = (p) => p.markList.filter((x) => x.fog).map((x) => [x.q, x.r, x.id]);
+  assert.notDeepEqual(npc(S.plan(lattice(true), MC.KINDS, mix, [])), npc(T.plan(lattice(false), MC.KINDS, mix, [])), 'sabotage not caught');
 });

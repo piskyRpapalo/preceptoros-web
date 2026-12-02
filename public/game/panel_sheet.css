@@ -84,6 +84,7 @@
 /* The Town and Settings sheets wear the same paper. */
 .bs-sheet{color:var(--a1d1b26);background:var(--afffaf0);color-scheme:light;box-shadow:0 7px 0 var(--a8a7a63),0 22px 44px rgb(29 27 38/.28)}
 .bs-sheet .bs-card{border-radius:20px}
+.bs-sheet .bs-go{display:block;width:100%;min-height:56px;background:var(--bh-accent)!important;color:var(--bh-paper)!important;margin:0 0 8px;border-radius:20px;font-weight:700;text-align:start;padding:6px 14px} /* capital_walk.js: the way to the Capital, not one of the cards */
 @media (forced-colors:active){#voices.map-voices[data-active-category],#voices .sheet-head,#voices .voice,.bs-sheet{background:Canvas;color:CanvasText;box-shadow:none}
   #voices .acho .body{fill:Canvas}#voices .acho .lamp{fill:CanvasText}#voices .voice :is(button,select){background:ButtonFace;color:ButtonText}}
 @media (prefers-reduced-motion:reduce){#voices button:active{transform:none}}

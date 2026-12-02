@@ -138,12 +138,12 @@ async function main() {
 
   // Playing by ear: focus says the control's name; a press says the visible message that follows, after the name.
   await ev(`document.getElementById('gp-town').focus()`);
-  const foco = await hasta((m) => m.said[m.said.length - 1] === 'Places · Buildings: the buildings of this node', 1500); medidas.focus = foco.said[foco.said.length - 1];
-  ok(medidas.focus === 'Places · Buildings: the buildings of this node', 'by ear: the focused control does not say its name: ' + medidas.focus);
+  const foco = await hasta((m) => m.said[m.said.length - 1] === 'Places · Capital: the way there and its buildings', 1500); medidas.focus = foco.said[foco.said.length - 1];
+  ok(medidas.focus === 'Places · Capital: the way there and its buildings', 'by ear: the focused control does not say its name: ' + medidas.focus);
   await ev(`document.getElementById('gp-town').click()`);
-  const hoja = await hasta((m) => m.said.some((t) => /^Node · choose a building$/.test(t)), 3000);
+  const hoja = await hasta((m) => m.said.some((t) => /^Capital · walk there, or choose a building$/.test(t)), 3000);
   const cartas = hoja.said.slice(foco.said.length); medidas.sheet = cartas;
-  ok(cartas.includes('Node · choose a building'), 'by ear: the sheet message is not spoken: ' + JSON.stringify(cartas));
+  ok(cartas.includes('Capital · walk there, or choose a building'), 'by ear: the sheet message is not spoken: ' + JSON.stringify(cartas));
   ok(cartas.some((t) => / live · LIVE$/.test(t)), 'by ear: focus inside the sheet does not name the first building: ' + JSON.stringify(cartas));
   const tecnico = hoja.said.filter((t) => /zoom|Map view|Nodes online|Loading the map/.test(t)); medidas.tech = tecnico;
   ok(tecnico.length === 0, 'by ear: a veiled technical panel is spoken: ' + JSON.stringify(tecnico));

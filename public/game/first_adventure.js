@@ -14,7 +14,7 @@
   var TOUR = 'preceptoros.tour';
   var STEPS = Object.freeze([
     ['play', 'This little crab is you, at the door of Node 0. Press Play: your visit is signed on this device.'],
-    ['meet', 'Hello, I am your preceptor. Node 0 is the town hall: the rack\'s AI answers there. Every building is a door; every number on this map is measured. Shall we begin?'],
+    ['meet', 'Hello, I am your preceptor. Node 0 is the rack\'s tower; the Capital is everyone\'s town. Every building is a door; every number on this map is measured. Shall we begin?'],
     ['beacon', 'Node 0\'s beacon gives your first copper. Press «Visit the beacon».'],
     ['summon', 'Copper buys a summon: an egg that hatches into a troop. The beacon\'s copper pays for two: press the reef summon twice.'],
     ['practice', 'Your troop can practise. Press Go: we walk to the coliseum, hex by hex, and try a practice wave. Nothing is won or lost.'],

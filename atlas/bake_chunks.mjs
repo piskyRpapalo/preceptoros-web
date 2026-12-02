@@ -36,19 +36,22 @@ export function bake() {
     data: { bands: [{ kind: 'water', h: 0, var: '--sea-deep', pattern: 'waves' }, { kind: 'floor', h: 1, var: '--sea-sand', pattern: 'dots' }, { kind: 'floor', h: 2, var: '--sea-moss', pattern: 'hatch' }, { kind: 'floor', h: 3, var: '--sea-rock', pattern: 'cross' }] } };
   files.set('art/sea-palette.json', json(palette));
   const chunks = [];
-  for (const c of C.neighbourhood([0, 0], R)) {
+  // The Capital (owner 2026-12-02, Lanternsea R2): its own parcel, the lattice tile (-2, 1) next to plots 4 and 5. Not a
+  // node plot (those are the 7 of the neighbourhood); a public chunk every visitor loads, so asking for it says nothing.
+  const CAPITAL = C.center(-2, 1, R);
+  for (const c of C.neighbourhood([0, 0], R).concat([CAPITAL])) {
     const cells = [];
     for (let dq = -R; dq <= R; dq++) for (let dr = Math.max(-R, -dq - R); dr <= Math.min(R, -dq + R); dr++) cells.push(cell(c[0] + dq, c[1] + dr));
     const water = cells.filter((x) => x[3] === 'water').length;
-    const here = c[0] === 0 && c[1] === 0;
-    const frame = { t: here ? 'Cabin chunk' : 'Sea chunk ' + C.key(c), d: (here ? 'The tutorial cabin clearing. ' : '') + cells.length + ' cells: ' + water + ' water, ' + (cells.length - water) + ' floor.' };
+    const here = c[0] === 0 && c[1] === 0, cap = c[0] === CAPITAL[0] && c[1] === CAPITAL[1];
+    const frame = { t: here ? 'Cabin chunk' : cap ? 'Capital chunk' : 'Sea chunk ' + C.key(c), d: (here ? 'The tutorial cabin clearing. ' : cap ? 'The public Capital, its own parcel. ' : '') + cells.length + ' cells: ' + water + ' water, ' + (cells.length - water) + ' floor.' };
     const floor = M.frameOf({ c, frame, cells }, 0, false);
     const body = json({ v: 'atlas.chunk/1', c, seed: SEED, frame, floor, cells, assets: ['sea-palette'] });
     const s = sha(body), name = 'map/chunks/' + C.key(c) + '.' + s.slice(0, 8) + '.json';
     files.set(name, body);
     chunks.push({ id: C.key(c), c, sha256: s, bytes: Buffer.byteLength(body), frame, file: '/' + name });
   }
-  const carta = { v: 'atlas.carta/1', radius: R, seed: SEED, frame: { t: 'Sunken forest map', d: '7 hex chunks around the tutorial cabin, radius ' + R + '. Each chunk is asked for by its area key only.' }, budget: { chunk_b: CHUNK_B, neighbourhood_b: NEIGHBOURHOOD_B, why: 'one chunk is one read on a weak phone; the 7-chunk neighbourhood is what the first screen loads' }, chunks: chunks.map(({ file, ...k }) => k) };
+  const carta = { v: 'atlas.carta/1', radius: R, seed: SEED, frame: { t: 'Sunken forest map', d: '7 hex chunks around the tutorial cabin, radius ' + R + ', and the public Capital chunk. Each chunk is asked for by its area key only; the Capital, the same for everyone, by every visitor.' }, public: [C.key(CAPITAL)], budget: { chunk_b: CHUNK_B, neighbourhood_b: NEIGHBOURHOOD_B, why: 'one chunk is one read on a weak phone; the 7-chunk neighbourhood is what the first screen loads' }, chunks: chunks.map(({ file, ...k }) => k) };
   files.set('map/chart.json', json(carta));
   return { files, carta, chunks };
 }
