@@ -1,8 +1,8 @@
 /* Buildings with personality (building_skins.js): each building's card wears its function. Acho palette tokens only. */
 .bs-sheet[data-skin]{--sk-bg:var(--afffaf0);--sk-line:var(--ae6dbc3);--sk-acc:var(--ad49a1c);--sk-card:var(--afffdf6);--sk-head:var(--a1d1b26);background-color:var(--sk-bg);transition:background-color .25s}
 .bs-sheet[data-skin] #bs-h{color:var(--sk-head)}
-.bs-skin{display:flex;align-items:center;gap:10px;margin:2px 0 10px;padding:6px 12px 6px 6px;border:3px solid var(--a1d1b26);border-radius:999px;background:var(--sk-card);box-shadow:0 4px 0 var(--a1d1b26)}
-.bs-skin svg{flex:none;width:40px;height:40px;padding:4px;border-radius:50%;background:var(--sk-acc);border:2px solid var(--a1d1b26)}
+.bs-skin{display:flex;align-items:center;gap:8px;margin:2px 0 6px;padding:3px 12px 3px 3px;border:3px solid var(--a1d1b26);border-radius:999px;background:var(--sk-card);box-shadow:0 4px 0 var(--a1d1b26)}
+.bs-skin svg{flex:none;width:30px;height:30px;padding:3px;border-radius:50%;background:var(--sk-acc);border:2px solid var(--a1d1b26)}
 .bs-skin svg path{fill:none;stroke:var(--a1d1b26);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .bs-motto{margin:0;font:800 .95rem/1.2 ui-rounded,system-ui,sans-serif;color:var(--a1d1b26)}
 .bs-sheet[data-skin] .bs-card{background:var(--sk-card);border-color:var(--a1d1b26)}
