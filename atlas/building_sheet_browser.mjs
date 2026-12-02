@@ -125,7 +125,8 @@ async function main() {
         const c = [...s.querySelectorAll('.bs-card')].find((x) => x.firstChild.textContent.startsWith(${JSON.stringify(b.name + ' · ')})); c && c.click(); })()`);
       await espera_hoja((x) => x.cards.length === b.options.length && x.h.startsWith(b.name));
       // Measure at rest: a press gesture still running translates its button by fractions of a pixel (43.99998 px is not a small button).
-      await ev(`Promise.all(document.getElementById('building-sheet').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => 0))).then(() => 1)`);
+      // Only finite animations can come to rest: the walk-in room's light and bubbles (interior_scene.js) loop for ever.
+      await ev(`Promise.all(document.getElementById('building-sheet').getAnimations({ subtree: true }).filter((a) => a.effect && a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => 0))).then(() => 1)`);
       const m = JSON.parse(await ev(MEDIR));
       if (!m.open || m.boxH < 140 || m.cards.length !== b.options.length || m.cards.some((c, i) => c.t !== b.options[i].label)) { fallas.push(b.id + ':cards'); continue; }
       m.cards.forEach((c, i) => { if (c.seal !== (DOORS.live(b.options[i]) ? 'LIVE' : 'NO_DATA')) { fallas.push(b.id + '/' + b.options[i].id + ':seal_not_the_contract'); } });

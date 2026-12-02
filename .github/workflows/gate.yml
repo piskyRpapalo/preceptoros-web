@@ -76,6 +76,7 @@ jobs:
             node --test atlas/puros/map_sea_cases.mjs
             node --test atlas/puros/lanternsea_cases.mjs
             node --test atlas/puros/capital_walk_cases.mjs
+            node --test atlas/puros/interior_scene_cases.mjs
             node --test atlas/puros/node_page_cases.mjs
             node --test atlas/puros/echo_feed_cases.mjs
             node --test atlas/puros/army_plates_cases.mjs
