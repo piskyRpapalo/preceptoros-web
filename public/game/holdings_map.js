@@ -8,7 +8,7 @@
 // Every change is an acho:event (eye, ear, machine) once. Nothing is stored or sent: the holdings live for this visit.
 (function (root) {
   'use strict';
-  var FULL = 1000, PULSE = 900, places = {}, lives = {}, pulse = {}, raf = 0;
+  var FULL = 1000, PULSE = 900, places = {}, lives = {}, pulse = {}, raf = 0, gen = 0;
   // Pure: tone(life) → the bar's colour key: LIVE.base (green) above half, PROPUESTA.base (gold) above a quarter, else FIRMADO.base.
   function tone(life) { return life > FULL / 2 ? 'LIVE.base' : life > FULL / 4 ? 'PROPUESTA.base' : 'FIRMADO.base'; }
   // Pure: pct(life) → whole percent, 0..100.
@@ -20,7 +20,20 @@
     return { raided: raided, lost: lost };
   }
   function ledger() { var H = root.AtlasHoldings; return H && H.api ? H.api : null; }
-  function reading(led) { var o = {}; ((led && led.holdings && led.holdings()) || []).forEach(function (h) { o[h.id] = h.life; }); return o; }
+  // reading(led) → {id: life}, or null when the ledger cannot be read (NO_DATA): unknown is never «lost» (J, Mesa #77 7358866983).
+  function reading(led) {
+    if (!led || led.estado === 'NO_DATA' || typeof led.holdings !== 'function') { return null; }
+    var rows;
+    try { rows = led.holdings(); } catch (_) { return null; }
+    if (!Array.isArray(rows)) { return null; }
+    var result = {};
+    for (var h of rows) {
+      if (!h || !Number.isInteger(h.id) || h.id < 0 || h.id > 0xffffffff || h.id in result ||
+          !Number.isInteger(h.life) || h.life < 0 || h.life > FULL) { return null; }
+      result[h.id] = h.life;
+    }
+    return result;
+  }
   function tell(kind, text) {
     var d = root.document; if (!d || !root.CustomEvent) { return; }
     d.dispatchEvent(new root.CustomEvent('acho:event', { detail: { id: 'holding/' + kind + '/' + Date.now(), event: { kind: 'holding.' + kind, source: 'local' },
@@ -57,7 +70,8 @@
   function markOf(id) { var V = root.AtlasMapPainter && root.AtlasMapPainter.view && root.AtlasMapPainter.view(); return V && V.world && (V.world.markList || []).find(function (m) { return places[id] === 'b:' + m.id + ':' + m.q + ',' + m.r; }); }
   function sync() {
     var led = ledger(); if (!led) { return; }
-    var now = reading(led), d = diff(lives, now), changed = d.raided.length || d.lost.length;
+    var now = reading(led); if (!now) { return; }
+    var d = diff(lives, now), changed = d.raided.length || d.lost.length;
     d.raided.forEach(function (id) { pulse[id] = Date.now(); });
     if (d.raided.length) { var low = Math.min.apply(null, d.raided.map(function (id) { return now[id]; })); tell('raid', '⚔ Raid · held · garrison at ' + pct(low) + ' %'); }
     d.lost.forEach(function (id) {
@@ -69,13 +83,26 @@
   function mount(doc) {
     var box = doc.getElementById('visitor-play'); if (!box) { return; }
     box.addEventListener('visitor:battle', function (e) {
-      var p = e.detail && e.detail.place, L = root.AtlasHoldingsLive; if (!p || !L || !/^b:/.test(p)) { return; } // read now: it loads after this file
-      root.setTimeout(function () { var id = L.key(p), led = ledger(); places[id] = p; var now = reading(led); if (id in now) { lives = now; tell('won', '⚑ Held · ' + pct(now[id]) + ' % garrison'); redraw(); } }, 0); // after holdings_live.js wrote the ledger
+      var p = e.detail && e.detail.place, L = root.AtlasHoldingsLive, g0 = gen; if (!p || !L || !/^b:/.test(p) || e.detail.practice) { return; } // read now: it loads after this file
+      root.setTimeout(function () { // after holdings_live.js wrote the ledger; a visit that ended meanwhile is not told
+        if (g0 !== gen) { return; }
+        var id = L.key(p), now = reading(ledger()); if (!now) { return; } places[id] = p;
+        if (id in now && !(id in lives)) {
+          // Merge only the battle's win; sync still owns unrelated ledger transitions.
+          lives[id] = now[id];
+          tell('won', '⚑ Held · ' + pct(now[id]) + ' % garrison');
+        }
+        redraw();
+      }, 0);
     });
-    box.addEventListener('visitor:advance', function () { root.setTimeout(sync, 0); });
-    box.addEventListener('visitor:end', function () { places = {}; lives = {}; pulse = {}; });
+    box.addEventListener('visitor:advance', function () { var g0 = gen; root.setTimeout(function () { if (g0 === gen) { sync(); } }, 0); });
+    box.addEventListener('visitor:end', function () {
+      gen++; places = {}; lives = {}; pulse = {};
+      var t = doc.getElementById('holding-toast');
+      if (t) { root.clearTimeout(t._h); t.hidden = true; t.textContent = ''; }
+    });
   }
-  var api = { tone: tone, pct: pct, diff: diff, bar: bar };
+  var api = { tone: tone, pct: pct, diff: diff, bar: bar, reading: reading, mount: mount };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasHoldingsMap = api;
   if (root.document && root.document.getElementById && !(typeof module === 'object' && module.exports)) { mount(root.document); }

@@ -49,6 +49,8 @@ const entorno = {
     registro.pedidasARed.push(new URL(u,ORIGEN).pathname);
     if (u.includes('/no-existe')) return { ok:false, status:404, clone(){return this} };
     if (entorno.SIN_RED) throw new Error('sin red');
+    if (entorno.FALLAN && entorno.FALLAN.has(new URL(u,ORIGEN).pathname))
+      return {ok:false,status:503,clone(){return this}};
     if (entorno.FALLA_RUTA_CRITICA &&
         new URL(u,ORIGEN).pathname === '/openworld/')
       return {ok:false,status:503,clone(){return this}};
@@ -367,6 +369,31 @@ ok('fail-closed: missing OpenWorld shell blocks replacement',
   failingInstall.length===1 && failingInstall[0].status==='rejected' &&
   entorno.saltosDeEspera===oldSkipWaiting);
 entorno.FALLA_RUTA_CRITICA=false;
+
+// K-CACHE-01 (SWARM K, Mesa #77 7358859223): a retry of the SAME version after a partial failed install must not
+// pass on what the first attempt left in the cache. Attempt 1: OpenWorld 200, Get the app 503 (rejects). Attempt 2:
+// OpenWorld 503, Get the app 200 -- the cache now holds all three critical pages, but OpenWorld is not fresh: it
+// must reject again, never skipWaiting, and leave the older version's cache untouched.
+{
+  almacen.clear();
+  const viejo = await entorno.caches.open('shell-preceptoros-2026-25-mp'); await viejo.put('/openworld/', {ok:true,status:200,cuerpo:'old'});
+  const antes = entorno.saltosDeEspera;
+  entorno.FALLAN = new Set(['/get-the-app/']);
+  esperas=[]; entorno.handlers.install({waitUntil:p=>esperas.push(p)});
+  const a1 = await Promise.allSettled(esperas);
+  entorno.FALLAN = new Set(['/openworld/']);
+  esperas=[]; entorno.handlers.install({waitUntil:p=>esperas.push(p)});
+  const a2 = await Promise.allSettled(esperas);
+  entorno.FALLAN = null;
+  ok('K-CACHE-01: a retry cannot pass on a stale critical page left by a failed attempt',
+    a1[0].status==='rejected' && a2[0].status==='rejected' && entorno.saltosDeEspera===antes,
+    'attempt1 '+a1[0].status+' attempt2 '+a2[0].status+' skipWaiting +'+(entorno.saltosDeEspera-antes));
+  ok('K-CACHE-01: the older version cache is kept on failure',
+    almacen.has('shell-preceptoros-2026-25-mp') && (await viejo.match('/openworld/')).cuerpo==='old');
+  esperas=[]; entorno.handlers.install({waitUntil:p=>esperas.push(p)});
+  const a3 = await Promise.allSettled(esperas);
+  ok('K-CACHE-01: a clean retry with every critical page fresh installs', a3[0].status==='fulfilled' && entorno.saltosDeEspera===antes+1);
+}
 
 let fallos=0;
 for (const [e,n,d] of prueba){ if(e==='FALLA') fallos++; console.log(`${e==='PASA'?'  ok':'FALLA'}  ${n}${d?'  ('+d+')':''}`); }
