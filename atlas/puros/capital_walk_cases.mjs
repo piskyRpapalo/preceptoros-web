@@ -47,3 +47,28 @@ test('the piece reads only: no network, no storage, no raw colour', () => {
   assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB/.test(src));
   assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(src));
 });
+// compass (owner 2026-12-02: the city could not be seen from spawn): a disc at the map's edge points to the Capital while
+// it is off the map, stays inside the canvas, and is gone once the Capital is in view or the crab stands in it.
+function view(W, H, pan) {
+  const ops = [], g = { canvas: { width: W, height: H }, save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, arc() {}, closePath() {}, fill() { ops.push('fill'); }, stroke() { ops.push('stroke'); } };
+  const V = { G: { k: 1, cx: W / 2 + pan[0], cy: H / 2 + pan[1] }, P: (q, r) => ({ x: 20 * q + 10 * r, y: 17 * r }), turn: (x, y) => ({ x, y }),
+    H: { css: (c) => c, rgbOf: (c) => c, T: { NEUTRAL: { ink: 'ink', paper: 'paper' } } } };
+  return { g, V, ops };
+}
+test('compass: an edge disc toward the Capital while it is off the map, inside the canvas; none when it is in view', () => {
+  const { W } = world(), K = TP.CAPITAL;
+  let { g, V, ops } = view(390, 600, [0, 0]); const d = W.compass(g, V, { q: 0, r: 0 }, 2);
+  assert.ok(d && ops.includes('fill'), 'no disc from spawn');
+  assert.ok(d.x - d.r >= 0 && d.x + d.r <= 390 && d.y - d.r >= 0 && d.y + d.r <= 600, 'disc past the edge');
+  const c = V.P(K.q, K.r), toward = Math.sign(c.x) === Math.sign(d.x - 195) && Math.sign(c.y) === Math.sign(d.y - 300);
+  assert.ok(toward, 'disc does not point to the Capital');
+  assert.ok(d.r >= 44 / 2, 'tap target under 44 px');
+  ({ g, V } = view(390, 600, [-c.x, -c.y])); assert.equal(W.compass(g, V, { q: 0, r: 0 }, 2), null, 'disc while the Capital is in view');
+  ({ g, V } = view(390, 600, [0, 0])); assert.equal(W.compass(g, V, { q: K.q, r: K.r }, 2), null, 'disc while in the Capital');
+});
+test('sabotage: a compass that ignores the edge is caught', () => {
+  const src = readFileSync(new URL('../../public/game/capital_walk.js', import.meta.url), 'utf8').replace('ex = cx + dx * t, ey = cy + dy * t', 'ex = x, ey = y');
+  const m = { exports: {} }; new Function('module', 'globalThis', 'window', src)(m, globalThis, undefined);
+  const { g, V } = view(390, 600, [0, 0]); const d = m.exports.compass(g, V, { q: 0, r: 0 }, 2);
+  assert.ok(!(d.x - d.r >= 0 && d.x + d.r <= 390 && d.y - d.r >= 0 && d.y + d.r <= 600), 'sabotage not caught');
+});

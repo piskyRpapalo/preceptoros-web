@@ -1,7 +1,13 @@
-/* Acho grammar (acho_grammar.js): one card per row, its figure first, its seal as a glyph. Acho palette tokens only. */
+/* Acho grammar (acho_grammar.js): cards in a compact grid (R3), its figure first, its seal as a glyph. Acho palette tokens only. */
 .ag-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.bs-sheet>.bs-list{grid-template-columns:1fr;gap:8px}
-.bs-sheet .bs-card.ag-card{--gp-svg:none!important;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 14px 6px 8px;font-weight:700;line-height:1.25;text-align:left}
+.bs-sheet>.bs-list{grid-template-columns:1fr;gap:6px}
+/* R3 compact interiors (owner 2026-12-02): one view without scrolling; same controls, lighter. Places shows the buildings as
+   a grid (2 columns, 4 on wide screens); inside a building the options take 2 columns on wide screens. */
+.bs-sheet:not([data-skin])>.bs-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bs-sheet>.bs-list>li:has(#bs-conquest),.bs-sheet>.bs-list>.ag-fold{grid-column:1/-1}
+.bs-sheet>.bs-list>li>.bs-card{width:100%;height:100%}
+@media (min-width:720px){.bs-sheet:not([data-skin])>.bs-list{grid-template-columns:repeat(4,minmax(0,1fr))}.bs-sheet[data-skin]>.bs-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bs-sheet .bs-card.ag-card{--gp-svg:none!important;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 10px;font-size:15px;font-weight:600;line-height:1.2;text-align:left}
 .ag-fig{order:-1;flex:none;width:42px;height:42px;overflow:visible}
 .ag-fig path{fill:color-mix(in srgb,var(--ag,var(--a3f9a3a)) 22%,transparent);stroke:var(--ag,var(--a3f9a3a));stroke-width:2.6;stroke-linejoin:round}
 .bs-card[data-seal=NO_DATA] .ag-fig path{fill:none;stroke:var(--a8a7a63);stroke-dasharray:2 3}
@@ -11,7 +17,7 @@
 .bs-card[data-seal=NO_DATA] .ag-glyph{color:var(--a8a7a63)}
 .bs-sheet>.bs-list>li{order:0}.bs-sheet>.bs-list>.ag-fold{order:1}.bs-sheet>.bs-list>.ag-asleep{order:2}
 .bs-sheet>.bs-list:not(.ag-open)>.ag-asleep{display:none}
-.bs-sheet .ag-sum.ag-card{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 14px 6px 8px;border-style:dashed;box-shadow:none;font-weight:400}
+.bs-sheet .ag-sum.ag-card{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 10px;font-size:15px;border-style:dashed;box-shadow:none;font-weight:400}
 #gamepad :is(.gp-mid .gp-b,.gp-mid .cats button,.view-stick){position:relative;overflow:visible}
 .ag-halo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;border-radius:50%}
 .ag-halo path{fill:none;stroke:var(--ag,var(--a1d1b26));stroke-width:2.4;stroke-linejoin:round;opacity:.9}
@@ -40,3 +46,9 @@
 #stage > dialog.field > div{padding:0;border:0;background:none;gap:4px}
 #stage > dialog.field > p[role=status]{position:static;width:auto;height:auto;clip-path:none;margin:0 4px;font-size:.78rem;font-weight:800}
 #stage > dialog.field > button{width:auto;margin:0;padding:0 14px}
+.bs-sheet .bs-way,.bs-sheet #bs-challenge{min-height:44px;padding:4px 16px;font-size:15px;font-weight:600;border-radius:22px}
+.bs-sheet .bs-way{display:inline-flex;align-items:center;width:auto;margin:0 6px 6px 0}
+.bs-sheet :is(.bs-card,.ag-sum,.bs-go,.bs-way,.bs-skin){border-width:2px;box-shadow:0 3px 0 var(--a1d1b26)}
+.bs-sheet .bs-card[data-seal=NO_DATA],.bs-sheet .ag-sum{box-shadow:none}
+.bs-sheet:not([data-skin])>.bs-list .bs-card:not(#bs-conquest){font-size:14px}
+@media (forced-colors:active){.bs-sheet :is(.bs-card,.ag-sum,.bs-go,.bs-way,#bs-challenge){forced-color-adjust:none;background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText;box-shadow:none}}
