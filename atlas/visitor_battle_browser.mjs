@@ -54,8 +54,8 @@ async function main() {
   ok(await hasta('!!document.getElementById("visitor-start")',10000),'visitor controls available');
   await ev('document.getElementById("visitor-start").click()');
   // One HITL (2026-11-24): the start button only reopens the single entry; the visit needs its explicit signature.
-  await espera(250);
-  ok(await ev('(document.getElementById("welcome-play") && document.getElementById("welcome-play").offsetParent && (document.getElementById("welcome-play").click(), true)) || false'), 'HITL entry signed');
+  // Wait for the welcome, not a fixed 250 ms: under CPU load (main included) the first press could land before its handler; the start button only reopens the single entry, so pressing it again is harmless.
+  ok(await hasta('(function(){var w=document.getElementById("welcome-play");if(w&&w.offsetParent){w.click();return true;}var s=document.getElementById("visitor-start");if(s){s.click();}return false;})()', 10000), 'HITL entry signed');
   ok(await hasta('!!document.getElementById("visitor-beacon")',10000),'visit started without Identity');
   await ev('document.getElementById("visitor-beacon").click()');
   ok(await hasta('document.getElementById("visitor-beacon").disabled && !document.getElementById("visitor-summon-tc1").disabled',10000),'beacon granted once');

@@ -72,6 +72,7 @@
   // building(g, m, x, top, o): a prism on the cell, ink-outlined, roof by kind; won = a visitor's white «html» page.
   function building(g, m, x, top, o, H) {
     var C = root.AtlasOwCalm; if (C && C.locked && C.locked(m)) { C.plot(g, x, top, o, H); return; } // ow_calm.js: a foundation until opened
+    var LS = root.AtlasLanternsea; if (m.fog && LS && LS.dwelling(g, m, x, top, o)) { return; } // an NPC dwelling (lanternsea.js)
     var k = o.k, F = H.T.FRONT_DOOR, ink = H.css(H.rgbOf(H.T.NEUTRAL.ink)), base = H.mix(H.rgbOf(F[m.tone]), H.rgbOf(H.T.NEUTRAL.paper), 0.18);
     if (m.fog) { var l = Math.round(base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11); base = [l, l, l]; } // an NPC's building is grey
     var html = m.won && !m.fog; if (html) { base = H.rgbOf(H.T.NEUTRAL.paper); }
@@ -202,7 +203,8 @@
       if (root.AtlasNodeBeacon) { root.AtlasNodeBeacon.draw(g, V, s); } // live nodes and their chat (node_beacon.js)
       if (root.AtlasMapAura) { root.AtlasMapAura.draw(g, V, s, still, oval, ow); } // the selected building's aura (map_aura.js)
       names(g, V, w, s.width / (s.getBoundingClientRect().width || s.width), x, y);
-      if (B && !s.dataset.duel) { B.draw(g, x, y, Math.max(k, 0.5), B.pose(T.steps, still ? 1 : T.p, still ? 1 : T.gp), V.H, B.beat(ow.signal || null, Date.now()), oval); if (T.busy) { B.loop(ow.redraw); } }
+      var LS = root.AtlasLanternsea; if (LS && B && !s.dataset.duel) { LS.under(g, x, y, Math.max(k, 0.5)); }
+      if (B && !s.dataset.duel) { B.draw(g, x, y, Math.max(k, 0.5), B.pose(T.steps, still ? 1 : T.p, still ? 1 : T.gp), V.H, B.beat(ow.signal || null, Date.now()), oval); if (LS) { LS.rim(g, x, y, Math.max(k, 0.5)); } if (T.busy) { B.loop(ow.redraw); } }
       var W = s.width, Hh = s.height;
       if (!s.dataset.look && !s.dataset.field && (x < W * 0.25 || x > W * 0.75 || y < Hh * 0.3 || y > Hh * 0.7)) {
         s.dataset.panx = String(Math.round((Number(s.dataset.panx) || 0) + W / 2 - x));
