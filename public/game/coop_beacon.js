@@ -38,6 +38,7 @@
       if (sound && sc.waves.length && root.AtlasSonifyAcho) { var au = o.audio(), r = root.AtlasSonifyAcho.sonify(fr); if (au && r.ok) { try { if (au.resume) { au.resume(); } root.AtlasSonifyAcho.play(r, au); } catch (e) { /* the words stay */ } } }
       return { score: sc, t0: now() };
     }
+    function show(on) { bar.hidden = !on; bar.style.display = on ? 'flex' : 'none'; } // inline display:flex would beat [hidden]
     function say(t) { if (text.textContent !== t) { text.textContent = t; } }
     function refuse(kind, r) {
       refusals++; var cause = (r && r.cause) || 'authority_unreachable';
@@ -63,11 +64,12 @@
       askB.hidden = isLit || !target || !!mine || !!toMe; yesB.hidden = isLit || !toMe; askB.disabled = yesB.disabled = busy;
       if (!askB.hidden) { askB.textContent = 'Ask ' + short(target.id) + ' to light the beacon together'; askB.setAttribute('aria-label', 'Ask crab ' + short(target.id) + ' to light the beacon together'); }
       if (!yesB.hidden) { yesB.textContent = 'Yes · light it with ' + short(toMe.from); yesB.setAttribute('aria-label', 'Yes, light the beacon together with crab ' + short(toMe.from)); }
-      if (fx) { return; }   // a refusal stays written until the next thing happens
+      if (fx) { show(true); return; }   // a refusal stays written until the next thing happens
       if (isLit) { var w = lit.score.caption; say(lit.who && lit.who.indexOf(me.id) >= 0 ? 'The beacon is lit: you and ' + short(lit.who[0] === me.id ? lit.who[1] : lit.who[0]) + ' lit it together.' : w + '.'); }
       else if (toMe) { say('Crab ' + short(toMe.from) + ' asks you to light the beacon together.'); }
       else if (mine) { say('You asked crab ' + short(mine.to) + ' · waiting for their yes.'); }
       else { say('Beacon · ' + where + (target ? '' : ' · it takes two crabs')); }
+      show(fx || isLit || !askB.hidden || !yesB.hidden || !!mine); // owner 2026-12-02: no idle message on the map; it appears with something to do
     }
     // see(view, others, pos): the authority's view, already read by the presence line. Nothing is inferred beyond it.
     function see(view, others, pos) {
@@ -110,7 +112,7 @@
       var words = L ? 'BEACON · LIT' : X ? 'BEACON · REFUSED' : R ? 'BEACON · ASKED' : 'BEACON';
       var hb = doc.getElementById('ow-brief'), sr = o.surface.getBoundingClientRect(), hr = hb && hb.offsetParent ? hb.getBoundingClientRect() : null;
       var ty = ly - u - 18 * dpr, hud = hr ? (hr.bottom - sr.top) * dpr + 4 * dpr : 0; // the words never sit under the top bar
-      var at = tag(g, words, x, ty < hud ? y + 30 * k + 16 * dpr : ty, dpr, H); // under the building's name (map_aura.js moves it there)
+      var at = L ? tag(g, words, x, ty < hud ? y + 30 * k + 16 * dpr : ty, dpr, H) : null; // owner 2026-12-02: no floating BEACON label; only a lit beacon writes its result
       g.restore();
       o.surface.dataset.beacon = JSON.stringify({ id: L ? lit.score.id : null, lit: !!L, words: words, lamp: L ? L.lamp : 0, moving: !!(L && !L.done), x: Math.round(x), y: Math.round(y), light: [Math.round(x), Math.round(ly)], tag: at, cell: [beacon.q, beacon.r] });
     }
