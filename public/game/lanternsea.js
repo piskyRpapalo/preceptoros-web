@@ -11,7 +11,7 @@
   var MAT = [['ecd2be', 'ff9b7d'], ['c4d9c3', '5fa889'], ['d6d3c6', '8fa3a8'], ['d9cdb4', 'b49a78'], ['a9c7e6', '6f8fd8'], ['5c566c', 'ff8a6b']];
   var GUARD = ['7fe2e6', 'ffcf7a', 'ff8a6b'], EDGE = '0a1e2d', DOOR = '1b2f3a', CITY = 'bff3ee', LAMP = 'ffc46b', SHAFT = '9fe6e0', DEEP = '0a1a30';
   var FORMS = ['conch', 'scallop', 'sponge', 'anemone'], KIND = { hostel: 0, coliseum: 1, choir: 3, workshop: 2, tower: 0, agora: 1, customs: 2, 'visitor-house': 0, doctor: 3 };
-  function rgb(h) { var n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function tone(h) { var n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function h2(v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }
   function css(c, a) { return '#' + h2(c[0]) + h2(c[1]) + h2(c[2]) + (a === undefined ? '' : h2(a * 255)); }
   function sh(c, f) { return css([c[0] * f, c[1] * f, c[2] * f]); }
@@ -25,7 +25,7 @@
   function stateOf(s) { return s === 'alert' ? 2 : s === 'watching' ? 1 : 0; }
 
   function blob(g, x, y, rx, vt, col) { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, rx * vt, 0, 0, TAU); g.fill(); }
-  function door(g, x, y, K) { g.fillStyle = css(rgb(DOOR)); g.beginPath(); g.moveTo(x - 0.1 * K, y); g.lineTo(x - 0.1 * K, y - 0.2 * K); g.quadraticCurveTo(x, y - 0.34 * K, x + 0.1 * K, y - 0.2 * K); g.lineTo(x + 0.1 * K, y); g.closePath(); g.fill(); }
+  function door(g, x, y, K) { g.fillStyle = css(tone(DOOR)); g.beginPath(); g.moveTo(x - 0.1 * K, y); g.lineTo(x - 0.1 * K, y - 0.2 * K); g.quadraticCurveTo(x, y - 0.34 * K, x + 0.1 * K, y - 0.2 * K); g.lineTo(x + 0.1 * K, y); g.closePath(); g.fill(); }
   function cyl(g, x, y, r, h, c, vt) {
     var gr = g.createLinearGradient(x - r, 0, x + r, 0); gr.addColorStop(0, sh(c, 1.05)); gr.addColorStop(0.6, sh(c, 0.85)); gr.addColorStop(1, sh(c, 0.62));
     g.fillStyle = gr; g.beginPath(); g.moveTo(x - r, y - h); g.lineTo(x - r, y); g.ellipse(x, y, r, r * vt, 0, Math.PI, 0, true); g.lineTo(x + r, y - h); g.closePath(); g.fill(); g.stroke();
@@ -36,10 +36,10 @@
     var k = o.k, c = o.corner || [], xs = c.map(function (p) { return p[0]; }), ys = c.map(function (p) { return p[1]; });
     if (!xs.length) { return false; }
     var W = Math.max.apply(0, xs) - Math.min.apply(0, xs), vt = Math.max(0.2, Math.min(1, (Math.max.apply(0, ys) - Math.min.apply(0, ys)) / (W || 1)));
-    var M = MAT[depth(m.q, m.r)], L = o.lit || 1, wall = rgb(M[0]).map(function (v) { return v * L; }), roof = rgb(M[1]).map(function (v) { return v * L; });
+    var M = MAT[depth(m.q, m.r)], L = o.lit || 1, wall = tone(M[0]).map(function (v) { return v * L; }), roof = tone(M[1]).map(function (v) { return v * L; });
     var K = W * 0.36, y = top - 2 * k, b = y - 0.05 * K, f = formOf(m), i, a;
     if (k * 48 <= 12) { blob(g, x, y - 3 * k, Math.max(1.5, 5 * k), 1, css(roof)); return true; }
-    g.save(); g.lineJoin = 'round'; g.lineWidth = 1; g.strokeStyle = css(rgb(EDGE), 0.35);
+    g.save(); g.lineJoin = 'round'; g.lineWidth = 1; g.strokeStyle = css(tone(EDGE), 0.35);
     blob(g, x, y + 0.06 * K, 0.6 * K, vt, sh(wall, 0.7)); blob(g, x, y - 0.04 * K, 0.56 * K, vt, sh(wall, 0.92));
     if (f === 'conch') {
       var gr = g.createLinearGradient(x - 0.45 * K, 0, x + 0.45 * K, 0); gr.addColorStop(0, sh(roof, 1.1)); gr.addColorStop(1, sh(roof, 0.72));
@@ -55,7 +55,7 @@
       door(g, x, b, K);
     } else if (f === 'sponge') {
       [[x - 0.2 * K, y - 0.02 * K, 0.24, 1.25], [x + 0.25 * K, y + 0.05 * K, 0.18, 0.8]].forEach(function (s) {
-        cyl(g, s[0], s[1], s[2] * K, s[3] * K, roof, vt); blob(g, s[0], s[1] - s[3] * K, s[2] * K * 0.7, vt, css(rgb(DOOR)));
+        cyl(g, s[0], s[1], s[2] * K, s[3] * K, roof, vt); blob(g, s[0], s[1] - s[3] * K, s[2] * K * 0.7, vt, css(tone(DOOR)));
         g.fillStyle = sh(roof, 0.5); for (var j = 0; j < 3; j++) { g.beginPath(); g.ellipse(s[0] - s[2] * K * 0.25 + (j % 2) * s[2] * K * 0.4, s[1] - s[3] * K * (0.25 + j * 0.22), s[2] * K * 0.18, s[2] * K * 0.26, 0, 0, TAU); g.fill(); }
       });
     } else {
@@ -66,14 +66,14 @@
     }
     g.restore(); return true;
   }
-  function glow(g, x, y, r, h, a) { var gr = g.createRadialGradient(x, y, 0, x, y, r), c = rgb(h); gr.addColorStop(0, css(c, a)); gr.addColorStop(1, css(c, 0)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+  function glow(g, x, y, r, h, a) { var gr = g.createRadialGradient(x, y, 0, x, y, r), c = tone(h); gr.addColorStop(0, css(c, a)); gr.addColorStop(1, css(c, 0)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
   // jelly(g, x, y, k, look, state): the guardian at the scale of the old wave creature (7k wide).
   function jelly(g, x, y, k, look, state) {
-    var st = stateOf(state), t = still() ? 0 : Date.now() / 1000, K = 15 * k, pul = Math.sin(t * [0.7, 1.4, 2.8][st] * TAU), col = rgb(GUARD[st]);
+    var st = stateOf(state), t = still() ? 0 : Date.now() / 1000, K = 15 * k, pul = Math.sin(t * [0.7, 1.4, 2.8][st] * TAU), col = tone(GUARD[st]);
     var w = 0.4 * K * (1 + 0.09 * pul) * (st === 2 ? 1.28 : 1), h = 0.36 * K * (1 - 0.12 * pul) * (st === 2 ? 0.7 : 1), by = y - 1.05 * K - 0.08 * K * Math.sin(t * 0.9 + x * 0.01), len = [0.75, 0.5, 0.55][st] * K, i;
     g.save(); g.lineCap = 'round';
     if (night()) { g.globalCompositeOperation = 'lighter'; glow(g, x, by, 0.8 * K, GUARD[st], 0.3); g.globalCompositeOperation = 'source-over'; }
-    blob(g, x, y, 0.32 * K, 0.3, css(rgb(EDGE), 0.25));
+    blob(g, x, y, 0.32 * K, 0.3, css(tone(EDGE), 0.25));
     if (st === 2) { for (i = 0; i < 2; i++) { var u = (t * 0.9 + i * 0.5) % 1; g.strokeStyle = css(col, (1 - u) * 0.6); g.lineWidth = Math.max(1, 0.05 * K); g.beginPath(); g.ellipse(x, y, 2 * K * u, 0.8 * K * u, 0, 0, TAU); g.stroke(); } }
     g.strokeStyle = css(col, 0.75); g.lineWidth = Math.max(1, 0.05 * K);
     for (i = 0; i < 5; i++) { var sx = x + (i - 2) / 2 * w * 0.8, an = st === 2 ? (i - 2) * 0.42 : (i - 2) * 0.06, sw = Math.sin(t * (st ? 3 : 1.6) + i * 1.3) * 0.1 * K; g.beginPath(); g.moveTo(sx, by); g.quadraticCurveTo(sx - sw, by + len * 0.5, sx + Math.sin(an) * len + sw, by + Math.cos(an) * len); g.stroke(); }
@@ -81,23 +81,23 @@
     g.fillStyle = gr; g.beginPath(); g.ellipse(x, by, w, h, 0, Math.PI, TAU);
     for (i = 0; i < 4; i++) { g.quadraticCurveTo(x + w - (i + 0.5) * w / 2, by + 0.1 * K, x + w - (i + 1) * w / 2, by); }
     g.closePath(); g.fill(); g.strokeStyle = css(col); g.lineWidth = Math.max(1, 0.04 * K); g.stroke();
-    blob(g, x - w * 0.35, by - h * 0.55, w * 0.22, h / w * 0.9, css(rgb('ffffff'), 0.35));
-    var lx = look ? look[0] : 0, ly = look ? look[1] : 0, eye = css(rgb('fff5dc'));
+    blob(g, x - w * 0.35, by - h * 0.55, w * 0.22, h / w * 0.9, css(tone('ffffff'), 0.35));
+    var lx = look ? look[0] : 0, ly = look ? look[1] : 0, eye = css(tone('fff5dc'));
     [-1, 1].forEach(function (s) {
       var ex = x + s * 0.13 * K + lx * 0.05 * K, ey = by - h * 0.35 + ly * 0.04 * K;
       if (st === 2) { g.strokeStyle = eye; g.lineWidth = Math.max(1.2, 0.06 * K); g.beginPath(); g.moveTo(ex - 0.07 * K, ey + s * 0.035 * K - 0.03 * K); g.lineTo(ex + 0.07 * K, ey - s * 0.035 * K - 0.03 * K); g.stroke(); return; }
       g.fillStyle = eye; g.beginPath(); g.arc(ex, ey, (st ? 0.075 : 0.055) * K, 0, TAU); g.fill();
-      if (st === 1) { g.fillStyle = css(rgb('1e1826')); g.beginPath(); g.arc(ex + lx * 0.035 * K, ey + ly * 0.03 * K, 0.035 * K, 0, TAU); g.fill(); }
+      if (st === 1) { g.fillStyle = css(tone('1e1826')); g.beginPath(); g.arc(ex + lx * 0.035 * K, ey + ly * 0.03 * K, 0.035 * K, 0, TAU); g.fill(); }
     });
     g.restore();
   }
   // under(g, x, y, k): the crab's soft shadow, and at night a lantern-warm pool at its feet. rim(): city light on the shell.
   function under(g, x, y, k) { g.save(); g.translate(x, y - k); g.scale(1, 0.36); glow(g, 0, 0, 17 * k, EDGE, 0.45); g.restore(); if (night()) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y - 4 * k, 24 * k, LAMP, 0.1); g.restore(); } }
-  function rim(g, x, y, k) { if (!night()) { return; } g.save(); g.strokeStyle = css(rgb(CITY), 0.45); g.lineWidth = Math.max(1, 1.2 * k); g.beginPath(); g.ellipse(x, y - 11 * k, 13.5 * k, 9.7 * k, 0, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); g.restore(); }
+  function rim(g, x, y, k) { if (!night()) { return; } g.save(); g.strokeStyle = css(tone(CITY), 0.45); g.lineWidth = Math.max(1, 1.2 * k); g.beginPath(); g.ellipse(x, y - 11 * k, 13.5 * k, 9.7 * k, 0, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); g.restore(); }
 
   // ambient(g, W, H, t, dark): shafts from the surface and far life in the top band of water. Pure drawing.
   function ambient(g, W, H, t, dark) {
-    var R = 7, i, rnd = function () { R = (R * 16807) % 2147483647; return R / 2147483647; }, deep = rgb(DEEP), ray = rgb(SHAFT);
+    var R = 7, i, rnd = function () { R = (R * 16807) % 2147483647; return R / 2147483647; }, deep = tone(DEEP), ray = tone(SHAFT);
     g.clearRect(0, 0, W, H);
     var top = g.createLinearGradient(0, 0, 0, H * 0.24); top.addColorStop(0, css(deep, dark ? 0.42 : 0.22)); top.addColorStop(1, css(deep, 0)); g.fillStyle = top; g.fillRect(0, 0, W, H * 0.24);
     g.fillStyle = css(deep, dark ? 0.32 : 0.2);
