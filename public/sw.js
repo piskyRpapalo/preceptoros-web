@@ -16,25 +16,27 @@ function sinRedireccion(res) {
     status: res.status, statusText: res.statusText, headers: res.headers }));
 }
 
+// Returns the routes fetched fresh in THIS attempt (K-CACHE-01): an earlier failed install of the same
+// version may have left entries in the cache, and those must never count as fresh.
 function precachear(cache, rutas) {
   return Promise.all(rutas.map(r => fetch(r)
-    .then(res => res && res.ok ? sinRedireccion(res).then(stamped).then(l => cache.put(r, l))
+    .then(res => res && res.ok ? sinRedireccion(res).then(stamped).then(l => cache.put(r, l)).then(() => r)
                                : null)
-    .catch(() => null)));
+    .catch(() => null))).then(rs => rs.filter(Boolean));
 }
 
 // A partial new cache must not replace an older offline-capable WEB version.
-// Other optional assets may fail individually, but these navigations are critical.
-function comprobarShellCritico(cache) {
-  return Promise.all(['/', '/openworld/', '/get-the-app/'].map(r =>
-    cache.match(r).then(res => {
-      if (!res || !res.ok) throw new Error('FAIL_CLOSED(root_shell_missing:' + r + ')');
-    })));
+// Other optional assets may fail individually, but these navigations are critical,
+// and each must have arrived fresh in this attempt (not from a previous one).
+function comprobarShellCritico(frescas) {
+  return Promise.all(['/', '/openworld/', '/get-the-app/'].map(r => {
+    if (frescas.indexOf(r) < 0) throw new Error('FAIL_CLOSED(root_shell_missing:' + r + ')');
+  }));
 }
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL)
     .then(c => c.put(BORN, new Response(String(Date.now()))).then(() => c))
-    .then(c => precachear(c, rutasDelShell()).then(() => comprobarShellCritico(c)))
+    .then(c => precachear(c, rutasDelShell()).then(comprobarShellCritico))
     .then(() => self.skipWaiting()));
 });
 

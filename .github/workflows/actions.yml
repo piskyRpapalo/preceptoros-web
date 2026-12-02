@@ -7,8 +7,12 @@
 name: actions
 
 on:
-  push:
-    branches: [main]
+  # After the deploy, not on push: main is deployed by hand (manual-worker-deploy), so a push-time audit compared
+  # main against the previous release and raised a false drift alarm on every merge (K, Mesa #77 7358859223;
+  # rerun of 46953396188 after deploy 46953436225: 327/327 LIVE).
+  workflow_run:
+    workflows: [manual-worker-deploy]
+    types: [completed]
   schedule:
     - cron: "29 5 * * *"
   workflow_dispatch:
