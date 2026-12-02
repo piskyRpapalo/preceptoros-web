@@ -28,9 +28,12 @@
     if (!Array.isArray(rows)) { return null; }
     var result = {};
     for (var h of rows) {
-      if (!h || !Number.isInteger(h.id) || h.id < 0 || h.id > 0xffffffff || h.id in result ||
+      if (!h || !Number.isInteger(h.id) || h.id < -0x80000000 || h.id > 0xffffffff ||
           !Number.isInteger(h.life) || h.life < 0 || h.life > FULL) { return null; }
-      result[h.id] = h.life;
+      // WASM exposes Rust's u32 as a signed i32 in JS. Map keys use the unsigned form.
+      var id = h.id >>> 0;
+      if (id in result) { return null; }
+      result[id] = h.life;
     }
     return result;
   }
