@@ -4,12 +4,12 @@
 // buildings, functions and records (map_chunks.js asks first, keeps its own drawing otherwise). jelly(): a guardian whose
 // pose, pulse and eyes follow the measured pressure state (guardian_pressure.js), so colour is never the only cue.
 // under()/rim(): the original crab's soft shadow and night rim. Ambient: light shafts that sway and far marine life,
-// frozen with reduced motion, hidden with forced colours. Loaded by map_sea.js.
+// CSS transforms only (map_sea.css), still with reduced motion, hidden with forced colours. Loaded by map_sea.js.
 (function (root) {
   'use strict';
   var doc = root.document, TAU = Math.PI * 2;
   var MAT = [['ecd2be', 'ff9b7d'], ['c4d9c3', '5fa889'], ['d6d3c6', '8fa3a8'], ['d9cdb4', 'b49a78'], ['a9c7e6', '6f8fd8'], ['5c566c', 'ff8a6b']];
-  var GUARD = ['7fe2e6', 'ffcf7a', 'ff8a6b'], EDGE = '0a1e2d', DOOR = '1b2f3a', CITY = 'bff3ee', LAMP = 'ffc46b', SHAFT = '9fe6e0', DEEP = '0a1a30';
+  var GUARD = ['7fe2e6', 'ffcf7a', 'ff8a6b'], EDGE = '0a1e2d', DOOR = '1b2f3a', CITY = 'bff3ee', LAMP = 'ffc46b';
   var FORMS = ['conch', 'scallop', 'sponge', 'anemone'], KIND = { hostel: 0, coliseum: 1, choir: 3, workshop: 2, tower: 0, agora: 1, customs: 2, 'visitor-house': 0, doctor: 3 };
   function tone(h) { var n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function h2(v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }
@@ -95,40 +95,19 @@
   function under(g, x, y, k) { g.save(); g.translate(x, y - k); g.scale(1, 0.36); glow(g, 0, 0, 17 * k, EDGE, 0.45); g.restore(); if (night()) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y - 4 * k, 24 * k, LAMP, 0.1); g.restore(); } }
   function rim(g, x, y, k) { if (!night()) { return; } g.save(); g.strokeStyle = css(tone(CITY), 0.45); g.lineWidth = Math.max(1, 1.2 * k); g.beginPath(); g.ellipse(x, y - 11 * k, 13.5 * k, 9.7 * k, 0, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); g.restore(); }
 
-  // ambient(g, W, H, t, dark): shafts from the surface and far life in the top band of water. Pure drawing.
-  function ambient(g, W, H, t, dark) {
-    var R = 7, i, rnd = function () { R = (R * 16807) % 2147483647; return R / 2147483647; }, deep = tone(DEEP), ray = tone(SHAFT);
-    g.clearRect(0, 0, W, H);
-    var top = g.createLinearGradient(0, 0, 0, H * 0.24); top.addColorStop(0, css(deep, dark ? 0.42 : 0.22)); top.addColorStop(1, css(deep, 0)); g.fillStyle = top; g.fillRect(0, 0, W, H * 0.24);
-    g.fillStyle = css(deep, dark ? 0.32 : 0.2);
-    var mx = (((t * 0.011 + 0.35) % 1.3) - 0.15) * W, my = H * 0.09 + Math.sin(t * 0.3) * 4, s = W / 1600, fl = Math.sin(t * 1.1) * 6 * s;
-    g.beginPath(); g.moveTo(mx, my); g.quadraticCurveTo(mx - 40 * s, my - 6 * s - fl, mx - 70 * s, my + 10 * s - fl); g.quadraticCurveTo(mx - 30 * s, my + 6 * s, mx, my + 14 * s); g.quadraticCurveTo(mx + 30 * s, my + 6 * s, mx + 70 * s, my + 10 * s - fl); g.quadraticCurveTo(mx + 40 * s, my - 6 * s - fl, mx, my); g.fill();
-    var cx = W * (0.5 + 0.38 * Math.sin(t * 0.035)), cy = H * 0.15, dir = Math.cos(t * 0.035) >= 0 ? 1 : -1;
-    for (i = 0; i < 22; i++) { var a = i * 2.39996 + t * 0.25, rr = (6 + (i % 7) * 7) * s * 1.4, fx = cx + Math.cos(a) * rr * 1.8, fy = cy + Math.sin(a) * rr * 0.5; g.beginPath(); g.ellipse(fx, fy, 4 * s * 1.4, 1.6 * s * 1.4, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(fx - dir * 5 * s, fy); g.lineTo(fx - dir * 9 * s, fy - 2.5 * s); g.lineTo(fx - dir * 9 * s, fy + 2.5 * s); g.closePath(); g.fill(); }
-    g.save(); g.globalCompositeOperation = 'lighter';
-    for (i = 0; i < 6; i++) {
-      var x = W * (0.08 + 0.84 * rnd()), w = W * (0.025 + 0.045 * rnd()), lean = W * (0.06 + 0.09 * rnd()) * (rnd() < 0.5 ? -1 : 1) + Math.sin(t * 0.13 + i * 1.7) * W * 0.025, len = H * (0.5 + 0.4 * rnd()), al = (dark ? 0.07 : 0.12) * (0.75 + 0.25 * Math.sin(t * 0.21 + i * 2.1));
-      var gr = g.createLinearGradient(0, 0, 0, len); gr.addColorStop(0, css(ray, al)); gr.addColorStop(1, css(ray, 0)); g.fillStyle = gr;
-      g.beginPath(); g.moveTo(x - w * 0.3, 0); g.lineTo(x + w * 0.3, 0); g.lineTo(x + lean + w, len); g.lineTo(x + lean - w, len); g.closePath(); g.fill();
-    }
-    g.restore();
-  }
+  // The ambient water (map_sea.css .lanternsea): one still div with shafts and two far silhouettes, moved by CSS
+  // transforms only. No canvas (the map stays the one canvas) and no script loop.
   function mount() {
     var s = doc.getElementById('surface'); if (!s || !s.parentNode) { return false; }
     if (doc.getElementById('lanternsea')) { return true; }
-    var c = doc.createElement('canvas'); c.id = 'lanternsea'; c.className = 'lanternsea'; c.setAttribute('aria-hidden', 'true');
-    c.style.cssText = 'position:absolute;pointer-events:none;border-radius:inherit';
-    var anchor = doc.getElementById('map-sea') || s; anchor.parentNode.insertBefore(c, anchor.nextSibling);
-    var g = c.getContext('2d'), t0 = Date.now(), timer = 0;
-    var fit = function () { c.style.left = s.offsetLeft + 'px'; c.style.top = s.offsetTop + 'px'; c.style.width = s.offsetWidth + 'px'; c.style.height = s.offsetHeight + 'px'; c.width = Math.max(1, s.offsetWidth); c.height = Math.max(1, s.offsetHeight); paint(); };
-    function paint() { if (g) { ambient(g, c.width, c.height, still() ? 20 : (Date.now() - t0) / 1000, night()); } }
-    function loop() { timer = 0; if (!doc.hidden && !still()) { paint(); timer = root.setTimeout(loop, 66); } }
+    var d = doc.createElement('div'); d.id = 'lanternsea'; d.className = 'lanternsea'; d.setAttribute('aria-hidden', 'true');
+    ['ls-rays', 'ls-life ls-school', 'ls-life ls-manta'].forEach(function (c) { var e = doc.createElement('i'); e.className = c; d.appendChild(e); });
+    var anchor = doc.getElementById('map-sea') || s; anchor.parentNode.insertBefore(d, anchor.nextSibling);
+    var fit = function () { d.style.left = s.offsetLeft + 'px'; d.style.top = s.offsetTop + 'px'; d.style.width = s.offsetWidth + 'px'; d.style.height = s.offsetHeight + 'px'; };
     if (root.ResizeObserver) { new root.ResizeObserver(fit).observe(s); } fit();
-    doc.addEventListener('visibilitychange', function () { if (!doc.hidden && !timer) { loop(); } });
-    new root.MutationObserver(paint).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-acho'] });
-    loop(); return true;
+    return true;
   }
-  var api = { MAT: MAT, FORMS: FORMS, GUARD: GUARD, depth: depth, formOf: formOf, stateOf: stateOf, dwelling: dwelling, jelly: jelly, under: under, rim: rim, ambient: ambient };
+  var api = { MAT: MAT, FORMS: FORMS, GUARD: GUARD, depth: depth, formOf: formOf, stateOf: stateOf, dwelling: dwelling, jelly: jelly, under: under, rim: rim, mount: mount };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasLanternsea = api;
   (function rebake() { var MP = root.AtlasMapPainter, ow = root.AtlasOpenworldView && root.AtlasOpenworldView(); if (MP && MP.resetCache) { MP.resetCache(); } if (ow && ow.redraw) { ow.redraw(); } })(); // the floor was baked before the forms arrived

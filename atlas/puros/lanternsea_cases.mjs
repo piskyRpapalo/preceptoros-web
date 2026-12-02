@@ -38,8 +38,9 @@ test('sabotage: an alert guardian draws more than a patrolling one (the floor ri
   const p = rec(), a = rec(); L.jelly(p, 50, 50, 1, null, 'patrol'); L.jelly(a, 50, 50, 1, [1, 0], 'alert');
   assert.ok(a.calls.filter((c) => c === 'ellipse').length > p.calls.filter((c) => c === 'ellipse').length);
 });
-test('the ambient layer clears its canvas and draws without throwing, by day and by night', () => {
-  for (const dark of [true, false]) { const g = rec(); L.ambient(g, 800, 600, 12.5, dark); assert.equal(g.calls[0], 'clearRect'); }
+test('the ambient water adds no canvas and no script loop (the map stays the one canvas)', () => {
+  const src = require('node:fs').readFileSync(new URL('../../public/game/lanternsea.js', import.meta.url), 'utf8');
+  assert.ok(!/createElement\('canvas'\)|setInterval|requestAnimationFrame|setTimeout/.test(src));
 });
 test('the piece reads no network and stores nothing', () => {
   const src = require('node:fs').readFileSync(new URL('../../public/game/lanternsea.js', import.meta.url), 'utf8');
