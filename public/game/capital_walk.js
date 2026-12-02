@@ -47,8 +47,37 @@
     if (head && root.MutationObserver) { new root.MutationObserver(show).observe(head, { childList: true, characterData: true, subtree: true }); }
     return true;
   }
-  var api = { state: state, walk: walk, mount: mount, hexDist: hexDist, STEP: STEP };
+  // compass(g, V, a, dpr) (owner 2026-12-02: «the owner cannot see the city»): the Capital stands 26 hexes from spawn, out
+  // of view. While its square is off the map, a disc at the map's edge points to it: a roof drawn in the map's own ink and
+  // paper, no words (the HUD carries no text). Tapping it walks there, the same walk as Places. Draw only; returns the disc.
+  var disc = null;
+  function compass(g, V, a, dpr) {
+    disc = null; var K = root.AtlasTownPlan && root.AtlasTownPlan.CAPITAL, cv = g && g.canvas;
+    if (root.document && !go) { mount(root.document); }
+    if (!K || !V || !V.G || !cv || !a || a.q == null || hexDist([a.q, a.r], [K.q, K.r]) <= K.R) { return null; }
+    var h = V.P(K.q, K.r), p = V.turn(h.x, h.y), k = V.G.k, x = V.G.cx + p.x * k, y = V.G.cy + p.y * k, W = cv.width, H = cv.height;
+    if (x > 0 && x < W && y > 0 && y < H) { return null; }
+    var r = 22 * dpr, m = r + 14 * dpr, cx = W / 2, cy = H / 2, dx = x - cx, dy = y - cy;
+    var t = Math.min((W / 2 - m) / Math.abs(dx || 1e-6), (H / 2 - m) / Math.abs(dy || 1e-6)), ex = cx + dx * t, ey = cy + dy * t, an = Math.atan2(dy, dx);
+    var ink = V.H.css(V.H.rgbOf(V.H.T.NEUTRAL.ink)), paper = V.H.css(V.H.rgbOf(V.H.T.NEUTRAL.paper));
+    g.save(); g.fillStyle = paper; g.strokeStyle = ink; g.lineWidth = Math.max(1.5, 2.2 * dpr); g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(ex + Math.cos(an) * (r + 11 * dpr), ey + Math.sin(an) * (r + 11 * dpr)); // the tip, toward the Capital
+    g.arc(ex, ey, r, an + 0.5, an - 0.5 + 2 * Math.PI); g.closePath(); g.fill(); g.stroke();
+    var u = r * 0.5; g.beginPath(); g.moveTo(ex - u, ey); g.lineTo(ex, ey - u); g.lineTo(ex + u, ey); // a roof over a door
+    g.moveTo(ex - u * 0.7, ey - u * 0.25); g.lineTo(ex - u * 0.7, ey + u * 0.8); g.lineTo(ex + u * 0.7, ey + u * 0.8); g.lineTo(ex + u * 0.7, ey - u * 0.25);
+    g.moveTo(ex - u * 0.2, ey + u * 0.8); g.lineTo(ex - u * 0.2, ey + u * 0.3); g.lineTo(ex + u * 0.2, ey + u * 0.3); g.lineTo(ex + u * 0.2, ey + u * 0.8); g.stroke();
+    g.restore(); disc = { x: ex, y: ey, r: Math.max(r, 22 * dpr) }; return disc;
+  }
+  function listen(doc) {
+    var sf = doc.getElementById && doc.getElementById('surface'); if (!sf) { return; }
+    sf.addEventListener('click', function (e) {
+      var b = sf.getBoundingClientRect(); if (!disc || !b.width) { return; }
+      var px = (e.clientX - b.left) * (sf.width / b.width) - disc.x, py = (e.clientY - b.top) * (sf.height / b.height) - disc.y;
+      if (px * px + py * py <= disc.r * disc.r) { e.stopImmediatePropagation(); walk(); }
+    }, true);
+  }
+  var api = { state: state, walk: walk, mount: mount, compass: compass, hexDist: hexDist, STEP: STEP };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasCapitalWalk = api;
-  if (root.document && root.document.getElementById) { mount(root.document); }
+  if (root.document && root.document.getElementById) { mount(root.document); listen(root.document); }
 })(typeof window !== 'undefined' ? window : globalThis);
