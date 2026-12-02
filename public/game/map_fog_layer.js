@@ -31,7 +31,8 @@
     if (T && T.news) { T.news('An NPC holds this ' + name + ' in the fog. Walk closer to clear it.', 'NPC'); }
   }
   // npc(g, x, y, k, H): a small wave creature in Acho (body, two eyes, a wave under it); its colour is the duel's other side.
-  function npc(g, x, y, k, H, L) {
+  function npc(g, x, y, k, H, L, S) {
+    var LS = root.AtlasLanternsea; if (LS && LS.jelly) { return LS.jelly(g, x, y, k, L, S); } // the Lanternsea guardian (lanternsea.js)
     var F = H.T.FRONT_DOOR, ink = H.css(H.rgbOf(H.T.NEUTRAL.ink)), paper = H.css(H.rgbOf(H.T.NEUTRAL.paper)), r = 7 * k;
     g.save(); g.lineWidth = Math.max(1, 1.5 * k); g.strokeStyle = ink; g.fillStyle = H.css(H.rgbOf(F['FIRMADO.base']));
     g.beginPath(); g.moveTo(x - r, y); g.quadraticCurveTo(x - r, y - 2.2 * r, x, y - 2.2 * r); g.quadraticCurveTo(x + r, y - 2.2 * r, x + r, y);
@@ -141,11 +142,11 @@
     (V.world.markList || []).forEach(function (m) {
       var p = P(m.q, m.r);
       if (m.won) { flag(g, p.x + 0.35 * step, p.y - 0.2 * step, Math.max(k, 0.5), V.H); if (root.AtlasHoldingsMap) { root.AtlasHoldingsMap.bar(g, p.x + 0.35 * step, p.y - 0.2 * step, Math.max(k, 0.5), V.H, m); }
-        var R = gp(m, p); if (R) { g.save(); g.globalAlpha = R.alpha; npc(g, p.x + R.dx, p.y + 0.15 * step + R.dy, Math.max(k, 0.5) * R.scale, V.H, R.look); g.restore(); moving = true; } return; } // the beaten guardian withdraws // its garrison's life (holdings_map.js)
+        var R = gp(m, p); if (R) { g.save(); g.globalAlpha = R.alpha; npc(g, p.x + R.dx, p.y + 0.15 * step + R.dy, Math.max(k, 0.5) * R.scale, V.H, R.look, R.state); g.restore(); moving = true; } return; } // the beaten guardian withdraws // its garrison's life (holdings_map.js)
       if (!m.fog) { return; }
       if (p.x > -40 && p.x < W + 40 && p.y > -40 && p.y < Hh + 60) {
         var R = gp(m, p), d = R ? [R.dx, R.dy] : spot(m, tick, step, sq / 2), kk = Math.max(k, 0.5), gx = p.x + d[0], gy = p.y + 0.15 * step + d[1]; moving = true;
-        npc(g, gx, gy, kk, V.H, R && R.look);
+        npc(g, gx, gy, kk, V.H, R && R.look, R && R.state);
         if (hexDist([m.q, m.r], [w.q, w.r]) <= 3) {
           var ay = gy - 15.4 * 7 * kk / 7 - 12 * kk, half = Math.max(22, 10 * kk);
           asks.push({ m: m, x: gx, y: ay, k: kk, x0: gx - half, x1: gx + half, y0: ay - half, y1: ay + half });

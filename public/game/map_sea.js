@@ -51,6 +51,7 @@
   root.AtlasMapSea = api;
   if (doc && !doc.getElementById('map-sea-css')) {
     var css = doc.createElement('link'); css.id = 'map-sea-css'; css.rel = 'stylesheet'; css.href = '/game/map_sea.css'; doc.head.appendChild(css);
+    var ls = doc.createElement('script'); ls.src = '/game/lanternsea.js'; doc.head.appendChild(ls); // Lanternsea forms, guardians, light (lanternsea.js)
   }
   if (doc && root.MutationObserver && !mount()) { var mo = new root.MutationObserver(function () { if (mount()) { mo.disconnect(); } }); mo.observe(doc.body, { childList: true, subtree: true }); }
 })(typeof window !== 'undefined' ? window : globalThis);

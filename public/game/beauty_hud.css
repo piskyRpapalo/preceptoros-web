@@ -1,7 +1,7 @@
 /* Beauty Master 01/02 · the approved Joyero HUD (beauty_hud.js). Night is the default; day uses the Joyero day candidate.
    Top: five words under five icons. Bottom: Camera stick · Play Army Crab Places · Move stick. 44 px targets, 8 px radius,
    4 px gaps, 140 ms transitions only without reduced motion. The map, the crab and the sticks are not restyled. */
-html.bh{--bh-paper:#20153d;--bh-ink:#f5efff;--bh-muted:#d0c4e9;--bh-line:#675188;--bh-accent:#b98aff;--bh-sel:#3b235e}
+html.bh{--bh-paper:#0d2433;--bh-ink:#eaf6f5;--bh-muted:#b4ccd1;--bh-line:#2f5a6b;--bh-accent:#b98aff;--bh-sel:#173c4f}
 html.bh[data-acho=light]{--bh-paper:#fdfaff;--bh-ink:#29203b;--bh-muted:#554664;--bh-line:#a995c0;--bh-accent:#67419a;--bh-sel:#e9dcf8}
 html.bh #stage #map-communication.tb{position:absolute;top:6px;left:6px;right:6px;z-index:11;display:flex;align-items:stretch;gap:4px;flex-wrap:nowrap;width:auto;max-width:920px;margin:0 auto;padding:2px 4px;border:1px solid var(--bh-line);border-radius:14px;background:var(--bh-paper)}
 html.bh #stage #map-communication .bh-tut{display:contents}
