@@ -27,5 +27,5 @@ test('targets stay at least 44 px, and the stylesheet keeps forced colours and r
 
 test('sabotage: a word that does not begin the name is caught', () => {
   assert.notEqual(H.label('Places', 'Buildings').indexOf('Places'), -1);
-  assert.ok(!/^Places/.test('Buildings: the buildings of this node'));
+  assert.ok(!/^Places/.test('Capital: the way there and its buildings'));
 });

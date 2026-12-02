@@ -26,6 +26,8 @@
       var tw = g.measureText(t).width + 18 * dpr, th = Math.max(fs + 10 * dpr, 44 * dpr * 0.6);
       if (g.canvas) { x = Math.max(tw / 2 + 4 * dpr, Math.min(g.canvas.width - tw / 2 - 4 * dpr, x)); } // a name is read whole, never cut by the edge
       if (sf && Math.abs(x - +sf.dataset.youx) < tw / 2 + 24 * k && Math.abs(y - +sf.dataset.youy) < th / 2 + 30 * k) { y += ((m.roof === 'spire' ? 58 : 44) + 30) * k; } // over the crab → under the building
+      // two neighbours near the crab (the Capital's ring): a name never covers another, it rises above it
+      for (var n = 0; n < 4 && hits.some(function (b) { return x - tw / 2 < b.x1 && x + tw / 2 > b.x0 && y - th / 2 < b.y1 && y + th / 2 > b.y0; }); n++) { y -= th + 6 * dpr; }
       g.fillStyle = paper; g.strokeStyle = ink; g.lineWidth = Math.max(1.5, 2.2 * dpr);
       g.beginPath(); g.moveTo(x - tw / 2 + th / 2, y - th / 2); g.arc(x + tw / 2 - th / 2, y, th / 2, -Math.PI / 2, Math.PI / 2);
       g.arc(x - tw / 2 + th / 2, y, th / 2, Math.PI / 2, Math.PI * 1.5); g.closePath(); g.fill(); g.stroke();
