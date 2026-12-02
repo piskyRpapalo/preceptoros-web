@@ -23,8 +23,16 @@
   // reading(led) → {id: life}, or null when the ledger cannot be read (NO_DATA): unknown is never «lost» (J, Mesa #77 7358866983).
   function reading(led) {
     if (!led || led.estado === 'NO_DATA' || typeof led.holdings !== 'function') { return null; }
-    var rows = led.holdings(), o = {}; if (!Array.isArray(rows)) { return null; }
-    rows.forEach(function (h) { o[h.id] = h.life; }); return o;
+    var rows;
+    try { rows = led.holdings(); } catch (_) { return null; }
+    if (!Array.isArray(rows)) { return null; }
+    var result = {};
+    for (var h of rows) {
+      if (!h || !Number.isInteger(h.id) || h.id < 0 || h.id > 0xffffffff || h.id in result ||
+          !Number.isInteger(h.life) || h.life < 0 || h.life > FULL) { return null; }
+      result[h.id] = h.life;
+    }
+    return result;
   }
   function tell(kind, text) {
     var d = root.document; if (!d || !root.CustomEvent) { return; }
@@ -79,11 +87,20 @@
       root.setTimeout(function () { // after holdings_live.js wrote the ledger; a visit that ended meanwhile is not told
         if (g0 !== gen) { return; }
         var id = L.key(p), now = reading(ledger()); if (!now) { return; } places[id] = p;
-        var fresh = (id in now) && !(id in lives); lives = now; if (fresh) { tell('won', '⚑ Held · ' + pct(now[id]) + ' % garrison'); } redraw();
+        if (id in now && !(id in lives)) {
+          // Merge only the battle's win; sync still owns unrelated ledger transitions.
+          lives[id] = now[id];
+          tell('won', '⚑ Held · ' + pct(now[id]) + ' % garrison');
+        }
+        redraw();
       }, 0);
     });
     box.addEventListener('visitor:advance', function () { var g0 = gen; root.setTimeout(function () { if (g0 === gen) { sync(); } }, 0); });
-    box.addEventListener('visitor:end', function () { gen++; places = {}; lives = {}; pulse = {}; });
+    box.addEventListener('visitor:end', function () {
+      gen++; places = {}; lives = {}; pulse = {};
+      var t = doc.getElementById('holding-toast');
+      if (t) { root.clearTimeout(t._h); t.hidden = true; t.textContent = ''; }
+    });
   }
   var api = { tone: tone, pct: pct, diff: diff, bar: bar, reading: reading, mount: mount };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
