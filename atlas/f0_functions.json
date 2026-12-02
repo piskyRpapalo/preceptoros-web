@@ -568,7 +568,7 @@
    "guards": [
     {
      "file": "atlas/gamepad_browser.mjs",
-     "text": "the map is not three pieces (status line, map with the bubble, gamepad)"
+     "text": "the map is not two pieces (map with the bubble, gamepad)"
     },
     {
      "file": "atlas/gamepad_browser.mjs",
