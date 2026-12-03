@@ -36,6 +36,11 @@
    "version": "preceptoros-2026-25-mr",
    "by": "Codex CLI / WEB #1041, integrated by Claude in WEB #1042",
    "cause": "Mesa #77 reservation 7359765218; cache migration and holdings integrity; walk-in interiors (#1042, notice 7360304966)"
+  },
+  {
+   "version": "preceptoros-2026-25-mu",
+   "by": "Dot (with owner approval)",
+   "cause": "WEB #1052 Capital correction at 49ee5c3026a4ce71c544b346d6c4c8d30930f54f; owner-approved reservation recorded in Mesa"
   }
  ]
 }
