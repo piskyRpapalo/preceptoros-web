@@ -31,6 +31,11 @@
    "version": "preceptoros-2026-25-jq",
    "by": "Rio-A",
    "cause": "DISTRIBUTION-3OS-01"
+  },
+  {
+   "version": "preceptoros-2026-25-mr",
+   "by": "Codex CLI / WEB #1041",
+   "cause": "Mesa #77 reservation 7359765218; cache migration and holdings integrity"
   }
  ]
 }

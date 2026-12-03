@@ -1,14 +1,14 @@
-# El ACTIONS de la costa (antes faro): en cada push a main y cada manana, compara byte a byte
-# lo servido en preceptoros.org (apex, canonico) contra public/ de main. El gate mira cada
-# PR, el vigia mira el estado de main; el actions mira la luz que llega de verdad.
-# Nacio de una deriva medida (2026-10-19): el cuerpo servido iba 16 rutas por
-# detras de main sin que ningun check lo viera. ROJO = alarma de deriva, no un
-# fallo del script. Determinista y sin LLM.
+# Compares the canonical site's served bytes with public/ at the deployed commit.
+# Scheduled and manual runs still compare with the current source for diagnostics.
 name: actions
 
 on:
-  push:
-    branches: [main]
+  # After the deploy, not on push: main is deployed by hand (manual-worker-deploy), so a push-time audit compared
+  # main against the previous release and raised a false drift alarm on every merge (K, Mesa #77 7358859223;
+  # rerun of 46953396188 after deploy 46953436225: 327/327 LIVE).
+  workflow_run:
+    workflows: [manual-worker-deploy]
+    types: [completed]
   schedule:
     - cron: "29 5 * * *"
   workflow_dispatch:
@@ -19,23 +19,76 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   actions:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'workflow_dispatch' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_sha != '')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Confirm the production deploy job ran at the reported SHA
+        id: deployment
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_RUN: ${{ github.event.workflow_run.id }}
+          DEPLOY_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DEPLOY_RUN/attempts/$DEPLOY_ATTEMPT/jobs")
+          jq -c --arg sha "$DEPLOY_SHA" '[
+            .jobs[] | select(.name == "deploy" and .head_sha == $sha and .conclusion == "success")
+          ] | length == 1' <<< "$jobs" | sed 's/^/confirmed=/' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name != 'workflow_run' || steps.deployment.outputs.confirmed == 'true'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: github.event_name != 'workflow_run' || steps.deployment.outputs.confirmed == 'true'
         with:
           python-version: "3.11"
-      - name: Lo servido contra main, byte a byte
+      - name: Compare served bytes with the selected commit
+        if: github.event_name != 'workflow_run' || steps.deployment.outputs.confirmed == 'true'
         env:
           GH_TOKEN: ${{ secrets.BUZON_TOKEN }}
+          AUDIT_RUN_TOKEN: ${{ github.token }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEPLOY_FINISHED: ${{ github.event.workflow_run.updated_at }}
         run: |
           set -uo pipefail
+          superseded() {
+            # Keep failures red unless another successful production run is now actually served.
+            local runs newer_run newer_attempt newer_sha jobs
+            runs=$(GH_TOKEN="$AUDIT_RUN_TOKEN" gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?event=workflow_dispatch&branch=main&status=success&per_page=20") || return 1
+            read -r newer_run newer_attempt newer_sha < <(jq -r \
+              --arg repo "$GITHUB_REPOSITORY" --arg finish "$DEPLOY_FINISHED" --arg sha "$DEPLOY_SHA" '
+              [.workflow_runs[] | select(.head_repository.full_name == $repo and
+                .updated_at > $finish and .head_sha != $sha)] | sort_by(.updated_at) | last // empty |
+                [.id, .run_attempt, .head_sha] | @tsv' <<< "$runs") || return 1
+            jobs=$(GH_TOKEN="$AUDIT_RUN_TOKEN" gh api "repos/$GITHUB_REPOSITORY/actions/runs/$newer_run/attempts/$newer_attempt/jobs") || return 1
+            jq -e --arg sha "$newer_sha" 'any(.jobs[]; .name == "deploy" and .head_sha == $sha and .conclusion == "success")' \
+              <<< "$jobs" >/dev/null || return 1
+            GH_TOKEN="$AUDIT_RUN_TOKEN" gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GITHUB_REPOSITORY/contents/public/sw.js?ref=$newer_sha" > newer-sw.js || return 1
+            curl --fail --silent --show-error --max-time 20 https://preceptoros.org/sw.js -o served-sw.js || return 1
+            cmp -s newer-sw.js served-sw.js || return 1
+            printf 'SUPERSEDED: %s is now serving the worker from deploy run %s. This audit does not certify either release.\n' \
+              "$newer_sha" "$newer_run" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
           python atlas/actions.py > actions.txt 2>&1; rc=$?
           cat actions.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" -ne 0 ] && [ -n "$DEPLOY_SHA" ] && superseded; then
+            exit 0
+          fi
           # Una lectura roja llega a buzon#30 (R-ALARMA-ACTIONS). Sin el secreto lo dice y el paso queda rojo igual.
           if [ "$rc" -ne 0 ]; then
             python3 atlas/actions_alarm.py --texto actions.txt --rc "$rc" --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || true
