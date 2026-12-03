@@ -6,6 +6,7 @@
 // thing: where the Capital stands, how many hexes away the crab is, whether it is walking. No network, no storage.
 (function (root) {
   'use strict';
+  if (root.AtlasCapitalWalk && root.document) { return; } // loaded twice (map_aura and building_sheet race): one walk, one listener
   var going = 0, go = null, line = null, STEP = 260, LABEL = 'Walk to the Capital';
   function hexDist(a, b) { var dq = a[0] - b[0], dr = a[1] - b[1]; return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2; }
   function controls() { var ow = root.AtlasOpenworldView && root.AtlasOpenworldView(); return ow && ow.controls; }
@@ -54,6 +55,7 @@
   function compass(g, V, a, dpr) {
     disc = null; var K = root.AtlasTownPlan && root.AtlasTownPlan.CAPITAL, cv = g && g.canvas;
     if (root.document && !go) { mount(root.document); }
+    if (root.document && root.AtlasInteriorScene) { root.AtlasInteriorScene.mount(root.document); } // the rooms (interior_scene.js)
     if (!K || !V || !V.G || !cv || !a || a.q == null || hexDist([a.q, a.r], [K.q, K.r]) <= K.R) { return null; }
     var h = V.P(K.q, K.r), p = V.turn(h.x, h.y), k = V.G.k, x = V.G.cx + p.x * k, y = V.G.cy + p.y * k, W = cv.width, H = cv.height;
     if (x > 0 && x < W && y > 0 && y < H) { return null; }
@@ -79,5 +81,8 @@
   var api = { state: state, walk: walk, mount: mount, compass: compass, hexDist: hexDist, STEP: STEP };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasCapitalWalk = api;
-  if (root.document && root.document.getElementById) { mount(root.document); listen(root.document); }
+  if (root.document && root.document.getElementById) {
+    mount(root.document); listen(root.document);
+    if (root.document.head && !root.AtlasInteriorScene) { var sc = root.document.createElement('script'); sc.src = '/game/interior_scene.js'; root.document.head.appendChild(sc); }
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

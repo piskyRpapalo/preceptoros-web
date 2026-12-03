@@ -66,7 +66,7 @@ test('sabotage: without the visit generation, an ended visit still tells a win',
 });
 test('J: malformed ledger rows and failed reads preserve the last measured holding', () => {
   const r = rig(); r.battle(); r.flush();
-  for (const row of [null, { id: -1, life: 400 }, { id: 7, life: 1001 }, { id: 7, life: NaN }]) {
+  for (const row of [null, { id: -0x80000001, life: 400 }, { id: 7, life: 1001 }, { id: 7, life: NaN }]) {
     r.led.rows = [row]; r.fire('visitor:advance'); assert.doesNotThrow(() => r.flush());
   }
   r.led.holdings = () => { throw new Error('ledger unavailable'); };
@@ -78,6 +78,18 @@ test('J: a contradictory duplicate ID cannot announce a raid', () => {
   r.led.rows = [{ id: 7, life: 950 }, { id: 7, life: 100 }];
   r.fire('visitor:advance'); r.flush();
   assert.deepEqual(r.said, ['holding.won']);
+});
+test('high-bit IDs from the real WASM ledger match the unsigned map key', async () => {
+  const { instance } = await WebAssembly.instantiate(readFileSync(new URL('../../public/game/acho_ledger.wasm', import.meta.url)));
+  const ledger = instance.exports;
+  const live = createRequire(import.meta.url)('../../public/game/holdings_live.js');
+  const id = live.key('b:workshop:4,1');
+  ledger.ledger_reset();
+  assert.equal(ledger.ledger_conquer(id, 0, 1, 950), 1);
+  const row = { id: ledger.ledger_holding_id(0), life: ledger.ledger_holding_life(0) };
+  assert.ok(row.id < 0);
+  assert.deepEqual(M.reading({ holdings: () => [row] }), { [id]: 950 });
+  assert.equal(M.reading({ holdings: () => [row, { id, life: 100 }] }), null);
 });
 test('J: ending a visit hides and clears an already visible holding toast', () => {
   const r = rig(); r.battle(); r.flush(0);
