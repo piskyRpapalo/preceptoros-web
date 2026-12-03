@@ -1,33 +1,36 @@
-// Building interiors, piece 2: the Acho sheet (docs/reparto-paneles-20261108.md §2). One «Places» button opens one
-// sheet: the Capital's eight buildings, then the chosen one's options (/game/building_interiors.json). LIVE is a press
-// that does something (building_doors.js live: an action or a door); a piece alone, or none, says NO_DATA and its
-// cause. One mould: 44 px targets, an aria-live line, Escape goes back, reduced motion stays still.
+// Places.
 (function (root) {
   'use strict';
   var URL_DOC = '/game/building_interiors.json';
-
   function ok(o) { var D = root.AtlasBuildingDoors; return !!(D && D.live(o)); }
-  // Pure: the text that the live line says for one option.
   function verdict(building, option) {
     var head = building.name + ' · ' + option.label + ' · ', p = option.piece ? ' · piece ' + option.piece.split('/').pop() : '';
     return head + (ok(option) ? 'LIVE' : 'NO_DATA · ' + (option.cause || 'no_interaction_yet')) + p + ' · missions ' + option.missions.join(', ');
   }
-  // Pure: the sheet model. id null → the doors; id of a building → its options.
-  function model(doc, id) {
-    if (!doc || !Array.isArray(doc.buildings)) { return { title: 'Capital', cause: 'interiors_not_loaded', items: [] }; }
+  var SERVICES = { hostel:['welcome','Welcome'], customs:['boundary','Entry and consent'], choir:['communication','Communication'],
+    workshop:["the visitor's bench",'Crafting'], coliseum:['the duel','Practice'], agora:['the public square','Public resources'],
+    'visitor-house':['the profile','Profile'], doctor:['accessibility','Accessibility'] };
+  function service(b) { var s = SERVICES[b.id]; return s?.[0] === b.role && s?.[1] || ''; }
+  function previewActive() {
+    return root.AtlasMapPainter?.world?.()?.capitalPreview === true;
+  }
+  function model(doc, id, preview, byService) {
+    if (!Array.isArray(doc?.buildings)) { return { title: 'Capital', cause: 'interiors_not_loaded', items: [] }; }
     if (id == null) {
-      return { title: 'Capital · its buildings', items: doc.buildings.map(function (b) {
+      return { title: preview ? 'Capital · places and services' : 'Capital · its buildings', items: doc.buildings.map(function (b) {
         var live = b.options.filter(ok).length;
-        return { id: b.id, name: b.name, label: b.name + ' · ' + b.role + ' · ' + live + ' of ' + b.options.length + ' live', live: live > 0 };
+        var s = preview && service(b);
+        return { id: b.id, name: s || b.name, label: (s ? s + ' · service' : b.name + ' · ' + b.role) +
+          ' · ' + live + ' of ' + b.options.length + ' live', live: live > 0, service: !!s };
       }) };
     }
-    var b = doc.buildings.filter(function (x) { return x.id === id; })[0];
+    var b = doc.buildings.find(function (x) { return x.id === id; });
     if (!b) { return { title: 'Capital', cause: 'building_unknown', items: [] }; }
-    return { title: b.name + ' · ' + b.role, building: b, items: b.options.map(function (o) {
+    var s = preview && byService && service(b);
+    return { title: s ? s + ' · service' : b.name + ' · ' + b.role, building: b, items: b.options.map(function (o) {
       return { id: o.id, name: b.name + ' ' + o.id, label: o.label, live: ok(o), say: verdict(b, o), action: o.action || null };
     }) };
   }
-
   var want = null, pad = null, sheet = null, list = null, head = null, line = null, back = null, btn = null, data = null, at = null, win = null;
   function G() { return root.AtlasGamepad; }
   function button(doc, cls, text, name) {
@@ -36,29 +39,26 @@
     return b;
   }
   function say(text) { line.textContent = text; }
-  function draw(id) {
-    var doc = sheet.ownerDocument, m = model(data, id);
+  function draw(id, byService) {
+    var doc = sheet.ownerDocument, m = model(data, id, previewActive(), byService);
     at = id; head.textContent = m.title; back.hidden = id == null; list.textContent = '';
-    if (id != null && win.CustomEvent) { sheet.dispatchEvent(new win.CustomEvent('building:enter', { bubbles: true, detail: { id: id } })); } // quests count it
+    if (id != null && !byService && win.CustomEvent) { sheet.dispatchEvent(new win.CustomEvent('building:enter', { bubbles: true, detail: { id } })); }
     if (m.cause) { say('NO_DATA · ' + m.cause); }
     m.items.forEach(function (it) {
       var li = doc.createElement('li'), b = button(doc, 'bs-card', it.label, it.name);
       b.dataset.seal = it.live ? 'LIVE' : 'NO_DATA';
       var seal = doc.createElement('span'); seal.className = 'bs-seal'; seal.textContent = it.live ? 'LIVE' : 'NO_DATA'; b.appendChild(seal);
-      b.addEventListener('click', id == null ? function () { draw(it.id); say('Inside ' + it.name + ' · Escape goes back'); focusFirst(); }
+      b.addEventListener('click', id == null ? function () { draw(it.id, it.service); say((it.service ? 'Service: ' : 'Inside ') + it.name + ' · Escape goes back'); focusFirst(); }
         : function () { say(it.say); if (it.action) { act(it.action, it.say); } else if (it.live) { door(it); } });
       li.appendChild(b); list.appendChild(li);
     });
   }
-
-  // Actions: an option's action runs its real piece, loaded on first use.
   function load(src, name, then) {
     if (root[name]) { then(root[name]); return; }
     var sc = sheet.ownerDocument.createElement('script'); sc.src = src;
     sc.onload = function () { then(root[name] || null); }; sc.onerror = function () { then(null); };
     sheet.ownerDocument.head.appendChild(sc);
   }
-  // Pieces load late (town_actions.js, capital_walk.js): the sheet keeps its byte ceiling.
   function act(name, head) {
     load('/game/town_actions.js', 'AtlasTownActions', function (TA) {
       if (!TA) { say(head + ' · NO_DATA · piece_not_loaded'); return; }
@@ -72,15 +72,13 @@
   function openSheet() {
     sheet.hidden = false; btn.setAttribute('aria-expanded', 'true');
     if (data) { draw(want); want = null; focusFirst(); return; }
-    say('Loading the eight buildings…');
+    say(previewActive() ? 'Loading Capital services…' : 'Loading the eight buildings…');
     load('/game/building_doors.js', 'AtlasBuildingDoors', function () { // the seals need the doors before the first draw
     var f = win.fetch ? win.fetch(URL_DOC, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }) : Promise.resolve(null);
     f.catch(function () { return null; }).then(function (d) {
-      data = d; draw(want); if (d) { say(want ? head.textContent : 'Capital · walk there, or choose a building'); focusFirst(); } want = null;
+      data = d; draw(want); if (d) { say(want ? head.textContent : (previewActive() ? 'Capital · walk there, or choose a service' : 'Capital · walk there, or choose a building')); focusFirst(); } want = null;
     }); });
   }
-
-  // mount(doc, w) → the Places button in the gamepad middle and its hidden sheet; null without the gamepad.
   function mount(doc, w) {
     pad = doc.getElementById('gamepad'); var mid = pad && pad.querySelector('.gp-mid');
     if (!mid || doc.getElementById('gp-town')) { return null; }
@@ -107,11 +105,10 @@
     pad.parentNode.insertBefore(sheet, pad); load('/game/capital_walk.js', 'AtlasCapitalWalk', function () {});
     return sheet;
   }
-
-  // open(id): a map building's card (map_chunks.js); unknown kind → the town list.
   function open(id) {
     if (!sheet) { return false; }
-    want = id && (!data || (data.buildings || []).some(function (b) { return b.id === id; })) ? id : null; openSheet(); return true;
+    want = id && (!data || data.buildings?.some(function (b) { return b.id === id; })) ? id : null;
+    openSheet(); return true;
   }
   var api = { URL: URL_DOC, verdict: verdict, model: model, mount: mount, open: open };
   if (typeof module === 'object' && module.exports) { module.exports = api; }

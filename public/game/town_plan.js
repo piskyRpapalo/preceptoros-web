@@ -67,9 +67,22 @@
       var m = { q: q, r: rr, id: k[0], roof: k[1], tone: k[2], fog: false, town: true, capital: true }; marks[key] = m; list.push(m);
     });
   }
+  // Frozen from the 2026-12-02 ring, keyed by exact coordinates AND kind (not an NPC kind denylist).
+  var RETIRED_CAPITAL = { '-29,28':'hostel', '-27,28':'coliseum', '-25,27':'choir', '-23,25':'workshop',
+    '-23,23':'tower', '-24,22':'agora', '-26,22':'customs', '-28,24':'visitor-house', '-29,26':'doctor' };
+  function placement(m) {
+    return m && typeof m.id === 'string' && Number.isSafeInteger(m.q) && Number.isSafeInteger(m.r) && RETIRED_CAPITAL[m.q + ',' + m.r] === m.id;
+  }
+  function retired(m) { return placement(m) && m.capital === true && m.town === true && m.own !== true && m.won !== true; }
+  // Canonical first-party WEB origin or the explicit loopback development preview.
+  function cityPreview(loc) {
+    return !!loc && (loc.origin === 'https://preceptoros.org' ||
+      (/^https?:$/.test(loc.protocol) && /^(localhost|127\.0\.0\.1)$/.test(loc.hostname) &&
+      /(?:^|[?&])capital-preview=1(?:&|$)/.test(loc.search || '')));
+  }
   function near(c, ms) { var best = ms[0] || {}, bd = 99; ms.forEach(function (m) { var d = hexDist(c, [m.q, m.r]); if (d < bd) { bd = d; best = m; } }); return best; }
   // Pure: plan(world, KINDS, mixHash, built) → { marks, markList, city }. KINDS rows: [id, roof, tone].
-  function plan(world, KINDS, mixHash, built) {
+  function plan(world, KINDS, mixHash, built, options) {
     if (world && world.singleNexo === true) { return nexoPlan(world, KINDS, mixHash); }
     var marks = {}, list = [], at = world.cells.at;
     // Clean ground (Sovereign 2026-12-01): the old ring of nine town buildings around the node is retired. Node 0 is its
@@ -81,16 +94,30 @@
       var k = KINDS[mixHash(c[1], c[0]) % KINDS.length]; picked.push(c); if (!k[0]) { return; }
       var m = { q: c[0], r: c[1], id: k[0], roof: k[1], tone: k[2], fog: true }; marks[c[0] + ',' + c[1]] = m; list.push(m);
     });
-    capital(world, KINDS, marks, list);
-    (built || []).forEach(function (m) { var key = m.q + ',' + m.r; if (!marks[key] && at[key]) { m.fog = false; marks[key] = m; list.push(m); } }); // built in Settings
+    var saved = Array.isArray(built) ? built : [], cached = options && Array.isArray(options.cached) ? options.cached : [];
+    var preview = !!(options && options.preview), invalid = preview && (!Array.isArray(built) || !!options.storageUnavailable);
+    var conflict = preview && !invalid && saved.concat(cached).some(function (m) { return placement(m) && !retired(m); });
+    var scientific = preview && !invalid && !conflict;
+    if (!scientific) { capital(world, KINDS, marks, list); }
+    // Preserve raw Settings records: only copy safe records into the runtime projection.
+    saved.forEach(function (m) {
+      if (!m || !Number.isSafeInteger(m.q) || !Number.isSafeInteger(m.r) || typeof m.id !== 'string' || (scientific && retired(m))) { return; }
+      var key = m.q + ',' + m.r;
+      if (!marks[key] && at[key]) { var live = Object.assign({}, m, { fog:false }); marks[key] = live; list.push(live); }
+    });
+    cached.forEach(function (m) {
+      if (!m || m.won !== true) { return; }
+      var current = marks[m.q + ',' + m.r];
+      if (current && current.fog === true && current.id === m.id) { current.won = true; current.fog = false; }
+    });
     var city = {}, own = list.filter(function (m) { return m.town && !m.capital; }), cap = list.filter(function (m) { return m.capital; });
     world.cells.list.forEach(function (c) { if (c[3] === 'water') { return; } var d0 = hexDist(c, [0, 0]), dc = hexDist(c, [CAPITAL.q, CAPITAL.r]);
-      if (dc <= CAPITAL.R + 1) { city[c[0] + ',' + c[1]] = dc <= SQUARE ? 1 : near(c, cap).tone; return; } // the Capital's square and districts
+      if (dc <= CAPITAL.R + 1) { if (dc <= SQUARE) { city[c[0] + ',' + c[1]] = 1; } else if (!scientific) { city[c[0] + ',' + c[1]] = near(c, cap).tone; } return; } // the Capital's square and districts
       if (d0 > TERR) { return; }
       if (d0 <= SQUARE) { city[c[0] + ',' + c[1]] = 1; return; }
       var best = null, bd = 99; own.forEach(function (m) { var d = hexDist(c, [m.q, m.r]); if (d < bd) { bd = d; best = m; } });
       if (best) { city[c[0] + ',' + c[1]] = best.tone; } });
-    return { marks: marks, markList: list, city: city };
+    return { marks: marks, markList: list, city: city, capitalPreview: scientific, capitalPreviewCause: invalid ? 'legacy_save_unavailable' : conflict ? 'retired_placement_ambiguous' : '' };
   }
   // hall(g, x, y, step, sq, H, live): the town hall, a two-tier hexagonal tower with a dome and a lantern, drawn with the
   // building canon's ink outline and lit faces (map_chunks.js building): the dome is the canon's «dome» roof. (x, y) is
@@ -170,7 +197,7 @@
     if (reef) { g.globalAlpha = 0.12; g.lineWidth = Math.max(4, step * 0.22); g.stroke(); g.globalAlpha = 0.35; g.lineWidth = Math.max(1, step * 0.035); } // Lanternsea: a faint edge, not a marquee else { g.lineWidth = Math.max(2, step * 0.09); }
     g.stroke(); g.restore();
   }
-  var api = { CAPITAL: CAPITAL, capital: capital, edges: edges, wall: wall, soft: soft, TERR: TERR, RING: RING, SQUARE: SQUARE, TUTORIAL: TUTORIAL, ring: ring, slots: slots, plan: plan, hall: hall, hexDist: hexDist };
+  var api = { CAPITAL: CAPITAL, cityPreview: cityPreview, capital: capital, edges: edges, wall: wall, soft: soft, TERR: TERR, RING: RING, SQUARE: SQUARE, TUTORIAL: TUTORIAL, ring: ring, slots: slots, plan: plan, hall: hall, hexDist: hexDist };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasTownPlan = api;
 })(typeof window !== 'undefined' ? window : globalThis);
