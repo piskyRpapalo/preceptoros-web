@@ -69,6 +69,22 @@
     var s = shown; shown = null; if (s && s.h && s.h.cierra) { s.h.cierra(); } // its rAF stops; the wave stays queued
     mark();
   }
+  // Compact Army v2 (owner 2026-12-03: «the normal Army experience fits one visible panel on mobile»). One segmented
+  // bar, Summon · Fights · Waves, shows one group at a time (army_master.css hides the others); the purse, the
+  // gestation and a hatch stay in sight on all three. Nothing is removed: each control is one press away.
+  var TABS = [['summon', 'Summon'], ['fights', 'Fights'], ['waves', 'Waves']], tab = 'summon', bar = null;
+  // Pure: pick(name) → a known tab name, Summon otherwise.
+  function pick(name) { return TABS.some(function (t) { return t[0] === name; }) ? name : 'summon'; }
+  function show(name) {
+    tab = pick(name); voices.dataset.amTab = tab;
+    [].forEach.call(bar.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.tab === tab)); });
+  }
+  function tabs(house) {
+    if (bar && bar.isConnected) { return; }
+    bar = el('div', 'am-tabs'); bar.id = 'am-tabs'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Army sections');
+    TABS.forEach(function (t) { var b = el('button', 'am-tab', t[1]); b.type = 'button'; b.dataset.tab = t[0]; b.addEventListener('click', function () { show(t[0]); }); bar.append(b); });
+    var who = house.querySelector('.who'); house.insertBefore(bar, who ? who.nextSibling : house.firstChild); show(tab);
+  }
   function check() { set(isOpen(voices.hidden, voices.dataset.activeCategory)); }
 
   function mount() {
@@ -80,7 +96,7 @@
     list = el('ul', 'am-eggs'); host = el('div', 'am-hatch');
     note = el('p', 'am-note'); note.id = 'am-note'; note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
     desc = el('span'); desc.id = 'am-desc'; desc.hidden = true; // read through aria-describedby, never shown or spoken live
-    gest.append(h, list, host); house.insertBefore(gest, box); house.append(note, desc);
+    gest.append(h, list, host); house.insertBefore(gest, box); house.append(note, desc); tabs(house);
     if (army) { army.setAttribute('aria-describedby', 'am-desc'); }
     doc.documentElement.classList.add('am');
     box.addEventListener('visitor:hatched', onHatched);
@@ -89,7 +105,7 @@
     new root.MutationObserver(check).observe(voices, { attributes: true, attributeFilter: ['hidden', 'data-active-category'] });
     check(); return true;
   }
-  var api = { isOpen: isOpen, waiting: waiting, badge: badge, egg: egg };
+  var api = { isOpen: isOpen, waiting: waiting, badge: badge, egg: egg, pick: pick, TABS: TABS, show: function (n) { if (bar) { show(n); } return tab; } };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasArmyMaster = api;
   if (doc && doc.head && !doc.getElementById('gc-js')) { var g = el('script'); g.id = 'gc-js'; g.src = '/game/garrison_card.js'; doc.head.appendChild(g); } // captured buildings
