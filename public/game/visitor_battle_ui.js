@@ -19,7 +19,9 @@
     go.addEventListener('click', function () { var BS = root.AtlasBuildingSheet; if (BS && BS.open) { BS.open('coliseum'); } });
     var walk = doc.createElement('button'); walk.type = 'button'; walk.id = 'house-guardian'; walk.textContent = 'Walk to the nearest guardian'; walk.style.minHeight = '44px';
     walk.addEventListener('click', function () { var F = root.AtlasMapFog, x = doc.getElementById('voices-x'); if (x) { x.click(); } if (F && F.go) { F.go(); } }); // the panel closes: the map leads
-    detail.controls.append(legend, walk, go); offer();
+    // Compact Army v2 (owner 2026-12-03): the explanation folds under «How fights work», one press away; the buttons stay in sight.
+    var how = doc.createElement('details'), sum = doc.createElement('summary'); how.className = 'am-fights'; sum.textContent = 'How fights work'; how.append(sum, legend);
+    detail.controls.append(how, walk, go); offer();
   });
   async function fight(placeId, button, mk, practice) {
     if (running || !cur) { return; } running = true; button.disabled = true;
