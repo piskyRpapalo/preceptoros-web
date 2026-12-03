@@ -23,15 +23,20 @@
   function halt(t) { root.clearInterval(going); going = 0; if (go) { go.textContent = LABEL; } return t ? tell(t) : ''; }
   function shut() { var doc = root.document, s = doc && doc.getElementById('building-sheet'), b = doc && doc.getElementById('gp-town'); if (s && !s.hidden && b) { b.click(); } }
   // walk() → what it said. A second press while walking stops the walk.
+  function arrived() {
+    var p = root.AtlasMapPainter, w = p && p.world && p.world();
+    return w && w.capitalPreview === true ? 'You are in the Capital. Places lists its services.' :
+      'You are in the Capital. Its buildings are around the square; Places lists them.';
+  }
   function walk() {
     if (going) { return halt('Stopped on the way to the Capital.'); }
     var c = controls(), F = root.AtlasMapFog, K = state();
     if (!K || !c || !c.step || !F || !F.toward || K.steps == null) { return tell('NO_DATA: the crab is not on the map yet. Press Play first.'); }
-    if (K.steps <= 1) { return tell('You are in the Capital. Its buildings are around the square; Places lists them.'); }
+    if (K.steps <= 1) { return tell(arrived()); }
     var stuck = 0; if (go) { go.textContent = 'Stop'; } shut();
     going = root.setInterval(function () {
       var a = c.walker(), here = a.q + ',' + a.r, k = state();
-      if (k.steps <= 1) { halt('You are in the Capital. Its buildings are around the square; Places lists them.'); return; }
+      if (k.steps <= 1) { halt(arrived()); return; }
       var dirs = F.toward(a, k); for (var i = 0; i < 3; i++) { c.step(dirs[i]); var b = c.walker(); if (b.q + ',' + b.r !== here) { break; } }
       var n = c.walker(); stuck = n.q + ',' + n.r === here ? stuck + 1 : 0;
       if (stuck > 2) { halt('NO_DATA: the way is blocked here; walk around it with the crab, then press Walk again.'); }

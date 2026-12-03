@@ -1,8 +1,4 @@
-// P3 · loads the map by neighbourhood (odd/tasks/mapa-25d-aldea.md F3). It asks for /map/chart.json, then ONLY the
-// 7 chunks around the area key of a cell (AtlasMapCarta.neighbourhood) and the carta's public ones (the Capital, the same
-// for everyone), never an exact position. Each chunk is checked
-// by SHA-256 (the chunk_router.js pattern: chunk_hash_mismatch, cache_chunk_missing) and by its contract; anything
-// missing or wrong is NO_DATA with its cause (honest fog). Every request is declared in the result. No server state.
+// Hashed area chunks plus the public Capital; never request a visitor position.
 (function (root) {
   'use strict';
   var C = root.AtlasMapCarta || (typeof require === 'function' ? require('./map_chart.js') : null);
@@ -60,11 +56,14 @@
   function hexDist(a, b) { var dq = a[0] - b[0], dr = a[1] - b[1]; return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2; }
   var CITY = null, TP = root.AtlasTownPlan || (typeof require === 'function' ? require('./town_plan.js') : null);
   function landmarks(world) {
-    if (world.marks) { return world.marks; }
     TP = TP || root.AtlasTownPlan; if (!TP) { world.markList = []; return {}; } // the plan loads first (index.html)
-    var built = []; try { built = JSON.parse(root.localStorage.getItem('preceptoros.built') || '[]'); } catch (e) {}
-    var p = TP.plan(world, KINDS, mixHash, built);
+    var preview = world.singleNexo !== true && TP.cityPreview(root.location) && root.AtlasCapitalCity?.installed === true;
+    if (world.marks && (!preview || world.capitalPreviewChecked)) { return world.marks; }
+    var built = [], unavailable = false;
+    try { built = JSON.parse(root.localStorage.getItem('preceptoros.built') ?? '[]'); } catch (e) { unavailable = true; }
+    var p = TP.plan(world, KINDS, mixHash, built, preview ? { preview:true, cached:world.markList, storageUnavailable:unavailable } : null);
     world.marks = p.marks; world.markList = p.markList; world.city = CITY = p.city;
+    if (preview) { world.capitalPreviewChecked = true; world.capitalPreview = p.capitalPreview; world.capitalPreviewCause = p.capitalPreviewCause; }
     if (world.singleNexo === true) { world.nexo = p.nexo; world.tutorialMissing = p.tutorialMissing; }
     return p.marks;
   }
