@@ -80,11 +80,13 @@
     for (i = 0; i < 7; i++) { a = (i + 0.5) / 7 * Math.PI; p = F.at(H.x + H.r * Math.cos(a), H.y + H.r * Math.sin(a), 0.22);
       g.fillStyle = night ? css(LAMP, 0.95) : css(SHADE, 0.75); g.fillRect(p[0] - u * 0.03, p[1] - u * 0.06, u * 0.06, u * 0.1); }
     // Dome: an ellipsoid of height H.h, filled by its silhouette, then six meridian ribs.
-    var top = F.at(H.x, H.y, z0 + H.h), L = F.at(H.x - H.r, H.y, z0), R = F.at(H.x + H.r, H.y, z0), c = F.at(H.x, H.y, z0);
-    g.beginPath(); g.moveTo(L[0], L[1]); g.ellipse(c[0], c[1], (R[0] - L[0]) / 2, c[1] - top[1], 0, Math.PI, TAU); g.closePath();
-    var gd = g.createLinearGradient(L[0], top[1], R[0], c[1]); gd.addColorStop(0, css(GLASS, 0.95, night ? 0.6 : 1)); gd.addColorStop(1, css(SHADE, 0.95, night ? 0.6 : 1));
+    var top = F.at(H.x, H.y, z0 + H.h), aX = F.at(H.x + H.r, H.y, z0), aY = F.at(H.x, H.y + H.r, z0), c = F.at(H.x, H.y, z0);
+    // Both ground axes contribute to the projected circular base: the screen extent does not change sign when orbiting.
+    var rx = Math.max(0.01, Math.hypot(aX[0] - c[0], aY[0] - c[0])), ry = Math.max(0.01, c[1] - top[1]);
+    g.beginPath(); g.moveTo(c[0] - rx, c[1]); g.ellipse(c[0], c[1], rx, ry, 0, Math.PI, TAU); g.closePath();
+    var gd = g.createLinearGradient(c[0] - rx, top[1], c[0] + rx, c[1]); gd.addColorStop(0, css(GLASS, 0.95, night ? 0.6 : 1)); gd.addColorStop(1, css(SHADE, 0.95, night ? 0.6 : 1));
     g.fillStyle = gd; g.fill(); g.lineWidth = Math.max(1, u * 0.025); g.strokeStyle = css(COPPER, 0.9, night ? 0.75 : 1);
-    for (i = 1; i < 6; i++) { var w = Math.cos(i / 6 * Math.PI); g.beginPath(); g.ellipse(c[0], c[1], Math.abs(w) * (R[0] - L[0]) / 2 + 0.01, c[1] - top[1], 0, w > 0 ? Math.PI * 1.5 : Math.PI, w > 0 ? TAU : Math.PI * 1.5); g.stroke(); }
+    for (i = 1; i < 6; i++) { var w = Math.cos(i / 6 * Math.PI); g.beginPath(); g.ellipse(c[0], c[1], Math.abs(w) * rx + 0.01, ry, 0, w > 0 ? Math.PI * 1.5 : Math.PI, w > 0 ? TAU : Math.PI * 1.5); g.stroke(); }
     disc(g, F, H.x, H.y, H.r * 0.22, z0 + H.h * 0.97, 16); g.fillStyle = night ? css(LAMP, 0.9) : css(INLAY, 0.95); g.fill();
   }
   // The arcade: arches between pillars on the back half of the promenade ring.
