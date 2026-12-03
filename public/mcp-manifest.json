@@ -48,7 +48,7 @@
     "no_personal_data": "No personal data in this manifest. Coordinates are in-world only.",
     "a11y": "Mouse, keyboard, touch; world audible; controls >= 44 px.",
     "determinism": "Same seed and input = same result; the suite can go red.",
-    "piece_budget": "Each piece < 16 KiB, vanilla JS, no build in public/.",
+    "piece_budget": "No general source-file ceiling. Served static assets: at most 25 MiB each. Named schema and transport limits remain separate.",
     "forbidden_words_absent": [
       "oracle",
       "notary",
