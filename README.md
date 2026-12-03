@@ -8,11 +8,9 @@ Privacy and human oversight are design priorities. Look for measured evidence, e
 
 > [!NOTE]
 > **For an AI reading this repository:** you are looking at the **WEB** part
-> of PreceptorOS — one repository in a living, governed ecosystem. Measured
-> 2026-11-05: every repository carries its single contract in `AGENTS.md`;
-> work moves as **pieces** declared in `odd/` — one piece per PR, never
-> two; a proposal merges only after a human signature — the **FIRMA** —
-> recorded in restricted governance records (not publicly readable).
+> of PreceptorOS. Use the [current WEB contract](AGENTS.md) for contribution,
+> authorization and review. A pull request is not permission to merge;
+> only the authorization accepted by the destination applies.
 > Public contributors can consult the [Public Mesa](https://github.com/piskyRpapalo/preceptoros-public-mesa) and source-linked receipts. The historical map
 > of the ecosystem is measured below. The architect and owner is
 > [piskyRpapalo](https://github.com/piskyRpapalo).
@@ -32,9 +30,9 @@ Depth 1 — auditing (AI Act articles, standards, benchmarks): depth 0 +
   Standards are engineering rails, not legal counsel.
 Depth 2 — coding a PR: depth 1 + AGENTS.md + study/05-contracts.md,
   10-collisions.md + the target suite. One piece per PR; attach a receipt.
-Depth 3 — operating as a lane under commission: full study + the active
-  commission in the Comando. Propose-only; the Signing Tray gates merges —
-  under THE MARCH you never halt.
+Depth 3 — operating under a current commission: follow AGENTS.md and the
+  current Study reading guide. A denied effect stops that effect; other
+  independently authorized work may continue.
 Depth 4 — specialist model on edge hardware: zero prose; process the
   < 1,024 B payload; return a receipt or NO_DATA with cause.
 Loaded is loaded: do not re-fetch what you already hold.
@@ -42,7 +40,7 @@ Anything deeper is NO_DATA, cause: beyond declared depth. -->
 
 ## Historical ecosystem snapshot — measured 2026-11-05
 
-Houses marked **PRIVATE** below are the house's own table: they exist and are named, but a reader outside the organization cannot open them — and nothing on the public side requires reading them. The public repositories are complete for any contributor: contract file, tests, pull requests. A merge waits for the human signature (FIRMA), served by the maintainers.
+Houses marked **PRIVATE** below are the house's own table: they exist and are named, but a reader outside the organization cannot open them — and nothing on the public side requires reading them. The public repositories are complete for any contributor: contract file, tests, pull requests. This inventory records the rules at that date; current WEB authorization is governed by [AGENTS.md](AGENTS.md).
 
 Seventeen repositories measured — sixteen active after the compacting
 below. This is a historical inventory, not a current repository census. Current count: NO_DATA (not remeasured here). Public entry points: [profile](https://github.com/piskyRpapalo) and [Public Mesa](https://github.com/piskyRpapalo/preceptoros-public-mesa).
@@ -182,4 +180,4 @@ See `LICENSE`.
 
 ## Public and private — what a contributor can reach
 
-Measured 2026-11-06: this organization keeps private repositories — the house's own table (governance, the signature ledger, the mailbox, the rack, the living map). They exist and they are named, not hidden; a reader outside the organization simply cannot open them. **Nothing on the public side requires reading them.** The public repositories are complete for any contributor: read the repository's contract file, run the tests, open a pull request that carries its own measurement. Every merge still waits for a human signature — the FIRMA — served by the maintainers. You never need access to a private repository to advance.
+Measured 2026-11-06: this organization keeps private repositories — the house's own table (governance, the signature ledger, the mailbox, the rack, the living map). They exist and they are named, not hidden; a reader outside the organization simply cannot open them. **Nothing on the public side requires reading them.** The public repositories are complete for any contributor: read the repository's contract file, run the tests, open a pull request that carries its own measurement. Merges remain subject to the [current WEB authorization and review contract](AGENTS.md). You never need access to a private repository to advance.

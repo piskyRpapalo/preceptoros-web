@@ -8,7 +8,7 @@
 // - honest doors (Mesa #34, 2026-11-14): LIVE is a press that does something. Every LIVE card is pressed and its
 //   EFFECT is measured (an event, a changed page, the result of the real piece), never the words of its seal; a piece
 //   with no action and no door says NO_DATA · no_interaction_yet and does nothing. With a visit, the seven doors open.
-// Sabotage: SABOTAJE=sin-hoja (gamepad does not load the sheet) or SABOTAJE=sin-contrato (404 on the contract) ⇒ red;
+// Sabotage: SABOTAJE=sin-hoja (404 on the sheet script) or SABOTAJE=sin-contrato (404 on the contract) ⇒ red;
 // SABOTAJE=falso-live (a piece alone counts as LIVE again) or SABOTAJE=efecto-mudo (actions only write words) ⇒ red.
 // Uso: node atlas/building_sheet_browser.mjs [carpeta-captura]
 import { createServer } from 'node:http';
@@ -37,6 +37,7 @@ const RAIZ = fileURLToPath(new URL('../', import.meta.url));
 const PUBLIC = join(RAIZ, 'public/');
 const CAPTURA = process.argv[2] || null;
 const SAB = process.env.SABOTAJE || '';
+let sheetBlocked = false;
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const tipos = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function sirve(raiz) {
@@ -46,7 +47,9 @@ function sirve(raiz) {
       pedidos.add(ruta);
       const f = resolve(raiz, '.' + ruta); if (!f.startsWith(resolve(raiz))) { res.writeHead(403); res.end(); return; }
       let cuerpo = readFileSync(f);
-      if (ruta === '/game/gamepad.js' && SAB === 'sin-hoja') { cuerpo = Buffer.from(String(cuerpo).replace("town.src = '/game/building_sheet.js'; doc.head.appendChild(town);", '')); }
+      if (ruta === '/game/building_sheet.js' && SAB === 'sin-hoja') {
+        sheetBlocked = true; res.writeHead(404, { 'Cache-Control': 'no-store' }); res.end(); return;
+      }
       if (ruta === '/game/building_interiors.json' && SAB === 'sin-contrato') { res.writeHead(404); res.end(); return; }
       if (ruta === '/game/building_doors.js' && SAB === 'falso-live') { cuerpo = Buffer.from(String(cuerpo).replace('o.piece && (o.action || DOORS[o.id])', 'o.piece')); }
       if (ruta === '/game/town_actions.js' && SAB === 'efecto-mudo') { cuerpo = Buffer.from(String(cuerpo).replace("c.load(a[0], a[1], function (M) {", "done('LIVE · done'); return; c.load(a[0], a[1], function (M) {")); }
@@ -99,6 +102,14 @@ async function main() {
     await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: true });
     await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
     await cmd('Page.navigate', { url: origen + '/openworld/?colony=alone' }); await espera(2500);
+    if (SAB === 'sin-hoja') {
+      const sheetAbsent = await ev(`Boolean(document.querySelector('#gamepad .gp-mid')) &&
+        !document.querySelector('#gp-town, #building-sheet')`);
+      if (!sheetBlocked || !sheetAbsent) { throw new Error('sin-hoja: failed to isolate the missing sheet script'); }
+      fallos.push('sin-hoja: the sheet stayed absent after its script returned 404');
+      console.log(JSON.stringify({ piece: 'building-sheet', sabotaje: SAB, receipt: 'ROJO', medidas, fallos }));
+      return;
+    }
     await ev(`(() => { window.__acts = []; document.addEventListener('building:act', (e) => window.__acts.push(e.detail && e.detail.name)); })()`);
     const town = await ev(`(() => { const b = document.getElementById('gp-town'); if (!b) return null; const r = b.getBoundingClientRect();
       return JSON.stringify({ w: r.width, h: r.height, inMid: !!b.closest('#gamepad .gp-mid'), acho: b.classList.contains('gp-acho'), label: b.getAttribute('aria-label') }); })()`);
@@ -125,7 +136,8 @@ async function main() {
         const c = [...s.querySelectorAll('.bs-card')].find((x) => x.firstChild.textContent.startsWith(${JSON.stringify(b.name + ' · ')})); c && c.click(); })()`);
       await espera_hoja((x) => x.cards.length === b.options.length && x.h.startsWith(b.name));
       // Measure at rest: a press gesture still running translates its button by fractions of a pixel (43.99998 px is not a small button).
-      await ev(`Promise.all(document.getElementById('building-sheet').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => 0))).then(() => 1)`);
+      // Only finite animations can come to rest: the walk-in room's light and bubbles (interior_scene.js) loop for ever.
+      await ev(`Promise.all(document.getElementById('building-sheet').getAnimations({ subtree: true }).filter((a) => a.effect && a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => 0))).then(() => 1)`);
       const m = JSON.parse(await ev(MEDIR));
       if (!m.open || m.boxH < 140 || m.cards.length !== b.options.length || m.cards.some((c, i) => c.t !== b.options[i].label)) { fallas.push(b.id + ':cards'); continue; }
       m.cards.forEach((c, i) => { if (c.seal !== (DOORS.live(b.options[i]) ? 'LIVE' : 'NO_DATA')) { fallas.push(b.id + '/' + b.options[i].id + ':seal_not_the_contract'); } });
