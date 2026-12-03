@@ -33,6 +33,27 @@ const SIZES = [[360, 740], [390, 844], [1440, 900]], GROUPS = ['summon', 'fights
 // Every control the Army panel offered before v2: each must be visible on at least one group.
 const CONTROLS = ['#visitor-summon-tc1', '#visitor-summon-tc2', '#visitor-summon-tc3', '#visitor-summon-tc4', '#house-guardian', '#house-coliseum', '#visitor-beacon', '#visitor-end', '#visitor-play details.tech > summary', '#visitor-play details.am-fights > summary'];
 
+// Report layout evidence only on overflow; keep the pass/fail criteria unchanged.
+function overflowLayout() {
+  const panel = document.getElementById('voices');
+  const box = (el) => {
+    const rect = el.getBoundingClientRect(), css = getComputedStyle(el);
+    return {
+      tag: el.tagName, id: el.id, classes: el.className,
+      box: [rect.x, rect.y, rect.width, rect.height].map(Math.round),
+      display: css.display, font: css.font, grid: css.gridTemplateColumns,
+      scrollHeight: el.scrollHeight,
+    };
+  };
+  const visible = (el) => !!(el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  return {
+    viewport: { innerWidth, innerHeight, devicePixelRatio, visualWidth: visualViewport?.width, visualHeight: visualViewport?.height, short: matchMedia('(max-height: 760px)').matches },
+    fonts: { status: document.fonts.status, faces: [...document.fonts].map(({family, status}) => ({family, status})) },
+    panel: box(panel),
+    layout: [...panel.querySelectorAll(':scope > *, #visitor-play, #visitor-play > *, #visitor-play .deck > *, #visitor-play .odds-all, #visitor-play .purse')].filter(visible).map(box),
+  };
+}
+
 async function main() {
   srv = await sirve(PUBLIC);
   const port = srv.address().port;
@@ -74,6 +95,12 @@ async function main() {
           purse:vis(V.querySelector('#visitor-play .purse')),odds:odds.filter(vis).length,shown};})()`);
       const k = W + 'x' + H + ':' + g; medidas[k] = { content: m.content, visible: m.visible, odds: m.odds };
       ok(m.content <= m.visible + 1, k + ' scrolls: content ' + m.content + ' px in ' + m.visible + ' px');
+      if (m.content > m.visible + 1) {
+        try {
+          const layout = await ev('(' + overflowLayout.toString() + ')()');
+          console.log(JSON.stringify({ piece: 'army_compact_overflow_layout', case: k, layout }));
+        } catch { console.warn('Army overflow layout unavailable for ' + k); }
+      }
       ok(!m.small.length, k + ': controls under 44 px ' + JSON.stringify(m.small));
       ok(m.pressed.length === 1 && m.pressed[0] === g, k + ': the bar does not say the shown group ' + JSON.stringify(m.pressed));
       ok(m.purse, k + ': the purse is not in sight');
