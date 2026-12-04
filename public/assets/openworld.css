@@ -59,7 +59,7 @@ main.map-panel-mask{flex:1;display:grid;grid-template-rows:minmax(280px,52dvh) m
 .voice .state{color:var(--fg);font-size:.95rem}
 .voice button,.voice select{min-height:44px;min-width:44px;padding:8px 14px;border:2px solid currentColor;border-radius:var(--radius);background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
 .voice .acts,.voice #joy [role="group"],#visitor-play > div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.voice #joy{display:grid;gap:6px}
+.voice #joy:not([hidden]){display:grid;gap:6px}
 .voice #joy label{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 #visitor-play h2{font-size:1rem;margin:0}
 .next p{font-size:1.05rem}

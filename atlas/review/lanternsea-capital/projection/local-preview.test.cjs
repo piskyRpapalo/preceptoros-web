@@ -95,32 +95,36 @@ test('Places relabels exactly the eight canonical places as services without los
   const custom=sheet.model({buildings:[customRole]},null,true).items[0];
   assert.equal(custom.service,false);assert.equal(custom.name,customRole.name);
 });
-test('Capital effects never animate even without reduced motion; Claude building geometry is unchanged',()=>{
+test('Only the Claude v2 tower and dome paint, without effects even without reduced motion',()=>{
   const vm=require('node:vm');
   const src=fs.readFileSync(game+'/capital-preview.js','utf8');
-  const review=require('../../../review/lanternsea-capital/capital_city.js');
-  const gradient={addColorStop(){}};
+  const {createHash}=require('node:crypto');
+  const gradient={addColorStop(...args){calls.push(['stop',...args]);}};
   const calls=[];
   const ctx=()=>new Proxy({canvas:{width:900,height:700}}, {get(t,k){
     if(k in t) return t[k];
-    if(k.toString().startsWith('create'))return ()=>gradient;
+    if(k.toString().startsWith('create'))return (...a)=>{calls.push([k,...a]);return gradient;};
     return (...args)=>calls.push([k,...args]);
-  }});
+  },set(t,k,v){calls.push(['set',k,typeof v==='object'?'gradient':v]);return Reflect.set(t,k,v);}});
   let frames=0, clockReads=0, baseDraws=0, reduce=false;
-  const root={AtlasTownPlan:town,AtlasMapFog:{draw(){baseDraws++;return 'base';}},
+  const root={AtlasComicTokens:require(game+'/comic_tokens.js'),AtlasTownPlan:town,AtlasMapFog:{draw(){baseDraws++;return 'base';}},
     requestAnimationFrame(){frames++;},performance:{now(){clockReads++;return clockReads*1123;}},
     matchMedia:()=>({matches:reduce}),document:{documentElement:{dataset:{acho:'dark'}},
       createElement(tag){assert.equal(tag,'canvas');return {getContext:ctx};}}};
   vm.runInNewContext(src,{window:root});
   const city=root.AtlasCapitalCity, Q=town.CAPITAL.q, R=town.CAPITAL.r;
-  assert.equal(JSON.stringify(city.halls()),JSON.stringify(review.halls()));
-  assert.equal(JSON.stringify(city.sunflower(89,.165)),JSON.stringify(review.sunflower(89,.165)));
-  assert.equal(JSON.stringify(city.LAMPS),JSON.stringify(review.LAMPS));
   const V={P:(q,r)=>({x:(q-Q)*40,y:(r-R)*40}),turn:(x,y)=>({x,y}), G:{cx:450,cy:350,k:1},
     world:{...world(),capitalPreview:true},height:()=>0,HSTEP:2};
   const output=ctx();
   assert.equal(root.AtlasMapFog.draw(output,V),'base');
   assert.equal(city.cache.bakes,1); assert.ok(calls.length>100);
+  const fingerprint=()=>createHash('sha256').update(JSON.stringify(calls.map(([k,...a])=>[k,...a.map(v=>typeof v==='object'?'canvas':v)]))).digest('hex');
+  // Same ordered paths, CSS colour strings and canvas operations as the approved pre-token painter.
+  assert.equal(fingerprint(),'a7401f7a84c367e8efbb4a37f8e3773cfc7b8270b8f5349a3aa343649965182f');
+  assert.equal(calls.filter(([op])=>op==='createRadialGradient').length,2); // one drop shadow per block
+  assert.ok(calls.filter(([op])=>op==='stop').every(([, ,c])=>c.startsWith('rgba(3,12,22,')));
+  assert.equal(calls.filter(([op])=>op==='arc').length,1); // only the dome's specular geometry
+  assert.ok(!calls.some(([op])=>op==='fillText'||op==='strokeText'));
   calls.length=0;assert.equal(root.AtlasMapFog.draw(output,V),'base');
   const ordinary=calls.map(([k,...a])=>[k,...a.map(v=>typeof v==='object'?'canvas':v)]);
   reduce=true;calls.length=0;assert.equal(root.AtlasMapFog.draw(output,V),'base');

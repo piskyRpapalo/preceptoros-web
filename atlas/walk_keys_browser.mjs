@@ -29,14 +29,20 @@ const ESTADO = {
 // Static server on port 0: a fixed range collides with services on the node (measured 2026-10-26).
 function sirve(raiz) {
   const tipos = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+  let holdCalm = true, sendCalm = [];
   const s = createServer((req, res) => {
     try {
       let ruta = decodeURIComponent(new URL(req.url, 'http://local').pathname); if (ruta.endsWith('/')) { ruta += 'index.html'; }
       if (ruta === '/openworld/state.json') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(ESTADO)); return; }
       const f = resolve(raiz, '.' + ruta); if (!f.startsWith(resolve(raiz))) { res.writeHead(403); res.end(); return; }
-      const cuerpo = readFileSync(f); res.writeHead(200, { 'Content-Type': tipos[extname(f)] || 'text/plain', 'Cache-Control': 'no-store' }); res.end(cuerpo);
+      const cuerpo = readFileSync(f);
+      const send = () => { res.writeHead(200, { 'Content-Type': tipos[extname(f)] || 'text/plain', 'Cache-Control': 'no-store' }); res.end(cuerpo); };
+      // Keep the noncritical sheet pending until W-4 measures the initial HTML/CSS.
+      if (ruta === '/game/ow_calm.css' && holdCalm) { sendCalm.push(send); return; }
+      send();
     } catch { res.writeHead(404); res.end(); }
   });
+  s.releaseCalm = () => { holdCalm = false; sendCalm.forEach(send => send()); sendCalm = []; };
   return new Promise((r) => s.listen(0, '127.0.0.1', () => r(s)));
 }
 
@@ -82,6 +88,8 @@ async function main() {
   await ev(`(() => { const f = document.getElementById('free-walk'); if (f) { f.checked = false; f.dispatchEvent(new Event('change')); } return true; })()`);
 
   // 1 · the retirement, measured: no six-direction pad, no data-direction buttons, no arrow-walk; the view joystick stays.
+  medidas.calmPending = await ev(`![...document.styleSheets].some(sheet => sheet.href?.endsWith('/game/ow_calm.css'))`);
+  ok(medidas.calmPending === true, 'the late style already loaded before W-4 measured the initial layout');
   const botones = await ev(`(() => [...document.querySelectorAll('#joy button')].filter(b=>b.textContent.includes('Skip tutorial')).map(b=>b.textContent.trim()))()`);
   medidas.botones = botones;
   const retiro = JSON.parse(await ev(`JSON.stringify((() => ({ pad: !!document.querySelector('.walk-pad'), dataDirections: document.querySelectorAll('[data-direction]').length, skipHeight: (document.querySelector('#joy button') || {getBoundingClientRect:()=>({height:0})}).getBoundingClientRect().height }))())`));
@@ -91,6 +99,7 @@ async function main() {
   // The Soberano retired the legacy #joy UI in WEB-MAP-CONTINUITY-01 (#875).
   // Its button stays in the DOM for consumers, but it must no longer occupy screen space.
   ok(retiro.skipHeight === 0, 'the retired Skip tutorial row reappeared: ' + retiro.skipHeight);
+  srv.releaseCalm();
   // Close the Welcome panel: ow_calm.css deliberately folds the sticks while a panel is open.
   await ev(`(() => { const b = document.querySelector('.cats [data-cat=Welcome][aria-pressed="true"]'); if (b) b.click(); return true; })()`);
   // Measure the real camera and character controls only when their map mode is visible.
@@ -148,4 +157,4 @@ async function main() {
 }
 
 main().catch((e) => { fallos.push(String(e)); console.log(JSON.stringify({ piece: 'W-4', medidas, fallos })); })
-  .finally(() => { try { ws?.close(); } catch {} ch?.close(); srv?.close(); process.exitCode = fallos.length ? 1 : 0; });
+  .finally(() => { try { ws?.close(); } catch {} ch?.close(); srv?.releaseCalm(); srv?.close(); process.exitCode = fallos.length ? 1 : 0; });
