@@ -88,15 +88,17 @@
   }
   // Two reviewed visual slots, not game entities or a final district count.
   // Reference locations: Art Direction v2 lines 468–476, using only the two approved blocks.
+  // One uniform art-space fit, independent of camera or gameplay coordinates.
+  var FIT = 0.54, ART_X = 0.9, ART_Y = 0.35;
   var slots = Object.freeze([
     Object.freeze({ x: 0, y: -2.55, draw: blockA }),
     Object.freeze({ x: 2.55 * Math.cos(-Math.PI / 10), y: 2.55 * Math.sin(-Math.PI / 10), draw: blockB })
   ]);
   function paint(g, F, V, box, o) {
     var angle = Math.atan2(V.G.sin || 0, V.G.cos ?? 1);
-    var tilt = 0.5 * (V.G.tilt || 1), scale = F.L * F.k;
+    var tilt = 0.5 * (V.G.tilt || 1), scale = F.L * F.k * FIT;
     slots.map(function (slot) {
-      var p = F.at(slot.x, slot.y, 0);
+      var p = F.at(ART_X + slot.x * FIT, ART_Y + slot.y * FIT, 0);
       return { x: p[0] - o[0] + box, y: p[1] - o[1] + box, draw: slot.draw };
     }).sort(function (a, b) { return a.y - b.y; }).forEach(function (slot) {
       slot.draw(g, { x: slot.x, y: slot.y, scale: scale, angle: angle, tilt: tilt });
@@ -128,7 +130,7 @@
     describePlaces(active);
     if (!active) { return false; }
     var F = frame(V); if (!F) { return false; }
-    var o = F.at(0, 0, 0), box = Math.ceil(F.L * F.k * 6.4);
+    var o = F.at(0, 0, 0), box = Math.ceil(F.L * F.k * (6.4 * FIT + 1));
     if (box <= 0 || o[0] < -box || o[1] < -box || o[0] > g.canvas.width + box || o[1] > g.canvas.height + box) { return false; }
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); still(g, V, F, o, box); g.restore();
     return true;
