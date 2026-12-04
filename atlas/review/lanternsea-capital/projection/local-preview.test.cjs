@@ -95,15 +95,20 @@ test('Places relabels exactly the eight canonical places as services without los
   const custom=sheet.model({buildings:[customRole]},null,true).items[0];
   assert.equal(custom.service,false);assert.equal(custom.name,customRole.name);
 });
-test('Capital effects never animate even without reduced motion; Claude building geometry is unchanged',()=>{
+test('Only the Claude v2 tower and dome paint, without effects even without reduced motion',()=>{
   const vm=require('node:vm');
   const src=fs.readFileSync(game+'/capital-preview.js','utf8');
-  const review=require('../../../review/lanternsea-capital/capital_city.js');
-  const gradient={addColorStop(){}};
+  const {createHash}=require('node:crypto');
+  for(const [id,digest] of Object.entries({A:'8f939c729bd8d38153819345c443df1e1989ecdf6c878b9d930debec1a700b74',B:'d42e53bed1d69608e95fae2f8796d2023833d87b8b8376cfa8c4c34dcb00b4b8'})){
+    const section=src.match(new RegExp('  var block'+id+' = .*?\\n([\\s\\S]*?)    return draw;'))?.[1];
+    assert.ok(section);
+    assert.equal(createHash('sha256').update(section).digest('hex'),digest);
+  }
+  const gradient={addColorStop(...args){calls.push(['stop',...args]);}};
   const calls=[];
   const ctx=()=>new Proxy({canvas:{width:900,height:700}}, {get(t,k){
     if(k in t) return t[k];
-    if(k.toString().startsWith('create'))return ()=>gradient;
+    if(k.toString().startsWith('create'))return (...a)=>{calls.push([k,...a]);return gradient;};
     return (...args)=>calls.push([k,...args]);
   }});
   let frames=0, clockReads=0, baseDraws=0, reduce=false;
@@ -113,14 +118,15 @@ test('Capital effects never animate even without reduced motion; Claude building
       createElement(tag){assert.equal(tag,'canvas');return {getContext:ctx};}}};
   vm.runInNewContext(src,{window:root});
   const city=root.AtlasCapitalCity, Q=town.CAPITAL.q, R=town.CAPITAL.r;
-  assert.equal(JSON.stringify(city.halls()),JSON.stringify(review.halls()));
-  assert.equal(JSON.stringify(city.sunflower(89,.165)),JSON.stringify(review.sunflower(89,.165)));
-  assert.equal(JSON.stringify(city.LAMPS),JSON.stringify(review.LAMPS));
   const V={P:(q,r)=>({x:(q-Q)*40,y:(r-R)*40}),turn:(x,y)=>({x,y}), G:{cx:450,cy:350,k:1},
     world:{...world(),capitalPreview:true},height:()=>0,HSTEP:2};
   const output=ctx();
   assert.equal(root.AtlasMapFog.draw(output,V),'base');
   assert.equal(city.cache.bakes,1); assert.ok(calls.length>100);
+  assert.equal(calls.filter(([op])=>op==='createRadialGradient').length,2); // one drop shadow per block
+  assert.ok(calls.filter(([op])=>op==='stop').every(([, ,c])=>c.startsWith('rgba(3,12,22,')));
+  assert.equal(calls.filter(([op])=>op==='arc').length,1); // only the dome's specular geometry
+  assert.ok(!calls.some(([op])=>op==='fillText'||op==='strokeText'));
   calls.length=0;assert.equal(root.AtlasMapFog.draw(output,V),'base');
   const ordinary=calls.map(([k,...a])=>[k,...a.map(v=>typeof v==='object'?'canvas':v)]);
   reduce=true;calls.length=0;assert.equal(root.AtlasMapFog.draw(output,V),'base');
