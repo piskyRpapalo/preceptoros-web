@@ -41,6 +41,11 @@
    "version": "preceptoros-2026-25-mu",
    "by": "Dot (with owner approval)",
    "cause": "WEB #1052 Capital correction at 49ee5c3026a4ce71c544b346d6c4c8d30930f54f; owner-approved reservation recorded in Mesa"
+  },
+  {
+   "version": "preceptoros-2026-25-mw",
+   "by": "Dot (owner-approved scope)",
+   "cause": "WEB #1054 static Claude Art Direction v2 sheets only; owner confirmed reservation in private Mesa #77"
   }
  ]
 }
