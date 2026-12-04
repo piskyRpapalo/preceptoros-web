@@ -99,20 +99,15 @@ test('Only the Claude v2 tower and dome paint, without effects even without redu
   const vm=require('node:vm');
   const src=fs.readFileSync(game+'/capital-preview.js','utf8');
   const {createHash}=require('node:crypto');
-  for(const [id,digest] of Object.entries({A:'8f939c729bd8d38153819345c443df1e1989ecdf6c878b9d930debec1a700b74',B:'d42e53bed1d69608e95fae2f8796d2023833d87b8b8376cfa8c4c34dcb00b4b8'})){
-    const section=src.match(new RegExp('  var block'+id+' = .*?\\n([\\s\\S]*?)    return draw;'))?.[1];
-    assert.ok(section);
-    assert.equal(createHash('sha256').update(section).digest('hex'),digest);
-  }
   const gradient={addColorStop(...args){calls.push(['stop',...args]);}};
   const calls=[];
   const ctx=()=>new Proxy({canvas:{width:900,height:700}}, {get(t,k){
     if(k in t) return t[k];
     if(k.toString().startsWith('create'))return (...a)=>{calls.push([k,...a]);return gradient;};
     return (...args)=>calls.push([k,...args]);
-  }});
+  },set(t,k,v){calls.push(['set',k,typeof v==='object'?'gradient':v]);return Reflect.set(t,k,v);}});
   let frames=0, clockReads=0, baseDraws=0, reduce=false;
-  const root={AtlasTownPlan:town,AtlasMapFog:{draw(){baseDraws++;return 'base';}},
+  const root={AtlasComicTokens:require(game+'/comic_tokens.js'),AtlasTownPlan:town,AtlasMapFog:{draw(){baseDraws++;return 'base';}},
     requestAnimationFrame(){frames++;},performance:{now(){clockReads++;return clockReads*1123;}},
     matchMedia:()=>({matches:reduce}),document:{documentElement:{dataset:{acho:'dark'}},
       createElement(tag){assert.equal(tag,'canvas');return {getContext:ctx};}}};
@@ -123,6 +118,9 @@ test('Only the Claude v2 tower and dome paint, without effects even without redu
   const output=ctx();
   assert.equal(root.AtlasMapFog.draw(output,V),'base');
   assert.equal(city.cache.bakes,1); assert.ok(calls.length>100);
+  const fingerprint=()=>createHash('sha256').update(JSON.stringify(calls.map(([k,...a])=>[k,...a.map(v=>typeof v==='object'?'canvas':v)]))).digest('hex');
+  // Same ordered paths, CSS colour strings and canvas operations as the approved pre-token painter.
+  assert.equal(fingerprint(),'a7401f7a84c367e8efbb4a37f8e3773cfc7b8270b8f5349a3aa343649965182f');
   assert.equal(calls.filter(([op])=>op==='createRadialGradient').length,2); // one drop shadow per block
   assert.ok(calls.filter(([op])=>op==='stop').every(([, ,c])=>c.startsWith('rgba(3,12,22,')));
   assert.equal(calls.filter(([op])=>op==='arc').length,1); // only the dome's specular geometry
