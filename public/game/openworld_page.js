@@ -13,15 +13,9 @@
   var quieto = raiz.matchMedia && raiz.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var alone = /[?&]colony=alone\b/.test(raiz.location.search), CP = raiz.AtlasColoniaPagina, colonia_ocultos = 0, colonia = null, colonia_fuente = 'NO_DATA', colonia_error = '';
   var live = 'pending', live_fuente = 'NO_DATA'; // the heartbeat: pending, ok, or its cause
-  // The public Capital is the only persistent OpenWorld projection. The old view remains available
-  // only to isolated loopback fixtures, so a public query parameter cannot restore legacy nodes.
-  var loopback = /^(127\.0\.0\.1|localhost)$/.test(raiz.location.hostname);
-  var capitalOnly = !loopback || new URLSearchParams(raiz.location.search).get('capital-only') === '1';
-  function visitorHome() {
-    var t = raiz.AtlasTownPlan, p = raiz.AtlasMapPainter, w = p && p.world();
-    var c = t && t.CAPITAL, cell = c && w && w.cells.at[c.q + ',' + c.r];
-    return cell && cell[3] !== 'water' ? [c.q, c.r] : null;
-  }
+  // The legacy projection is available only to isolated loopback fixtures.
+  var capitalOnly = !/^(127\.0\.0\.1|localhost)$/.test(raiz.location.hostname) ||
+    new URLSearchParams(raiz.location.search).get('capital-only') === '1';
   // Synthetic fixture, opt-in with ?fixture=sintetica: it is labelled SYNTHETIC on the page, never a live colony.
   var FIXTURE = { nodes: [{ id: 'cabin', q: 0, r: 0 }, { id: 'ring-e', q: 1, r: 0 }, { id: 'ring-ne', q: 1, r: -1 }, { id: 'ring-nw', q: 0, r: -1 }, { id: 'ring-w', q: -1, r: 0 }, { id: 'ring-sw', q: -1, r: 1 }, { id: 'ring-se', q: 0, r: 1 }, { id: 'doggee-a', q: 2, r: 0 }, { id: 'doggee-b', q: 2, r: -1 }], buildings: [{ id: 'b-cabin', node: 'cabin' }, { id: 'b-ring-e', node: 'ring-e' }, { id: 'b-ring-nw', node: 'ring-nw' }, { id: 'b-ring-sw', node: 'ring-sw' }, { id: 'b-doggee-a', node: 'doggee-a' }, { id: 'b-doggee-b', node: 'doggee-b' }], units: [] };
   // IC7-S4 (D11): the looks of the fixture's nodes; Doggee is the flat look. The live state carries its own looks.
@@ -29,7 +23,7 @@
   var frases_el = doc.getElementById('frases');
   // TA-4 (D13-D16): the terminal, the anchor and the joystick live in colony_controls.js; the page passes its state in.
   var CC = raiz.AtlasColonyControls;
-  var CCT = CC ? CC.attach({ doc: doc, win: raiz, visitorHome: capitalOnly ? visitorHome : null, colony: function () { return colonia; }, looks: function () { return colony_looks; }, seals: function () { return colony_seals; }, redraw: function () { draw(); renderFrases(); }, stepped: function () { var vb = doc.getElementById('visitor-play'); if (vb) { vb.dispatchEvent(new CustomEvent('visitor:advance')); } }, walk: function () { walkLoop(); }, entered: function (node) { var W = raiz.AtlasInvocacionViva; if (W) { W.tunnel(function () { enterBuilding(node); }); } else { enterBuilding(node); } } }) : null;
+  var CCT = CC ? CC.attach({ doc: doc, win: raiz, capitalOnly: capitalOnly, colony: function () { return colonia; }, looks: function () { return colony_looks; }, seals: function () { return colony_seals; }, redraw: function () { draw(); renderFrases(); }, stepped: function () { var vb = doc.getElementById('visitor-play'); if (vb) { vb.dispatchEvent(new CustomEvent('visitor:advance')); } }, walk: function () { walkLoop(); }, entered: function (node) { var W = raiz.AtlasInvocacionViva; if (W) { W.tunnel(function () { enterBuilding(node); }); } else { enterBuilding(node); } } }) : null;
   // P5a: the view hitl_walkers.js reads on every visitor:draw (the «?» and the walkers).
   raiz.AtlasOpenworldView = function () { return { capitalOnly: capitalOnly, colony: colonia_error || !alone ? null : colonia, t: entrada.t, reduced: quieto, looks: colony_looks, seals: colony_seals, mana: colony_mana, pending: colony_pending, controls: CCT, state: state, redraw: function () { draw(); } }; };
   // Zoom and orbit use the canvas state; the map picture alone changes (law P5).
@@ -121,7 +115,7 @@
       tecnico = 'Colony: NO_DATA · ' + (colonia_error || (tutorial ? 'state.json lists no node' : 'state not loaded yet')) + '.';
     }
     if (CCT) { CCT.start(capitalOnly); }
-    if (capitalOnly) { linea = 'Capital · no persistent node destinations in this public world.'; tecnico = 'Public map projection; the registry is unchanged.'; }
+    if (capitalOnly) { linea = 'Capital · no public node destinations.'; tecnico = 'Registry unchanged.'; }
     state.textContent = linea; state.dataset.live = capitalOnly ? '-' : live === 'ok' ? nombres.join(' ') || '-' : ''; // Y7: node_live.js
     doc.getElementById('state-tech').textContent = tecnico;
     renderFrases();
@@ -166,9 +160,7 @@
   }
   if (!capitalOnly && new URLSearchParams(raiz.location.search).get('fixture') === 'sintetica') { colonia = FIXTURE; colonia_fuente = 'fixture'; colony_looks = FIXTURE_LOOKS; colony_seals = {}; colony_mana = {}; }
 
-  // W-3: a click or tap on a visible node walks the avatar there over the visible route. The walk runs one frame at a
-  // time (frames are counted, never milliseconds); arrival enters the node (colony_controls.js).
-  // One loop at a time: a walk started by a click or by the keyboard runs the same frames (colony_controls walkTo).
+  // Pointer and keyboard share the same one-frame route loop.
   var looping = false;
   function walkLoop() {
     if (!CCT || looping) { return; }
@@ -180,8 +172,7 @@
     draw(); renderFrases();
     if (more) { raiz.requestAnimationFrame(step); } else { looping = false; }
   }
-  // The online node picker navigates ONLY to the currently measured LIVE colony already on this map.
-  // It never creates a node, signs a grant, opens a private service or changes the historical record.
+  // Node picker: only measured LIVE destinations; no node creation.
   doc.addEventListener('online:walk-node', function (e) {
     var id = e.detail && e.detail.id;
     var found = colonia && Array.isArray(colonia.nodes) && colonia.nodes.some(function (n) {
