@@ -81,3 +81,11 @@ html.bh.sh #gamepad .gp-mid.ag-face :is(.gp-b,.cats button){grid-area:auto!impor
 html.bh.sh #gamepad .gp-mid.ag-face :is(.gp-b,.cats button)[hidden]{display:none!important}
 html.sh :is(.sh-panel,#sh-chan,#sh-tut) :focus-visible,html.sh .sh-bang:focus-visible{outline:3px solid var(--bh-accent);outline-offset:2px}
 @media (forced-colors:active){html.sh :is(.sh-panel,.sh-head,#sh-tut,#sh-chan button,.sh-row){background:Canvas;color:CanvasText;border-color:CanvasText}html.sh .sh-bang,html.sh .sh-dot{background:Highlight;color:HighlightText;border-color:CanvasText}}
+
+/* Narrow portrait: separate the two stick wings from the action hits without changing either target. */
+@media (max-width:560px) and (orientation:portrait){
+  html.bh.sh:not([data-ow-typing]) #gamepad:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+  html.bh.sh #gamepad>#view-joystick{grid-area:1/1;justify-self:start}
+  html.bh.sh #gamepad>#character-joystick{grid-area:1/2;justify-self:end}
+  html.bh.sh #gamepad>.gp-mid.ag-face{grid-area:2/1/3/3;width:100%;flex-wrap:wrap}
+}
