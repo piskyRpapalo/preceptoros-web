@@ -301,6 +301,9 @@ jobs:
             node atlas/acho_bust_cases.mjs
             node atlas/acho_crab_cases.mjs
             node atlas/chrome_launch_cases.mjs
+            node atlas/no_undefined.mjs
+            node --test tests/citations.test.mjs
+            node atlas/vector_cases.mjs
             node atlas/comic_accents_cases.mjs
             node atlas/comic_atoms_cases.mjs
             node atlas/comic_css_parity_cases.mjs
