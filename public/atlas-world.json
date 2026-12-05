@@ -1,12 +1,12 @@
 {
  "esquema": "atlas.mundo/1",
  "procedencia": "medido en local por atlas/world.py; sin rutas, sin nombres",
- "medido_el": "2026-12-05T14:25Z",
- "maquina": "Linux x86_64 · Python 3.14.4",
+ "medido_el": "2026-12-05T19:01Z",
+ "maquina": "Linux x86_64 · Python 3.13.18",
  "pruebas_web": 83,
  "lenguas": 0,
  "techo_bloque_b": 26214400,
  "gzip_juego_b": null,
- "version_sw": "preceptoros-2026-25-my",
+ "version_sw": "preceptoros-2026-25-na",
  "arnes_sw": "31/31"
 }

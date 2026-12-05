@@ -80,8 +80,8 @@
   if (root.addEventListener && root.location && root.location.search.indexOf('landing=1') >= 0) {
     root.addEventListener('message', function (e) {
       if (e.origin !== root.location.origin || !e.data || e.data.type !== 'preceptoros:enter-openworld') { return; }
-      if (root.AtlasTerminalPanel && root.AtlasTerminalPanel.mounted) { root.AtlasTerminalPanel.mounted.show('Welcome'); }
-      var play = root.document.getElementById('welcome-play'); if (play && !play.hidden) { play.scrollIntoView({ block: 'nearest' }); play.focus({ preventScroll: true }); }
+      // Entering from the landing no longer opens the Tutorial panel: it started empty on phones (Sovereign, 2026-12-05).
+      var play = root.document.getElementById('welcome-play'); if (play && !play.hidden && play.getClientRects().length) { play.scrollIntoView({ block: 'nearest' }); play.focus({ preventScroll: true }); }
       if (root.AtlasOpenworldFollow) { root.AtlasOpenworldFollow.read(); }
     });
   }
