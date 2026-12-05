@@ -15,12 +15,12 @@
   var STEPS = Object.freeze([
     ['play', 'This little crab is you. Press Play: your visit is signed on this device.'],
     ['meet', 'Hello, I am your preceptor. The Capital is everyone\'s town. Your crab is a visitor, not a node. Shall we begin?'],
-    ['beacon', 'The visitor beacon gives your first copper. Press «Visit the beacon».'],
-    ['summon', 'Copper buys a summon: an egg that hatches into a troop. The beacon\'s copper pays for two: press the reef summon twice.'],
-    ['practice', 'Your troop can practise. Press Go: we walk to the coliseum, hex by hex, and try a practice wave. Nothing is won or lost.'],
-    ['conquest', 'Now a real fight. Press Go: we walk to the nearest grey building. Challenge its guardian; only a win counts.'],
-    ['town', 'Your conquest opened new buildings in the town. The doctor on duty was open from the start: it makes the game readable for everyone.'],
-    ['explore', 'The map is yours. Walk freely; Help keeps every step of this adventure.']
+    ['beacon', 'The visitor beacon gives your army its first copper. Press «Visit the beacon».'],
+    ['summon', 'Copper buys a summon: an egg that hatches into a wave, your army\'s first troop. The beacon\'s copper pays for two: press the reef summon twice.'],
+    ['practice', 'Your troop can practise. Press Go: we walk to the Coral Ring, hex by hex, and try a practice wave. Nothing is won or lost.'],
+    ['conquest', 'Now a real fight. Press Go: we walk to the nearest grey building. Challenge its guardian; only a win counts. Meet its challenge too for a seal.'],
+    ['town', 'Your conquest opened new buildings. The Lab was open from the start: it makes the game readable for everyone.'],
+    ['explore', 'The sea is yours: gather seals, grow your army. Help keeps every step of this adventure.']
   ].map(Object.freeze));
   var IDS = STEPS.map(function (s) { return s[0]; });
   // Pure: step(v) → the id of the next step, from what the visit has really done. v: { visit, met, claimed, troops,
@@ -106,7 +106,7 @@
     var i = index(id);
     count.textContent = 'First adventure · ' + (i + 1) + ' of ' + IDS.length;
     var words = say(id);
-    if (id === 'practice' && st && !(st.troops || []).length) { words = 'Your egg is hatching into a troop; the house says when. Then press Go to the coliseum.'; }
+    if (id === 'practice' && st && !(st.troops || []).length) { words = 'Your egg is hatching into a wave; the house says when. Then press Go to the Coral Ring.'; }
     var hatching = id === 'conquest' && !walking && !at && st && (st.eggs || []).length > 0; // a real fight waits for the whole squad (measured: two reef troops win about half the time against two reef guards, one alone about one in ten)
     if (hatching) { words = 'Your other egg is still hatching. Wait for it: two troops win about half the time against the weakest guardians; one alone, about one time in ten.'; }
     else if (id === 'conquest' && threat && !lost) { words = threat; }
