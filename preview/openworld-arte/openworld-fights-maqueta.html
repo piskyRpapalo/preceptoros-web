@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenWorld · Fights · maqueta privada (datos ficticios)</title>
+<style>
+/* Maqueta privada · OWNER · OPENWORLD ARTE R1 · Dots · 2026-12-05
+   Datos ficticios. Sin reglas de combate: sólo presentación. Sin red, sin scripts externos. */
+:root{
+  --abyss:#071521; --water:#0d2433; --line:#1d3a4c; --foam:#e8f3f2; --kelp:#93aeb6;
+  --lantern:#ffc46b; --glow:#63e0d3; --crab:#73B3F0; --ink:#1E1826; --paper:#F2F5F7;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--abyss);color:var(--foam);font:400 14px/1.5 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:18px}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--glow)}
+h1{font:800 clamp(1.6rem,4vw,2.4rem)/1.05 var(--display);margin:0;letter-spacing:-.02em}
+.note{color:var(--kelp);max-width:72ch;margin:0}
+:focus-visible{outline:2px solid var(--lantern);outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.bar .lbl{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--kelp)}
+button{font:600 13px/1 var(--body);color:var(--foam);background:var(--water);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--glow)}
+button[aria-pressed="true"]{background:var(--foam);color:var(--abyss);border-color:var(--foam)}
+button:disabled{opacity:.5;cursor:default}
+
+/* ---------- escena (mapa submarino) ---------- */
+.frame{position:relative;border:1px solid var(--line);overflow:hidden;background:#04101a}
+.frame.narrow{width:360px;height:740px;max-width:100%}
+.frame.desk{width:100%;height:680px}
+.map{position:absolute;inset:0;width:100%;height:100%}
+.map .wave{animation:drift 9s ease-in-out infinite alternate}
+.map .ray{animation:sway 12s ease-in-out infinite alternate;transform-origin:center top}
+.map .crab{animation:bob 1.6s ease-in-out infinite}
+@keyframes drift{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+@keyframes sway{from{opacity:.5}to{opacity:.9}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.still .map *, .still .map{animation:none!important}
+.still .spin{animation:none!important}
+
+/* ---------- panel Fights ---------- */
+.panel{position:absolute;left:0;right:0;bottom:0;background:rgba(7,21,33,.94);border-top:1px solid var(--line);
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;max-height:58%;overflow:auto}
+.desk .panel{left:auto;top:0;bottom:0;right:0;width:360px;max-height:none;border-top:0;border-left:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.head h2{font:700 18px/1.1 var(--display);margin:0}
+.turn{font:500 12px/1 var(--mono);color:var(--foam);border:1px solid var(--foam);border-radius:4px;padding:6px 8px;white-space:nowrap}
+.fict{font:600 10px/1 var(--mono);letter-spacing:.1em;color:var(--lantern);border:1px dashed var(--lantern);padding:4px 6px;border-radius:4px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{border:1px solid var(--line);background:var(--water);padding:8px;display:grid;gap:6px;min-width:0}
+.card b{font:600 13px/1.2 var(--body)}
+.state{display:flex;align-items:center;gap:6px;font:500 12px/1.2 var(--body)}
+.pips{display:flex;gap:3px}
+.pips i{width:10px;height:10px;border:1px solid var(--foam);display:inline-block}
+.pips i.on{background:var(--foam)}
+.pips i.lo{background:repeating-linear-gradient(45deg,var(--foam) 0 2px,transparent 2px 4px)}
+.card.active{border-color:var(--glow)}
+.badge{font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border:1px solid currentColor;border-radius:3px;align-self:start}
+.b-turn{color:var(--glow)} .b-wait{color:var(--kelp)} .b-hit{color:var(--lantern)} .b-end{color:var(--foam)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{position:relative;text-align:left;padding:0 12px;min-height:48px}
+.actions button .n{position:absolute;top:-7px;left:-7px;width:20px;height:20px;border-radius:50%;background:var(--foam);color:var(--abyss);font:700 11px/20px var(--mono);text-align:center}
+.actions button .ico{font-family:var(--mono);margin-right:6px}
+.log{font:400 12px/1.4 var(--mono);color:var(--kelp);border-top:1px solid var(--line);padding-top:8px;margin:0}
+.result{border:2px solid var(--lantern);padding:10px;display:grid;gap:6px}
+.result h3{font:800 16px/1.1 var(--display);margin:0;color:var(--lantern)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.legend div{border-left:2px solid var(--line);padding-left:10px;color:var(--kelp);font-size:13px}
+.legend b{color:var(--foam);font-family:var(--display)}
+.order{font:500 12px/1.5 var(--mono);color:var(--kelp);margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">OWNER · OpenWorld · Arte R1 · maqueta privada</span>
+    <h1>Fights, sobre el mapa submarino</h1>
+    <p class="note">Datos ficticios marcados como tales. No hay reglas ni cálculos de combate: sólo se dibuja la presentación. El cangrejo azul y la torre y cúpula del Commons se mantienen como referencia.</p>
+  </header>
+
+  <div class="bar" role="group" aria-label="Controles de la maqueta">
+    <span class="lbl">Vista</span>
+    <button id="v-combat" type="button" aria-pressed="true">Combate</button>
+    <button id="v-result" type="button" aria-pressed="false">Resultado</button>
+    <span class="lbl">Movimiento</span>
+    <button id="m-live" type="button" aria-pressed="true">En vivo</button>
+    <button id="m-still" type="button" aria-pressed="false">Modo quieto</button>
+  </div>
+
+  <div class="bar"><span class="lbl">Estrecha 360×740</span></div>
+  <div class="frame narrow" id="f-narrow" data-view="combat">
+    <!-- mapa -->
+    <svg class="map" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="wn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b88a2"/><stop offset=".5" stop-color="#185170"/><stop offset="1" stop-color="#0a1a30"/></linearGradient>
+        <linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8197"/><stop offset="1" stop-color="#2c5b6b"/></linearGradient>
+      </defs>
+      <rect width="360" height="740" fill="url(#wn)"/>
+      <g class="ray" opacity=".35"><polygon points="90,0 110,0 150,520 120,520" fill="#9fe6e0" opacity=".18"/><polygon points="210,0 226,0 250,460 226,460" fill="#9fe6e0" opacity=".14"/></g>
+      <path d="M0 470 Q90 440 180 470 T360 460 L360 740 L0 740Z" fill="url(#sn)"/>
+      <!-- Commons: plaza hexagonal, torre Babel y cúpula del Lab -->
+      <g transform="translate(180 360)">
+        <polygon points="0,-62 54,-31 54,31 0,62 -54,31 -54,-31" fill="#e8f3f2" fill-opacity=".22" stroke="#e8f3f2" stroke-opacity=".5"/>
+        <polygon points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15" fill="#e8f3f2" fill-opacity=".3"/>
+        <rect x="-5" y="-62" width="10" height="34" fill="#bff3ee" opacity=".85"/>
+        <rect x="-8" y="-74" width="16" height="12" fill="#e8f3f2"/>
+        <polygon points="-6,-74 0,-96 6,-74" fill="#e8f3f2"/>
+        <path d="M30 40 A22 22 0 0 1 74 40 Z" fill="#9fe6e0" fill-opacity=".45" stroke="#e8f3f2" stroke-opacity=".7"/>
+        <rect x="26" y="40" width="52" height="5" fill="#e8f3f2" fill-opacity=".6"/>
+      </g>
+      <!-- cangrejo azul -->
+      <g class="crab" transform="translate(180 470)">
+        <ellipse cx="0" cy="14" rx="26" ry="9" fill="#ffb454" opacity=".25" stroke="#ffb454" stroke-width="2"/>
+        <g stroke="#1E1826" stroke-width="2.5" fill="none" stroke-linecap="round">
+          <path d="M-14 6 L-22 14 M-12 10 L-20 20 M14 6 L22 14 M12 10 L20 20"/>
+        </g>
+        <path d="M-22 -2 Q-30 -12 -28 -20 M22 -2 Q30 -12 28 -20" stroke="#1E1826" stroke-width="2.5" fill="none"/>
+        <circle cx="-28" cy="-22" r="6" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/>
+        <circle cx="28" cy="-22" r="6" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/>
+        <ellipse cx="0" cy="0" rx="16" ry="11" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/>
+        <circle cx="-5" cy="-6" r="2.2" fill="#F2F5F7" stroke="#1E1826"/><circle cx="5" cy="-6" r="2.2" fill="#F2F5F7" stroke="#1E1826"/>
+      </g>
+    </svg>
+
+    <!-- panel Fights -->
+    <section class="panel" aria-labelledby="fn-h" data-view-panel="combat">
+      <div class="head">
+        <h2 id="fn-h">Fights</h2>
+        <span class="turn" aria-label="Turno 3 de 8">Turno 3/8</span>
+      </div>
+      <span class="fict">FICTICIO · contendientes de prueba</span>
+      <div class="cards">
+        <div class="card active" aria-label="Contendiente Alfa, activo, estado 6 de 10">
+          <b>Alfa (ficticio)</b>
+          <span class="badge b-turn">▶ Tu turno</span>
+          <span class="state"><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="lo"></i><i></i><i></i><i></i></span> 6/10</span>
+        </div>
+        <div class="card" aria-label="Contendiente Beta, en espera, estado 4 de 10">
+          <b>Beta (ficticio)</b>
+          <span class="badge b-wait">‖ En espera</span>
+          <span class="state"><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span> 4/10</span>
+        </div>
+      </div>
+      <div class="actions" role="group" aria-label="Acciones principales">
+        <button type="button" data-order="1"><span class="n" aria-hidden="true">1</span><span class="ico">A</span>Atacar</button>
+        <button type="button" data-order="2"><span class="n" aria-hidden="true">2</span><span class="ico">D</span>Defender</button>
+        <button type="button" data-order="3"><span class="n" aria-hidden="true">3</span><span class="ico">O</span>Usar objeto</button>
+        <button type="button" data-order="4"><span class="n" aria-hidden="true">4</span><span class="ico">H</span>Huir</button>
+      </div>
+      <p class="log">Registro ficticio: “Alfa prepara acción · sin resultado aún”.</p>
+      <div class="result" hidden data-view-panel="result" aria-live="polite">
+        <h3>Resultado (ficticio)</h3>
+        <span class="badge b-end">■ Fin del combate</span>
+        <p>Gana Alfa (ficticio). Turno final 8/8.</p>
+        <button type="button" data-order="5">Volver a Combate</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="bar"><span class="lbl">Escritorio</span></div>
+  <div class="frame desk" id="f-desk" data-view="combat">
+    <svg class="map" viewBox="0 0 1100 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62c6d2"/><stop offset=".5" stop-color="#2b88a2"/><stop offset="1" stop-color="#0a1a30"/></linearGradient>
+      </defs>
+      <rect width="1100" height="680" fill="url(#wd)"/>
+      <path d="M0 520 Q280 490 560 520 T1100 510 L1100 680 L0 680Z" fill="#3f8197"/>
+      <g transform="translate(470 380)">
+        <polygon points="0,-70 61,-35 61,35 0,70 -61,35 -61,-35" fill="#e8f3f2" fill-opacity=".22" stroke="#e8f3f2" stroke-opacity=".5"/>
+        <rect x="-6" y="-70" width="12" height="38" fill="#bff3ee" opacity=".85"/>
+        <rect x="-9" y="-84" width="18" height="14" fill="#e8f3f2"/>
+        <polygon points="-7,-84 0,-108 7,-84" fill="#e8f3f2"/>
+        <path d="M34 44 A24 24 0 0 1 82 44 Z" fill="#9fe6e0" fill-opacity=".45" stroke="#e8f3f2" stroke-opacity=".7"/>
+      </g>
+      <g class="crab" transform="translate(470 450)">
+        <ellipse cx="0" cy="16" rx="30" ry="10" fill="#ffb454" opacity=".25" stroke="#ffb454" stroke-width="2"/>
+        <path d="M-25 -2 Q-34 -14 -32 -24 M25 -2 Q34 -14 32 -24" stroke="#1E1826" stroke-width="2.5" fill="none"/>
+        <circle cx="-32" cy="-26" r="7" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/>
+        <circle cx="32" cy="-26" r="7" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/>
+        <ellipse cx="0" cy="0" rx="18" ry="12" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/>
+      </g>
+    </svg>
+    <section class="panel" aria-labelledby="fd-h" data-view-panel="combat">
+      <div class="head"><h2 id="fd-h">Fights</h2><span class="turn">Turno 3/8</span></div>
+      <span class="fict">FICTICIO · contendientes de prueba</span>
+      <div class="cards">
+        <div class="card active"><b>Alfa (ficticio)</b><span class="badge b-turn">▶ Tu turno</span><span class="state"><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="lo"></i><i></i><i></i><i></i></span> 6/10</span></div>
+        <div class="card"><b>Beta (ficticio)</b><span class="badge b-wait">‖ En espera</span><span class="state"><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span> 4/10</span></div>
+      </div>
+      <div class="actions" role="group" aria-label="Acciones principales">
+        <button type="button" data-order="1"><span class="n" aria-hidden="true">1</span><span class="ico">A</span>Atacar</button>
+        <button type="button" data-order="2"><span class="n" aria-hidden="true">2</span><span class="ico">D</span>Defender</button>
+        <button type="button" data-order="3"><span class="n" aria-hidden="true">3</span><span class="ico">O</span>Usar objeto</button>
+        <button type="button" data-order="4"><span class="n" aria-hidden="true">4</span><span class="ico">H</span>Huir</button>
+      </div>
+      <p class="log">Registro ficticio: “Alfa prepara acción · sin resultado aún”.</p>
+      <div class="result" hidden data-view-panel="result" aria-live="polite">
+        <h3>Resultado (ficticio)</h3>
+        <span class="badge b-end">■ Fin del combate</span>
+        <p>Gana Alfa (ficticio). Turno final 8/8.</p>
+        <button type="button" data-order="5">Volver a Combate</button>
+      </div>
+    </section>
+  </div>
+
+  <section aria-labelledby="leg-h">
+    <h2 id="leg-h" style="font:700 18px var(--display);margin:0 0 10px">Lenguaje visual y accesibilidad</h2>
+    <div class="legend">
+      <div><b>Estado sin color</b><br>Cada estado lleva texto y símbolo: ▶ Tu turno, ‖ En espera, ■ Fin. Las barras usan relleno y trama, no sólo color.</div>
+      <div><b>Cangrejo azul</b><br>Siempre visible: el panel deja libre la mitad superior del mapa. Color #73B3F0 con contorno oscuro.</div>
+      <div><b>Luz de estado</b><br>La luz ámbar marca el resultado y la tarjeta activa; sin destellos ni parpadeos.</div>
+      <div><b>Modo quieto</b><br>Detiene oleaje, rayos y balanceo del cangrejo. Respeta también la preferencia de movimiento reducido del sistema.</div>
+    </div>
+    <p class="order" style="margin-top:12px">Orden de foco (teclado, ACHO): 1 Atacar → 2 Defender → 3 Usar objeto → 4 Huir → 5 Volver a Combate. Los números son sólo visuales (aria-hidden); el orden lo da el DOM.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setPressed(ids, on){ ids.forEach(function(id){ document.getElementById(id).setAttribute('aria-pressed', String(id===on)); }); }
+  function setView(v){
+    ['f-narrow','f-desk'].forEach(function(id){
+      var f = document.getElementById(id); f.setAttribute('data-view', v);
+      f.querySelectorAll('[data-view-panel]').forEach(function(p){
+        var show = p.getAttribute('data-view-panel') === v;
+        if (show) { p.removeAttribute('hidden'); } else { p.setAttribute('hidden',''); }
+      });
+    });
+    setPressed(['v-combat','v-result'], v === 'result' ? 'v-result' : 'v-combat');
+  }
+  function setStill(on){
+    document.querySelectorAll('.frame').forEach(function(f){ f.classList.toggle('still', on); });
+    setPressed(['m-live','m-still'], on ? 'm-still' : 'm-live');
+  }
+  document.getElementById('v-combat').addEventListener('click', function(){ setView('combat'); });
+  document.getElementById('v-result').addEventListener('click', function(){ setView('result'); });
+  document.getElementById('m-live').addEventListener('click', function(){ setStill(false); });
+  document.getElementById('m-still').addEventListener('click', function(){ setStill(true); });
+  if (reduce) { setStill(true); }
+  document.querySelectorAll('.result [data-order="5"]').forEach(function(b){ b.addEventListener('click', function(){ setView('combat'); }); });
+  document.querySelectorAll('.actions button').forEach(function(b){ b.addEventListener('click', function(){
+    var log = b.closest('.panel').querySelector('.log'); log.textContent = 'Registro ficticio: “' + b.textContent.trim() + ' elegido · demo, sin efecto”.';
+  }); });
+})();
+</script>
+</body>
+</html>
