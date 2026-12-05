@@ -121,8 +121,8 @@ test('the Capital moves no NPC record and keeps Node 0 clean: the same 72 with a
 test('sabotage: a Capital placed on a node plot, or one that pushes an NPC record, is caught', () => {
   const b = T.plan(lattice(true), MC.KINDS, mix, []), m = b.markList.find((x) => x.capital); m.q = 17; m.r = -6;
   assert.ok(b.markList.some((x) => x.capital && inPlot(x)));
-  // the same plan with the Capital tile no longer kept out of NPC placement: the 72 records are no longer the same
-  const src = readFileSync(new URL('../public/game/town_plan.js', import.meta.url), 'utf8').replace('> CAPITAL.P;', '> -1;');
+  // the same plan with the Capital's parcel (PARCEL) no longer kept out of NPC placement: the 72 records are no longer the same
+  const src = readFileSync(new URL('../public/game/town_plan.js', import.meta.url), 'utf8').replace('> PARCEL.P;', '> -1;');
   assert.notEqual(src, readFileSync(new URL('../public/game/town_plan.js', import.meta.url), 'utf8'), 'sabotage did not apply');
   const mod = { exports: {} }; new Function('module', 'globalThis', src)(mod, {}); const S = mod.exports;
   const npc = (p) => p.markList.filter((x) => x.fog).map((x) => [x.q, x.r, x.id]);
