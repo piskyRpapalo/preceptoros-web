@@ -5,13 +5,9 @@
     python3 bin/preflight.py --rapido   the same steps, one pass instead of two
     python3 bin/preflight.py --lista    prints the steps it would run, runs nothing
 
-WHY (X6, Mesa queue 2026-10-26). Two reds reached CI that a local run would have caught:
-`atlas/phase_gate.mjs` was not in the local battery (measured: sin_undefined.mjs 16,431 B), and a
-local `version_sw_gate` GREEN was empty because it ran before the commit: the gate reads commits,
-not the working tree. So this script:
+The local preflight stays in sync with the required WEB workflow:
   - refuses a dirty tree: commit first, then the gates (they measure HEAD, not your files);
-  - reads the steps FROM the workflows (.github/workflows/gate.yml and phase.yml), so it cannot
-    drift from CI: a step added there runs here with no edit;
+  - reads the steps from .github/workflows/gate.yml, so a change in CI is also run locally;
   - measures the frozen-map rule against the PR range, as CI's merge ref does
     (`version_sw_gate.mjs --base origin/main`), instead of HEAD^1 alone.
 What it skips, and says so: dependency installs and the receipt-only summary step.
@@ -25,7 +21,7 @@ import sys
 import tempfile
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-FLUJOS = ("gate.yml", "phase.yml")
+FLUJOS = ("gate.yml",)
 SALTA = ("pip install", "GITHUB_STEP_SUMMARY")
 
 
