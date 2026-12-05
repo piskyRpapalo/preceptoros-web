@@ -1,16 +1,19 @@
 // Panels close (Sovereign commission 2026-11-08, piece 4 + 5; odd/tasks/crab-alive.md). Every panel has a visible 44 px
 // close (✕): the voices panel gets one here; the Town and Settings sheets already carry «Close» (talk.css draws its ✕).
 // Accepting an action that the crab carries out closes its panel, so the map comes back in view:
-// fight and hatch only close (crab_stage.js zooms with their scene); summon and build also zoom onto the crab and the
+// fight only closes (crab_stage.js zooms with its scene); the beacon and build also zoom onto the crab and the
 // camera stays there until the visitor pans or zooms (a camera courtesy: render only, no state). Escape still closes.
+// Summon and hatch keep Army open (Sovereign 2026-12-05: the panel must not expel the player between summons); the
+// camera still looks at the crab.
 // A tap on the map outside an open panel closes the panel and does nothing else (Sovereign, 2026-11-08): no step, no card.
 (function (root) {
   'use strict';
   var doc = root.document;
   // Pure: what accepting a button does → 'close+look', 'close' or null. Tested in atlas/puros/panel_x_cases.mjs.
   function verdict(id) {
-    if (/^visitor-(summon-|beacon$)|^set-build-/.test(id || '')) { return 'close+look'; }
-    if (/^visitor-(fight-|hatch-)|^bs-challenge$/.test(id || '')) { return 'close'; }
+    if (/^visitor-(summon-|hatch-)/.test(id || '')) { return 'look'; }
+    if (/^visitor-beacon$|^set-build-/.test(id || '')) { return 'close+look'; }
+    if (/^visitor-fight-|^bs-challenge$/.test(id || '')) { return 'close'; }
     return null;
   }
   // Pure: does this tap close the open panel? A still tap (moved ≤ 10 px) on the map canvas while a panel is open.
@@ -53,8 +56,8 @@
       var b = e.target && e.target.closest ? e.target.closest('button') : null, w = b && verdict(b.id);
       if (!w || b.disabled) { return; }
       root.setTimeout(function () {             // after the button's own handler has acted
-        closeAll();
-        var CS = root.AtlasCrabStage; if (w === 'close+look' && CS && CS.look) { CS.look(); }
+        if (w !== 'look') { closeAll(); }
+        var CS = root.AtlasCrabStage; if (w !== 'close' && CS && CS.look) { CS.look(); }
       }, 0);
     });
     // The Town sheet stays under its 8000 B ceiling: it opens by its own button, so one panel at a time is kept here.
