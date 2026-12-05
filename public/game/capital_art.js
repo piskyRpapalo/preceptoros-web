@@ -2,7 +2,7 @@
 // «hex geometry, pearl ceramic, teal glass, copper trim; permanent and public; lit when no node is connected»).
 // Each of the nine buildings gets its own silhouette, readable from afar: the Model tower stacked like a library, the
 // Doctor a glass dome, Customs a copper gate between two pillars, the Workshop three vent stacks, the Agora stepped
-// terraces with a tree of light, the Coliseum a round arena, the Choir three standing shells, the Hostel a lodge
+// terraces with a tree of light, the Coliseum a round ring, the Choir three standing shells, the Hostel a lodge
 // under a copper roof, the Visitor house a round cottage with a lantern. The floor: the Commons plaza (inlaid
 // rings, a pool at the centre), a ring road, pebble spokes to every door, and a pebble trail toward Node 0.
 // State, never colour alone: a locked building stands unlit, faded and ringed by a dashed line (ow_calm.js); night
@@ -141,7 +141,7 @@
       b = prism(g, x, b, C, 0.54 * u, 0.13 * u, PEARL); b = prism(g, x, b, C, 0.38 * u, 0.13 * u, PEARL_D);
       g.save(); g.strokeStyle = css(PEARL, 0.85); g.fillStyle = css(PEARL, 0.9); g.lineWidth = Math.max(1, 0.025 * u); tree(g, x, b - 0.05 * u, -Math.PI / 2, 0.2 * u, 4, u, L); g.restore();
     },
-    coliseum: function (g, x, y, u, C, vt, L) { // a round arena, copper rim, arches
+    coliseum: function (g, x, y, u, C, vt, L) { // a round ring, copper rim, arches
       var r = 0.62 * u, h = 0.28 * u, i; cyl(g, x, y, r, h, PEARL, vt);
       g.fillStyle = css(STONE, undefined, 0.72); g.beginPath(); g.ellipse(x, y - h, 0.46 * u, 0.46 * u * vt, 0, 0, TAU); g.fill();
       g.strokeStyle = css(PEARL_D); g.beginPath(); g.ellipse(x, y - h, 0.54 * u, 0.54 * u * vt, 0, 0, TAU); g.stroke();
