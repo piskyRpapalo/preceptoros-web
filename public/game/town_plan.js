@@ -64,12 +64,16 @@
   var PARCEL = { q: -26, r: 25, P: 8 };
   function centred(loc) { return !!loc && (!/^(127\.0\.0\.1|localhost)$/.test(loc.hostname || '') || /(?:^|[?&])capital-only=1(?:&|$)/.test(loc.search || '')); }
   var CAPITAL = centred(root.location) ? { q: 0, r: 0, R: 3, P: 8 } : { q: PARCEL.q, r: PARCEL.r, R: 3, P: 8 };
+  // The districts' names at the world's centre (Claude, 2026-12-05, from the Lanternsea capital: Babel, the Lab, the MCP
+  // gate, Rack Energy, Native Intelligence). Same ids, services and taps; only the name on the map changes.
+  var DISTRICT = { tower: 'Babel', doctor: 'The Lab', customs: 'MCP Gate', workshop: 'Rack Forge', agora: 'Native Terraces',
+    coliseum: 'Coral Ring', choir: 'Shell Choir', hostel: 'Driftwood Lodge', 'visitor-house': 'Lantern Cottage' };
   function capital(world, KINDS, marks, list) {
     var at = world.cells.at, kinds = KINDS.filter(function (k) { return k[0]; }), r = ring(CAPITAL.R), L = r.length;
     kinds.forEach(function (k, i) {
       var c = r[Math.round(i * L / kinds.length) % L], q = c[0] + CAPITAL.q, rr = c[1] + CAPITAL.r, key = q + ',' + rr;
       if (marks[key] || !at[key]) { return; }
-      var m = { q: q, r: rr, id: k[0], roof: k[1], tone: k[2], fog: false, town: true, capital: true }; marks[key] = m; list.push(m);
+      var m = { q: q, r: rr, id: k[0], roof: k[1], tone: k[2], fog: false, town: true, capital: true }; if (CAPITAL.q === 0 && CAPITAL.r === 0 && DISTRICT[k[0]]) { m.name = DISTRICT[k[0]]; } marks[key] = m; list.push(m);
     });
   }
   // Frozen from the 2026-12-02 ring, keyed by exact coordinates AND kind (not an NPC kind denylist).
@@ -103,7 +107,10 @@
     var preview = !!(options && options.preview), invalid = preview && (!Array.isArray(built) || !!options.storageUnavailable);
     var conflict = preview && !invalid && saved.concat(cached).some(function (m) { return placement(m) && !retired(m); });
     var scientific = preview && !invalid && !conflict;
-    if (!scientific) { capital(world, KINDS, marks, list); }
+    // At the world's centre the Capital keeps its nine districts round the Commons (Sovereign 2026-12-05: «trae los edificios
+    // bonitos»): the 2026-12-02 retirement concerned the old parcel's cells only, which RETIRED_CAPITAL still guards.
+    var districts = !scientific || (CAPITAL.q === 0 && CAPITAL.r === 0);
+    if (districts) { capital(world, KINDS, marks, list); }
     // Preserve raw Settings records: only copy safe records into the runtime projection.
     saved.forEach(function (m) {
       if (!m || !Number.isSafeInteger(m.q) || !Number.isSafeInteger(m.r) || typeof m.id !== 'string' || (scientific && retired(m))) { return; }
@@ -117,7 +124,7 @@
     });
     var city = {}, own = list.filter(function (m) { return m.town && !m.capital; }), cap = list.filter(function (m) { return m.capital; });
     world.cells.list.forEach(function (c) { if (c[3] === 'water') { return; } var d0 = hexDist(c, [0, 0]), dc = hexDist(c, [CAPITAL.q, CAPITAL.r]);
-      if (dc <= CAPITAL.R + 1) { if (dc <= SQUARE) { city[c[0] + ',' + c[1]] = 1; } else if (!scientific) { city[c[0] + ',' + c[1]] = near(c, cap).tone; } return; } // the Capital's square and districts
+      if (dc <= CAPITAL.R + 1) { if (dc <= SQUARE) { city[c[0] + ',' + c[1]] = 1; } else if (districts) { city[c[0] + ',' + c[1]] = near(c, cap).tone; } return; } // the Capital's square and districts
       if (d0 > TERR) { return; }
       if (d0 <= SQUARE) { city[c[0] + ',' + c[1]] = 1; return; }
       var best = null, bd = 99; own.forEach(function (m) { var d = hexDist(c, [m.q, m.r]); if (d < bd) { bd = d; best = m; } });
@@ -202,7 +209,7 @@
     if (reef) { g.globalAlpha = 0.12; g.lineWidth = Math.max(4, step * 0.22); g.stroke(); g.globalAlpha = 0.35; g.lineWidth = Math.max(1, step * 0.035); } // Lanternsea: a faint edge, not a marquee else { g.lineWidth = Math.max(2, step * 0.09); }
     g.stroke(); g.restore();
   }
-  var api = { CAPITAL: CAPITAL, PARCEL: PARCEL, centred: centred, cityPreview: cityPreview, capital: capital, edges: edges, wall: wall, soft: soft, TERR: TERR, RING: RING, SQUARE: SQUARE, TUTORIAL: TUTORIAL, ring: ring, slots: slots, plan: plan, hall: hall, hexDist: hexDist };
+  var api = { CAPITAL: CAPITAL, PARCEL: PARCEL, DISTRICT: DISTRICT, centred: centred, cityPreview: cityPreview, capital: capital, edges: edges, wall: wall, soft: soft, TERR: TERR, RING: RING, SQUARE: SQUARE, TUTORIAL: TUTORIAL, ring: ring, slots: slots, plan: plan, hall: hall, hexDist: hexDist };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasTownPlan = api;
 })(typeof window !== 'undefined' ? window : globalThis);
