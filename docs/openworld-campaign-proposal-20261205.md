@@ -82,7 +82,7 @@ already computes the preview without telling the verdict).
 
 **Challenges 3.1 + Sonar 3.2**, because they reuse the duel, the garrison card and the fog radius without touching a
 combat formula. Done when: a guardian shows its challenge before the fight; a met challenge leaves a seal (sight,
-sound, receipt field); the first seal widens the crab's clearing by one hex; Acho says each change; 360×740 and desktop
+sound, receipt field); the first seal widens the crab's sight in the fog by one hex; Acho says each change; 360×740 and desktop
 pass with keyboard and doubled text; the two browser suites for conquest stay green.
 
 Open for the Sovereign: the values of N and X, which guardians offer which challenge, and whether seals persist past
