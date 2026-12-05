@@ -60,15 +60,16 @@
     b.textContent = !ready ? (cur ? 'No troop yet · go to House and hatch one' : 'No visit yet · press Play') : drill ? 'Practice wave · your squad against the house patrol · no reward' : 'Guardian challenge · the NPC holding this ' + String(mk.id).replace(/-/g, ' ') + ' · a win holds it for this visit';
     b.addEventListener('click', function () { var x = sheet.querySelector('.bs-bar button:last-child'); if (x) { x.click(); }
       if (!ready) { var go = cur ? doc.querySelector('.cats [data-cat=Army]') : ['gp-play', 'welcome-play', 'play-now'].map(function (i) { return doc.getElementById(i); }).find(function (e) { return e && !e.hidden && e.offsetParent; }); if (go) { go.click(); } /* House lives in Profile */ root.setTimeout(function () { box.scrollIntoView({ block: 'start' }); }, 300); return; } /* a way forward, not a dead end (2026-11-15) */ /* the card closes: the wave gets the whole map */ if (drill) { fight(pat.id, b, null, true); } else { fight('b:' + mk.id + ':' + mk.q + ',' + mk.r, b, mk); } });
-    sheet.insertBefore(b, sheet.lastChild);
-    var GCo = root.AtlasGuardianChallenges; if (!drill && GCo) { var gl = doc.createElement('p'); gl.id = 'bs-goal'; var chg = GCo.challengeOf('b:' + mk.id + ':' + mk.q + ',' + mk.r); gl.dataset.kind = chg.kind; gl.dataset.bound = String(chg.bound); gl.textContent = 'Challenge · ' + chg.text + ' → a seal for your crab'; sheet.insertBefore(gl, sheet.lastChild); }
+    var top = sheet.querySelector('.bs-bar'), after = top ? top.nextSibling : sheet.lastChild; // the fight comes first, under the sheet's bar (Sovereign 2026-12-05)
+    sheet.insertBefore(b, after);
+    var GCo = root.AtlasGuardianChallenges; if (!drill && GCo) { var gl = doc.createElement('p'); gl.id = 'bs-goal'; var chg = GCo.challengeOf('b:' + mk.id + ':' + mk.q + ',' + mk.r); gl.dataset.kind = chg.kind; gl.dataset.bound = String(chg.bound); gl.textContent = 'Challenge · ' + chg.text + ' → a seal for your crab'; sheet.insertBefore(gl, b.nextSibling); }
     var VB = root.AtlasVisitorBattle, pv = ready && VB && VB.preview && VB.preview(drill ? pat.id : 'b:' + mk.id + ':' + mk.q + ',' + mk.r, st.troops.slice(0, 10).map(function (x) { return x.adopcion.tropa; }));
     if (pv) { var p = doc.createElement('p'), f = function (s) { return s.n + ' · life ' + s.life + ' · armour ' + s.armour + ' · attack ' + s.attack + ' · top speed ' + s.speed; };
       p.id = 'bs-preview'; p.textContent = 'Preview · you ' + f(pv.you) + ' | they ' + f(pv.them) + ' · ' + { you: 'you move first', them: 'they move first', seeded: 'equal speed: the seed decides who moves first' }[pv.first];
       var GPr = root.AtlasGuardianPressure, HP = root.HexProjection, ow = root.AtlasOpenworldView && root.AtlasOpenworldView(), w = ow && ow.controls && ow.controls.walker && ow.controls.walker();
       if (!drill && w && GPr && GPr.pressure && HP && HP.dist) { var gd = HP.dist(w, mk); // the same distance and functions the map's guardian uses (map_fog_layer.js), not the last frame
         p.textContent += ' · guardian ' + GPr.state(gd) + ', ' + gd + ' hex' + (gd === 1 ? '' : 'es') + ' from you, pressure ' + Math.round(100 * GPr.pressure(gd)) + ' %'; }
-      sheet.insertBefore(p, sheet.lastChild); }
+      var gl2 = doc.getElementById('bs-goal'); sheet.insertBefore(p, (gl2 || b).nextSibling); }
   }
   if (surface && root.MutationObserver) { new root.MutationObserver(offer).observe(surface, { attributes: true, attributeFilter: ['data-sel'] }); }
   // sealLine(spoken): the Army line with the seals and the crab's abilities (sight, the ear and data-* say the same).
