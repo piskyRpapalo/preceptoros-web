@@ -14,8 +14,10 @@ html.am #stage > #gestation#gestation { display: none !important; } /* no floati
 }
 @keyframes am-rock { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
 .am-hatch:empty { display: none; }
-.am-hatch .revela.inline { position: relative; inset: auto; z-index: auto; height: min(62dvh, 460px); margin-top: 8px; border-radius: 12px; overflow: hidden; }
-.am-hatch .revela.inline .revela-pie { max-height: 40%; }
+.am-hatch .revela.inline { position: relative; inset: auto; z-index: auto; height: auto; grid-template-rows: auto auto; margin-top: 8px; border-radius: 12px; overflow: hidden; }
+.am-hatch .revela.inline .revela-lienzo { height: min(34dvh, 260px); }
+/* the wave's numbers in full (Sovereign 2026-12-05: «asegúrate que se ven los números de las invocaciones»): the panel scrolls, not the card */
+.am-hatch .revela.inline .revela-pie { max-height: none; overflow: visible; }
 .am-note:empty { display: none; }
 .am-note { margin: 6px 0 0; font-size: .85rem; }
 /* the Army button says a hatched wave waits inside: a ring (its label owns ::after); the words are its aria-describedby, #am-note */
