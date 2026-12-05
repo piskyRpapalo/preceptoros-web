@@ -179,6 +179,14 @@
     // start(visitor): the walker is born on the colony's first node; start(true) with no colony births the visitor's crab
     // at the tutorial cabin (0, 0) on the bare floor. A colony that arrives later replaces that visitor birth.
     function start(visitor) {
+      if (env.capitalOnly) {
+        if (!walker && visitor) {
+          var t = env.win.AtlasTownPlan, p = env.win.AtlasMapPainter, w = p && p.world();
+          var c = t && t.CAPITAL, cell = c && w && w.cells.at[c.q + ',' + c.r];
+          if (cell && cell[3] !== 'water') { walker = { node: 'capital', q: c.q, r: c.r, on: null, visitor: true }; }
+        }
+        return;
+      }
       var c = env.colony(), home = c && c.nodes[0];
       if (walker && !(walker.visitor && home)) { return; }
       if (home) { walker = { node: home.id, q: home.q, r: home.r }; crab = null; } else if (visitor) { walker = { node: 'cabin', q: 0, r: 0, visitor: true }; }
@@ -226,6 +234,7 @@
     var visitBox = env.doc.getElementById('visitor-play');
     if (visitBox) {
       visitBox.addEventListener('visitor:end', function () {
+        if (env.capitalOnly) { walker = null; crab = null; aim = null; walk = null; start(true); }
         var TW = env.win.AtlasTutorialWalk;
         if (!TW) { return; }
         tutorialLog = TW.close(tutorialLog, env.seals());

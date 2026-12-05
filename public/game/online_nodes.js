@@ -91,6 +91,8 @@
     });
     function render(data) {
       var old = select.value;
+      var publicWorld = data && data.capitalOnly || (win.AtlasOpenworldView && win.AtlasOpenworldView().capitalOnly);
+      if (publicWorld) { data = { cause: 'public_capital_only' }; }
       nodes = liveNodes(data && data.nodes);
       principalBuildings = data && Array.isArray(data.principalBuildings) ? data.principalBuildings.filter(function (b) {
         return b && typeof b.id === 'string' && ID.test(b.id) && typeof b.node === 'string' && ID.test(b.node)
@@ -125,7 +127,11 @@
         if (!principalBuildings.length) { var emptyBuilding = doc.createElement('li'); emptyBuilding.textContent = buildingsMeasured
           ? 'No verified principal buildings are currently projected.' : (buildingState ? buildingState.textContent : 'NO_DATA: building registry not checked.'); buildingList.appendChild(emptyBuilding); }
       }
-      if (data && data.ok) {
+      if (publicWorld) {
+        if (buildingState) { buildingState.textContent = 'The Capital is the only persistent place shown.'; }
+        if (buildingList && buildingList.firstChild) { buildingList.firstChild.textContent = 'No public node destinations.'; }
+        announce('No node destinations in the public Capital.', false, 'public_capital_only');
+      } else if (data && data.ok) {
         announce(nodes.length + ' independently reported LIVE node' + (nodes.length === 1 ? '' : 's') + ' from /api/world-state; ' +
           (buildingsMeasured ? principalBuildings.length + ' persistent principal building' + (principalBuildings.length === 1 ? '' : 's') +
             ' registered in the admission registry' : 'principal-building count NO_DATA') + '. Building records do not create LIVE nodes.', true, '');
@@ -142,8 +148,8 @@
       doc.dispatchEvent(new win.CustomEvent('online:walk-node', { detail: { id: n.id, q: n.q, r: n.r } }));
     });
     doc.addEventListener('world:nodes', function (event) {
-      var d = event.detail || {}; api.last = d; /* kept for pieces that load later */
-      render({ ok: d.ok === true, nodes: d.nodes, buildings: d.buildings, principalBuildings: d.principalBuildings,
+      var d = event.detail || {}; api.last = (d.capitalOnly || (win.AtlasOpenworldView && win.AtlasOpenworldView().capitalOnly)) ? null : d; /* kept for pieces that load later */
+      render({ capitalOnly: d.capitalOnly, ok: d.ok === true, nodes: d.nodes, buildings: d.buildings, principalBuildings: d.principalBuildings,
         principalBuildingsCoverage: d.principalBuildingsCoverage, cause: d.cause });
     });
     doc.addEventListener('world:summary', function (event) {

@@ -110,7 +110,12 @@
   var api = { MAT: MAT, FORMS: FORMS, GUARD: GUARD, depth: depth, formOf: formOf, stateOf: stateOf, dwelling: dwelling, jelly: jelly, under: under, rim: rim, mount: mount };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasLanternsea = api;
-  if (doc && doc.head && !root.AtlasCapitalArt) { var ca = doc.createElement('script'); ca.src = '/game/capital_art.js'; doc.head.appendChild(ca); } // the Capital's ensemble (capital_art.js)
+  if (doc && doc.head && root.AtlasTownPlan && root.AtlasTownPlan.cityPreview(root.location) &&
+      !doc.getElementById('capital-preview-renderer')) {
+    var city = doc.createElement('script'); city.id = 'capital-preview-renderer';
+    city.src = '/game/capital-preview.js'; doc.head.appendChild(city);
+  }
+
   (function rebake() { var MP = root.AtlasMapPainter, ow = root.AtlasOpenworldView && root.AtlasOpenworldView(); if (MP && MP.resetCache) { MP.resetCache(); } if (ow && ow.redraw) { ow.redraw(); } })(); // the floor was baked before the forms arrived
   if (doc && !(root.matchMedia && root.matchMedia('(forced-colors: active)').matches) && root.MutationObserver && !mount()) { var mo = new root.MutationObserver(function () { if (mount()) { mo.disconnect(); } }); mo.observe(doc.body, { childList: true, subtree: true }); }
 })(typeof window !== 'undefined' ? window : globalThis);

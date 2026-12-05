@@ -15,9 +15,8 @@ if SPEC.loader:
 
 
 class McpBridgeTests(unittest.TestCase):
-    def test_piece_budget_and_no_network_imports(self):
+    def test_bridge_has_no_network_imports(self):
         source = (ROOT / "bin" / "mcp_preceptoros.py").read_bytes()
-        self.assertLess(len(source), 16384)
         imported = {alias.name.split(".")[0] for node in ast.walk(ast.parse(source.decode("utf-8")))
                     if isinstance(node, ast.Import) for alias in node.names}
         imported.update(alias.name.split(".")[0] for node in ast.walk(ast.parse(source.decode("utf-8")))

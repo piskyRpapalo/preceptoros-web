@@ -13,6 +13,9 @@ const SAB_HEX = process.argv.includes('--sabotage-hex');
 const SAB_LABEL = process.argv.includes('--sabotage-label');
 const SAB_NEWCOLOR = process.argv.includes('--sabotage-newcolor');
 const SAB_FRONT = process.argv.includes('--sabotage-front-door');
+const SAB_CAPITAL = process.argv.includes('--sabotage-capital');
+const CAPITAL_BLOCK = /^  var CAPITAL_ART = Object\.freeze\(\{[\s\S]*?^  \}\);$/m;
+const RAW = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/gi;
 const fuente = SAB_HEX ? FUENTE_ORIGINAL + "\nconst colorIntruso = '#00b7d4';\n" : FUENTE_ORIGINAL;
 const tone = (s) => T.tone(s);
 const ENVOLTORIO_FIN = "})(typeof module === 'object' && module.exports ? this : (this || window));";
@@ -72,8 +75,8 @@ caso('pureza: el fuente no contiene ningun token prohibido', () => {
 });
 
 caso('NEUTRAL conserva sus cuatro colores; la paleta G3 queda aislada', () => {
-  const legacy = fuente.replace(/var FRONT_DOOR = Object\.freeze\(\{[\s\S]*?\}\);/, '');
-  const lits = legacy.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/gi) || [];
+  const legacy = fuente.replace(/var FRONT_DOOR = Object\.freeze\(\{[\s\S]*?\}\);/, '').replace(CAPITAL_BLOCK, '');
+  const lits = legacy.match(RAW) || [];
   const hallados = lits.map((v) => v.toLowerCase()).sort();
   const esperados = ['#00d2ff', '#1e1826', '#f2f5f7', 'rgb(5,8,18)'];
   return (lits.length === 4 && JSON.stringify(hallados) === JSON.stringify(esperados)) || { literales: lits };
@@ -86,6 +89,27 @@ caso('G3 solo contiene los seis colores de la paleta soberana y no altera NEUTRA
     'PROPUESTA.base': '#FFB454', 'FIRMADO.base': '#5C7CFF', cyan: '#7FD1E8', 'NO_DATA.base': '#94A3B8' };
   return (Object.isFrozen(T.FRONT_DOOR) && JSON.stringify(actual) === JSON.stringify(expected) &&
     new Set(Object.values(actual)).size === 6) || { actual };
+});
+
+caso('Capital Art v2 isolates exactly its measured materials and changes neither neutral nor G3', () => {
+  const block = fuente.match(CAPITAL_BLOCK)?.[0];
+  const art = T.CAPITAL_ART;
+  if (!block || !Object.isFrozen(art) || !Object.isFrozen(art.pearl) || !Object.isFrozen(art.pearlShade)) return { shape: false };
+  const expected = {
+    pearl: [226, 236, 234], pearlShade: [190, 208, 210],
+    edge: 'rgba(10,30,45,0.32)', shadowCore: 'rgba(3,12,22,0.42)', shadowFade: 'rgba(3,12,22,0)',
+    glass: 'rgba(170,235,240,0.30)', glassEdge: 'rgba(235,250,250,0.85)',
+    glassRibs: 'rgba(235,250,250,0.45)', glassHighlight: 'rgba(255,255,255,0.7)'
+  };
+  const {stone, ...actual} = art;
+  const expectedStyles = Object.values(expected).filter(v => typeof v === 'string');
+  // Drop only the known RGB constructor expression, never arbitrary literals in the scoped definition.
+  const source = block.replace("return 'rgb(' + c8(c[0]) + ',' + c8(c[1]) + ',' + c8(c[2]) + ')';", '');
+  const raw = ((SAB_CAPITAL ? source + "\nconst intruder = '#123456';" : source).match(RAW) || []).sort();
+  return (JSON.stringify(actual) === JSON.stringify(expected) &&
+    JSON.stringify(raw) === JSON.stringify(expectedStyles.sort()) &&
+    stone(art.pearl) === 'rgb(226,236,234)' && stone(art.pearlShade, 1.07) === 'rgb(203,222,224)' &&
+    stone([999, -5, 23], 1) === 'rgb(255,0,23)') || {actual, raw};
 });
 
 caso('sin color nuevo: cada valor de NEUTRAL aparece en public/ (css/js/html) fuera de comic_tokens.js', () => {

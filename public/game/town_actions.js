@@ -1,6 +1,4 @@
-// The Town actions (building_interiors.json → actions), loaded by building_sheet.js on the first press.
-// Entry: [piece, its global, glue(M, doc, done, c)]; c = { win, doc, data, load, get, store }.
-// An unknown action or a piece that does not load says NO_DATA with its cause.
+// Town actions: same-origin reads and local storage.
 (function (root) {
   'use strict';
   var ACTIONS = {
@@ -28,6 +26,7 @@
         function () { done('NO_DATA · tower_ledger_unreachable'); });
     }],
     inhabitants: ['/game/inhabitants.js', 'AtlasInhabitants', function (I, doc, done, c) {
+      if (root.AtlasOpenworldView && root.AtlasOpenworldView().capitalOnly) { done('The public Capital has no persistent node inhabitants.'); return; }
       c.load('/game/agent_state.js', 'AtlasAgentState', function (S) {
         if (!S) { done('NO_DATA · piece_not_loaded'); return; }
         Promise.all([c.get('/api/world-state', 1), c.get('/game/agent_states.json', 1)]).then(function (x) { done(I.from(x[0], S, x[1]).line); },

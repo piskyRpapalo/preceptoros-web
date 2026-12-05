@@ -6,6 +6,7 @@
 // thing: where the Capital stands, how many hexes away the crab is, whether it is walking. No network, no storage.
 (function (root) {
   'use strict';
+  if (root.AtlasCapitalWalk && root.document) { return; } // loaded twice (map_aura and building_sheet race): one walk, one listener
   var going = 0, go = null, line = null, STEP = 260, LABEL = 'Walk to the Capital';
   function hexDist(a, b) { var dq = a[0] - b[0], dr = a[1] - b[1]; return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2; }
   function controls() { var ow = root.AtlasOpenworldView && root.AtlasOpenworldView(); return ow && ow.controls; }
@@ -22,15 +23,20 @@
   function halt(t) { root.clearInterval(going); going = 0; if (go) { go.textContent = LABEL; } return t ? tell(t) : ''; }
   function shut() { var doc = root.document, s = doc && doc.getElementById('building-sheet'), b = doc && doc.getElementById('gp-town'); if (s && !s.hidden && b) { b.click(); } }
   // walk() → what it said. A second press while walking stops the walk.
+  function arrived() {
+    var p = root.AtlasMapPainter, w = p && p.world && p.world();
+    return w && w.capitalPreview === true ? 'You are in the Capital. Places lists its services.' :
+      'You are in the Capital. Its buildings are around the square; Places lists them.';
+  }
   function walk() {
     if (going) { return halt('Stopped on the way to the Capital.'); }
     var c = controls(), F = root.AtlasMapFog, K = state();
     if (!K || !c || !c.step || !F || !F.toward || K.steps == null) { return tell('NO_DATA: the crab is not on the map yet. Press Play first.'); }
-    if (K.steps <= 1) { return tell('You are in the Capital. Its buildings are around the square; Places lists them.'); }
+    if (K.steps <= 1) { return tell(arrived()); }
     var stuck = 0; if (go) { go.textContent = 'Stop'; } shut();
     going = root.setInterval(function () {
       var a = c.walker(), here = a.q + ',' + a.r, k = state();
-      if (k.steps <= 1) { halt('You are in the Capital. Its buildings are around the square; Places lists them.'); return; }
+      if (k.steps <= 1) { halt(arrived()); return; }
       var dirs = F.toward(a, k); for (var i = 0; i < 3; i++) { c.step(dirs[i]); var b = c.walker(); if (b.q + ',' + b.r !== here) { break; } }
       var n = c.walker(); stuck = n.q + ',' + n.r === here ? stuck + 1 : 0;
       if (stuck > 2) { halt('NO_DATA: the way is blocked here; walk around it with the crab, then press Walk again.'); }
@@ -54,6 +60,7 @@
   function compass(g, V, a, dpr) {
     disc = null; var K = root.AtlasTownPlan && root.AtlasTownPlan.CAPITAL, cv = g && g.canvas;
     if (root.document && !go) { mount(root.document); }
+    if (root.document && root.AtlasInteriorScene) { root.AtlasInteriorScene.mount(root.document); } // the rooms (interior_scene.js)
     if (!K || !V || !V.G || !cv || !a || a.q == null || hexDist([a.q, a.r], [K.q, K.r]) <= K.R) { return null; }
     var h = V.P(K.q, K.r), p = V.turn(h.x, h.y), k = V.G.k, x = V.G.cx + p.x * k, y = V.G.cy + p.y * k, W = cv.width, H = cv.height;
     if (x > 0 && x < W && y > 0 && y < H) { return null; }
@@ -79,5 +86,8 @@
   var api = { state: state, walk: walk, mount: mount, compass: compass, hexDist: hexDist, STEP: STEP };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasCapitalWalk = api;
-  if (root.document && root.document.getElementById) { mount(root.document); listen(root.document); }
+  if (root.document && root.document.getElementById) {
+    mount(root.document); listen(root.document);
+    if (root.document.head && !root.AtlasInteriorScene) { var sc = root.document.createElement('script'); sc.src = '/game/interior_scene.js'; root.document.head.appendChild(sc); }
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -98,3 +98,26 @@
 @media (prefers-reduced-motion:reduce){#way-guide[data-state=arrived]{animation:none}}
 @media (forced-colors:active){#way-guide{background:Canvas;color:CanvasText;border-color:CanvasText}}
 .way-said:empty{display:none}
+/* Walk-in interiors (interior_scene.js, Lanternsea R4): the room under the emblem, in the skin's own palette. Soft light
+   from the sea above and slow bubbles; still under reduced motion; plain outline in forced colours. */
+.bs-scene{margin:0 0 6px;border:2px solid var(--a1d1b26);border-radius:18px;overflow:hidden;background:var(--sk-bg);height:96px;contain:paint}
+.bs-scene svg{display:block;width:100%;height:100%;overflow:visible}
+.bs-scene .sc-kelp{fill:none;stroke:color-mix(in srgb,var(--sk-acc) 60%,var(--a1d1b26));stroke-width:5;stroke-linecap:round;opacity:.7;transform-box:fill-box;transform-origin:50% 100%;animation:sc-kelp 6s ease-in-out infinite alternate}
+@keyframes sc-kelp{to{transform:rotate(4deg)}}
+.bs-scene .sc-wall{fill:color-mix(in srgb,var(--sk-acc) 22%,var(--sk-bg))}
+.bs-scene .sc-arch{fill:color-mix(in srgb,var(--sk-acc) 10%,var(--sk-card));stroke:var(--a1d1b26);stroke-width:2.5;stroke-linejoin:round}
+.bs-scene .sc-floor{fill:color-mix(in srgb,var(--sk-acc) 45%,var(--sk-line))}
+.bs-scene .sc-ray{fill:var(--sk-card);opacity:.28;animation:sc-ray 7s ease-in-out infinite alternate}
+.bs-scene .sc-ray1{animation-delay:-2.4s}.bs-scene .sc-ray2{animation-delay:-4.8s}
+.bs-scene .sc-acc{fill:var(--sk-acc);stroke:var(--a1d1b26);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.bs-scene .sc-line{fill:none;stroke:var(--a1d1b26);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.bs-scene .sc-glow{fill:var(--sk-card);stroke:var(--a1d1b26);stroke-width:2}
+.bs-scene .sc-flag{fill:var(--sk-acc);stroke:var(--a1d1b26);stroke-width:1.8;stroke-linejoin:round}
+.bs-scene .sc-bub{fill:none;stroke:var(--sk-card);stroke-width:1.5;opacity:.85;animation:sc-bub 9s linear infinite}
+.bs-scene .sc-bub1{animation-delay:-3s}.bs-scene .sc-bub2{animation-delay:-5.5s}.bs-scene .sc-bub3{animation-delay:-7.5s}
+@keyframes sc-ray{to{opacity:.12;transform:translateX(10px)}}
+@keyframes sc-bub{from{transform:translateY(0);opacity:.85}to{transform:translateY(-92px);opacity:0}}
+@media (min-width:720px){.bs-scene{height:128px}}
+@media (max-height:760px){.bs-scene{height:80px}}
+@media (prefers-reduced-motion:reduce){.bs-scene :is(.sc-ray,.sc-bub,.sc-kelp){animation:none}}
+@media (forced-colors:active){.bs-scene{border-color:CanvasText;background:Canvas}.bs-scene :is(.sc-wall,.sc-arch,.sc-floor,.sc-acc,.sc-glow,.sc-flag){fill:Canvas;stroke:CanvasText}.bs-scene :is(.sc-ray,.sc-bub,.sc-kelp){display:none}}
