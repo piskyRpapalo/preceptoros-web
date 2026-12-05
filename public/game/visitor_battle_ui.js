@@ -5,7 +5,8 @@
   var doc = root.document, cur = null, surface = doc.getElementById('surface');
   var face = doc.createElement('script'); face.src = '/game/duel_face.js'; doc.head.appendChild(face); // the duel's creature-wave face
   var cq = doc.createElement('script'); cq.src = '/game/conquest_sheet.js'; doc.head.appendChild(cq);
-  var ca = doc.createElement('script'); ca.src = '/game/combat_acho.js'; doc.head.appendChild(ca); // the fighters' cards, voice and data-* (BEAUTY-02 p2) // C3: the Conquest card in Town
+  var ca = doc.createElement('script'); ca.src = '/game/combat_acho.js'; doc.head.appendChild(ca);
+  var gch = doc.createElement('script'); gch.src = '/game/guardian_challenges.js'; doc.head.appendChild(gch); // challenges, seals, Sonar (campaign slice 1) // the fighters' cards, voice and data-* (BEAUTY-02 p2) // C3: the Conquest card in Town
   // House keeps the squad and one honest line; the fights are the NPC buildings on the map (odd/tasks/fog-and-conquest.md C2:
   // the Sovereign moved the combat places out of House; the account fights and conquers the NPC buildings).
   box.addEventListener('visitor:render', function (event) {
@@ -21,7 +22,7 @@
     walk.addEventListener('click', function () { var F = root.AtlasMapFog, x = doc.getElementById('voices-x'); if (x) { x.click(); } if (F && F.go) { F.go(); } }); // the panel closes: the map leads
     // Compact Army v2 (owner 2026-12-03): the explanation folds under «How fights work», one press away; the buttons stay in sight.
     var how = doc.createElement('details'), sum = doc.createElement('summary'); how.className = 'am-fights'; sum.textContent = 'How fights work'; how.append(sum, legend);
-    detail.controls.append(how, walk, go); offer();
+    var seals = doc.createElement('p'); seals.id = 'am-seals'; seals.setAttribute('role', 'status'); detail.controls.append(how, walk, go, seals); sealLine(); offer();
   });
   async function fight(placeId, button, mk, practice) {
     if (running || !cur) { return; } running = true; button.disabled = true;
@@ -31,6 +32,9 @@
       if (!await root.AtlasVisitorBattle.verify(result, cur.account.info().seed)) { throw new Error('Replay did not verify'); }
       last = result; result.practice = !!practice; var won = result.combat.gana === 'asalto';
       if (!practice) { if (cur.game.fought) { cur.game.fought(won); } if (won && mk) { conquer(mk); } } // practice counts nothing
+      var GC = root.AtlasGuardianChallenges; if (!practice && mk && GC) { var ck = 'b:' + mk.id + ':' + mk.q + ',' + mk.r, ch = GC.challengeOf(ck), ok = GC.met(ch, result.combat), fresh = ok && GC.seal(ck);
+        result.challenge = { kind: ch.kind, bound: ch.bound, met: ok, line: ok ? ' · Challenge met (' + ch.text + ')' + (fresh ? ': a seal' : '') : ' · Challenge not met (' + ch.text + ')' };
+        if (fresh) { sealLine(true); } }
       show(result);
       box.dispatchEvent(new CustomEvent('visitor:battle', { detail: result }));
     } catch (error) { button.textContent = 'NO_DATA: ' + error.message; }
@@ -46,7 +50,7 @@
   }
   // offer(): while a grey NPC building's card is open, the card offers the challenge (or says why it cannot).
   function offer() {
-    var sheet = doc.getElementById('building-sheet'), old = doc.getElementById('bs-challenge'); if (old) { old.remove(); } var o2 = doc.getElementById('bs-preview'); if (o2) { o2.remove(); }
+    var sheet = doc.getElementById('building-sheet'), old = doc.getElementById('bs-challenge'); if (old) { old.remove(); } var o2 = doc.getElementById('bs-preview'); if (o2) { o2.remove(); } var o3 = doc.getElementById('bs-goal'); if (o3) { o3.remove(); }
     var V = root.AtlasMapPainter && root.AtlasMapPainter.view && root.AtlasMapPainter.view(), key = surface && surface.dataset.sel;
     var mk = V && key && V.world.marks && V.world.marks[key];
     var drill = mk && !mk.fog && mk.id === 'coliseum', pat = drill && root.AtlasValores && root.AtlasValores.patrullas[0];
@@ -57,6 +61,7 @@
     b.addEventListener('click', function () { var x = sheet.querySelector('.bs-bar button:last-child'); if (x) { x.click(); }
       if (!ready) { var go = cur ? doc.querySelector('.cats [data-cat=Army]') : ['gp-play', 'welcome-play', 'play-now'].map(function (i) { return doc.getElementById(i); }).find(function (e) { return e && !e.hidden && e.offsetParent; }); if (go) { go.click(); } /* House lives in Profile */ root.setTimeout(function () { box.scrollIntoView({ block: 'start' }); }, 300); return; } /* a way forward, not a dead end (2026-11-15) */ /* the card closes: the wave gets the whole map */ if (drill) { fight(pat.id, b, null, true); } else { fight('b:' + mk.id + ':' + mk.q + ',' + mk.r, b, mk); } });
     sheet.insertBefore(b, sheet.lastChild);
+    var GCo = root.AtlasGuardianChallenges; if (!drill && GCo) { var gl = doc.createElement('p'); gl.id = 'bs-goal'; var chg = GCo.challengeOf('b:' + mk.id + ':' + mk.q + ',' + mk.r); gl.dataset.kind = chg.kind; gl.dataset.bound = String(chg.bound); gl.textContent = 'Challenge · ' + chg.text + ' → a seal for your crab'; sheet.insertBefore(gl, sheet.lastChild); }
     var VB = root.AtlasVisitorBattle, pv = ready && VB && VB.preview && VB.preview(drill ? pat.id : 'b:' + mk.id + ':' + mk.q + ',' + mk.r, st.troops.slice(0, 10).map(function (x) { return x.adopcion.tropa; }));
     if (pv) { var p = doc.createElement('p'), f = function (s) { return s.n + ' · life ' + s.life + ' · armour ' + s.armour + ' · attack ' + s.attack + ' · top speed ' + s.speed; };
       p.id = 'bs-preview'; p.textContent = 'Preview · you ' + f(pv.you) + ' | they ' + f(pv.them) + ' · ' + { you: 'you move first', them: 'they move first', seeded: 'equal speed: the seed decides who moves first' }[pv.first];
@@ -66,6 +71,14 @@
       sheet.insertBefore(p, sheet.lastChild); }
   }
   if (surface && root.MutationObserver) { new root.MutationObserver(offer).observe(surface, { attributes: true, attributeFilter: ['data-sel'] }); }
+  // sealLine(spoken): the Army line with the seals and the crab's abilities (sight, the ear and data-* say the same).
+  function sealLine(spoken) {
+    var GC = root.AtlasGuardianChallenges, p = doc.getElementById('am-seals'); if (!GC) { if (p) { p.textContent = 'Seals · NO_DATA · piece_not_loaded'; } return; }
+    var n = GC.count(), t = GC.line(n); if (p) { p.textContent = t; p.dataset.seals = String(n); p.dataset.abilities = GC.abilities(n).map(function (a) { return a.id; }).join(' '); }
+    var T = root.AtlasPreceptorTalk && root.AtlasPreceptorTalk.view; if (spoken && T && T.news) { T.news(n === 1 ? 'A seal! Your crab learned Sonar: it sees one hex further in the fog.' : 'A new seal · ' + t, 'Seal'); }
+  }
+  if (gch.addEventListener) { gch.addEventListener('load', function () { sealLine(); }); }
+  box.addEventListener('visitor:end', function () { var GC = root.AtlasGuardianChallenges; if (GC) { GC.reset(); } sealLine(); });
   root.AtlasVisitorConquer = conquer; // the guard checks the conquest path without depending on a duel's outcome
   function show(result) {
     var old = root.document.querySelector('#stage > dialog.on-map') || box.querySelector('dialog'); if (old) { old.close(); old.remove(); }
@@ -74,7 +87,7 @@
     var sentence = root.document.createElement('p'); sentence.id = 'visitor-battle-result';
     // BEAUTY04: the mode is named before the replay; the conquest is told only with the result (no spoiler).
     var mode = root.document.createElement('p'); mode.id = 'visitor-battle-mode'; mode.textContent = result.practice ? 'Practice · the house patrol · no reward, nothing stored' : 'Guardian challenge · a win holds this building for this visit';
-    var won = result.combat.gana === 'asalto', outcome = result.practice ? '' : won ? ' · Conquered for this visit' : ' · The guardian keeps the building';
+    var won = result.combat.gana === 'asalto', outcome = (result.practice ? '' : won ? ' · Conquered for this visit' : ' · The guardian keeps the building') + (result.challenge ? result.challenge.line : '');
     var winner = (result.combat.gana === 'asalto' ? (result.practice ? 'Your squad wins' : 'Visitor wins') : result.combat.gana === 'defensa' ? (result.practice ? 'The patrol wins' : 'NPC wins') : 'Draw') + ' · ' + result.combat.rondas + ' rounds' + (result.practice ? ' · practice: no reward, no territory' : '') + ' · balance NO_DATA: historical provisional rules.';
     sentence.textContent = 'Round by round…'; // the winner is set only when the replay ends (finish)
     var canvas = root.document.createElement('canvas'); canvas.style.width = '100%'; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', sentence.textContent);

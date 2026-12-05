@@ -74,11 +74,14 @@ async function main() {
   await ev(`document.querySelector('#am-gest .revela-ok').click()`);
   ok(await hasta('!document.querySelector(".revela") && !document.querySelector("#gamepad [data-cat=Army]").dataset.am', 5000), 'Continue did not clear the waiting wave');
   await ev(`document.getElementById('visitor-play').addEventListener('visitor:battle',e=>window.measuredBattle=e.detail,{once:true})`);
-  await ev(`(async()=>{const V=AtlasMapPainter.view(),mk=V.world.markList.find(m=>m.fog);window.retado=mk;AtlasBuildingSheet.open(mk.id);await new Promise(r=>setTimeout(r,400));document.getElementById('surface').dataset.sel=mk.q+','+mk.r;for(let i=0;i<40&&!document.getElementById('bs-challenge');i++)await new Promise(r=>setTimeout(r,100));document.getElementById('bs-challenge').click();return 1})()`) /* C2: challenge a grey NPC building from its card (fog-and-conquest.md) */;
+  await ev(`(async()=>{const V=AtlasMapPainter.view(),mk=V.world.markList.find(m=>m.fog);window.retado=mk;AtlasBuildingSheet.open(mk.id);await new Promise(r=>setTimeout(r,400));document.getElementById('surface').dataset.sel=mk.q+','+mk.r;for(let i=0;i<40&&!document.getElementById('bs-challenge');i++)await new Promise(r=>setTimeout(r,100));const gl=document.getElementById('bs-goal');window.challengeGoal=gl&&{text:gl.textContent,kind:gl.dataset.kind};document.getElementById('bs-challenge').click();return 1})()`) /* C2: challenge a grey NPC building from its card (fog-and-conquest.md) */;
   ok(await hasta('!!document.getElementById("visitor-battle-result")',10000),'existing wave scene opens over the map');
+  // Campaign slice 1: the card named the guardian's challenge, and the result says whether it was met.
+  ok(await ev(`(()=>{const g=window.challengeGoal;return !!g&&/^Challenge · win /.test(g.text)&&['swift','untouched'].includes(g.kind)})()`),'the guardian card names its challenge');
   ok(await ev('!!document.getElementById("surface") && document.querySelectorAll("#surface").length===1'),'one persistent map');
   const battle=await ev('window.measuredBattle');
   ok(!!battle && battle.frames.length>0,'session replay has frames');
+  ok(!!battle && !!battle.challenge && typeof battle.challenge.met==='boolean' && /^ · Challenge (met|not met) \(win /.test(battle.challenge.line),'the fight carries its challenge verdict: '+JSON.stringify(battle&&battle.challenge));
   ok(battle.frames.every(f=>Buffer.byteLength(JSON.stringify(f))<1024),'bounded round frames');
   ok(await ev(`(async()=>{const a=await AtlasVisitorAccount.create(true),i=a.info();const x=await AtlasVisitorBattle.run('arrecife',[{tc:'tc1',semilla:'a'.repeat(64)}],i.seed);const y=await AtlasVisitorBattle.run('arrecife',[{tc:'tc1',semilla:'a'.repeat(64)}],i.seed);if(JSON.stringify(x)!==JSON.stringify(y))return false;x.frames[0].commits[0]='0'.repeat(64);return !await AtlasVisitorBattle.verify(x,i.seed)})()`),'determinism twice and changed commitment rejected');
   await ev('document.querySelector("#stage > dialog[open] button, #visitor-play dialog[open] button").click()');

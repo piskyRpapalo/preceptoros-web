@@ -78,7 +78,7 @@ html.am #stage > #gestation#gestation { display: none !important; } /* no floati
 #am-tabs .am-tab[aria-pressed=true] { background: var(--bh-accent); color: var(--bh-paper); box-shadow: inset 0 -3px 0 var(--bh-line); }
 #am-tabs .am-tab:focus-visible { outline: 3px solid var(--bh-accent); outline-offset: 2px; }
 /* one group at a time; the purse (.bench), the troops line (#army-visit), the gestation and a hatch stay on every tab */
-#voices[data-active-category=Army][data-am-tab=summon] :is(#visitor-play .deck > :is(#house-guardian, #house-coliseum, #visitor-beacon, #visitor-end, .am-fights, #visitor-voice-star, #visitor-step), #visitor-play > details.tech, #holdings),
+#voices[data-active-category=Army][data-am-tab=summon] :is(#visitor-play .deck > :is(#house-guardian, #house-coliseum, #visitor-beacon, #visitor-end, .am-fights, #visitor-voice-star, #visitor-step, #am-seals), #visitor-play > details.tech, #holdings),
 #voices[data-active-category=Army][data-am-tab=summon] > li.voice > .ap-plate,
 #voices[data-active-category=Army][data-am-tab=fights] :is(#visitor-play .deck > :is(.call, .cells, #visitor-beacon, #visitor-end), #visitor-play > details.tech, #holdings),
 #voices[data-active-category=Army][data-am-tab=fights] > li.voice > .ap-plate,
