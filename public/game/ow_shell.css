@@ -142,3 +142,11 @@ html.bh.sh:not([data-acho=light]) #voices #visitor-play .call .egg svg.hint :is(
 html.bh.sh:not([data-acho=light]) #voices #visitor-play .call .egg:disabled svg.hint :is(path,ellipse,circle){stroke:var(--bh-muted)!important}
 /* The old coloured halos (acho_grammar.js .ag-halo) leave the HUD: Settings, the pad and the sticks (Sovereign 2026-12-05). */
 html.bh.sh :is(#map-communication,#gamepad) .ag-halo{display:none!important}
+/* Building panels (Sovereign 2026-12-05): one kind of box inside every panel; the room's drawing is the panel's backdrop,
+   not a box among the others; the building's name is the panel's main title, centred between Back and Close. */
+html.bh.sh:not([data-acho=light]) #building-sheet{isolation:isolate}
+html.bh.sh:not([data-acho=light]) #building-sheet .bs-scene{position:absolute!important;inset:0 0 auto 0;height:100%!important;margin:0!important;border:0!important;border-radius:14px!important;opacity:.24;z-index:-1;pointer-events:none}
+html.bh.sh:not([data-acho=light]) #building-sheet :is(.bs-skin,.bs-live>*,#bs-goal,#bs-preview){border:1px solid var(--hf-f)!important;border-radius:10px!important;background:rgba(5,8,18,.62)!important;color:var(--hf-p)!important;box-shadow:none!important;padding:8px 10px!important}
+html.bh.sh:not([data-acho=light]) #building-sheet .bs-bar{display:flex;align-items:center;gap:8px}
+html.bh.sh:not([data-acho=light]) #building-sheet .bs-bar h2{flex:1 1 auto;margin:0;text-align:center;font:700 .95rem/1.2 system-ui,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;color:var(--hf-p)!important}
+html.bh.sh:not([data-acho=light]) #building-sheet #bs-challenge{margin-top:8px!important}
