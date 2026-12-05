@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenWorld · Army, Interact, Crab, Places · maqueta privada (datos ficticios)</title>
+<style>
+/* Maqueta privada · OWNER · OPENWORLD ARTE R2 · Dots · 2026-12-05
+   Datos ficticios. Sin reglas, sin botones conectados, sin red ni scripts externos.
+   Fights se conserva en su propio archivo (openworld-fights-maqueta.html). */
+:root{
+  --abyss:#071521; --water:#0d2433; --line:#1d3a4c; --foam:#e8f3f2; --kelp:#93aeb6;
+  --lantern:#ffc46b; --glow:#63e0d3; --crab:#73B3F0; --ink:#1E1826;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--abyss);color:var(--foam);font:400 14px/1.5 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:18px}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--glow)}
+h1{font:800 clamp(1.5rem,4vw,2.2rem)/1.05 var(--display);margin:0;letter-spacing:-.02em}
+.note{color:var(--kelp);max-width:74ch;margin:0}
+:focus-visible{outline:2px solid var(--lantern);outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.lbl{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--kelp)}
+button{font:600 13px/1 var(--body);color:var(--foam);background:var(--water);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--glow)}
+button[aria-pressed="true"]{background:var(--foam);color:var(--abyss);border-color:var(--foam)}
+.fict{font:600 10px/1 var(--mono);letter-spacing:.1em;color:var(--lantern);border:1px dashed var(--lantern);padding:4px 6px;border-radius:4px;justify-self:start}
+
+/* marcos */
+.frame{position:relative;border:1px solid var(--line);overflow:hidden;background:#04101a}
+.frame.narrow{width:360px;height:740px;max-width:100%}
+.frame.desk{width:100%;height:680px}
+.map{position:absolute;inset:0;width:100%;height:100%}
+.map .ray{animation:sway 12s ease-in-out infinite alternate}
+.map .crab{animation:bob 1.6s ease-in-out infinite}
+@keyframes sway{from{opacity:.5}to{opacity:.9}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.still .map *{animation:none!important}
+
+/* panel compartido */
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:56%;overflow:auto;background:rgba(7,21,33,.94);border-top:1px solid var(--line);
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+.desk .panel{left:auto;top:0;bottom:0;right:0;width:360px;max-height:none;border-top:0;border-left:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.head h2{font:700 18px/1.1 var(--display);margin:0}
+.sym{font-family:var(--mono);font-weight:600}
+.badge{display:inline-flex;gap:6px;align-items:center;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border:1px solid currentColor;border-radius:3px;justify-self:start;white-space:nowrap}
+.b-go{color:var(--glow)} .b-hold{color:var(--kelp)} .b-hit{color:var(--lantern)} .b-off{color:var(--foam)}
+.rows{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.rows li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);background:var(--water);padding:8px 10px;min-width:0}
+.rows li b{font:600 13px/1.2 var(--body)}
+.rows li small{color:var(--kelp);font-size:12px}
+.act{font:600 13px/1.2 var(--body);text-align:left;min-height:48px;padding:0 14px;width:100%}
+.act[aria-disabled="true"]{color:var(--kelp);border-style:dashed;cursor:default}
+.log{font:400 12px/1.4 var(--mono);color:var(--kelp);border-top:1px solid var(--line);padding-top:8px;margin:0}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.legend div{border-left:2px solid var(--line);padding-left:10px;color:var(--kelp);font-size:13px}
+.legend b{color:var(--foam);font-family:var(--display)}
+.order{font:500 12px/1.5 var(--mono);color:var(--kelp);margin:0}
+.visually{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">OWNER · OpenWorld · Arte R2 · maqueta privada</span>
+    <h1>Army, Interact, Crab y Places</h1>
+    <p class="note">Una sola maqueta con selector. Todos los datos son ficticios y están marcados. Ningún botón está conectado: las acciones son visuales. Fights vive en su propio archivo y no se ha tocado.</p>
+  </header>
+
+  <div class="bar" role="group" aria-label="Elegir lámina">
+    <span class="lbl">Lámina</span>
+    <button type="button" data-view="army" aria-pressed="true">Army</button>
+    <button type="button" data-view="interact" aria-pressed="false">Interact</button>
+    <button type="button" data-view="crab" aria-pressed="false">Crab</button>
+    <button type="button" data-view="places" aria-pressed="false">Places</button>
+    <span class="lbl" style="margin-left:auto">Movimiento</span>
+    <button type="button" id="m-live" aria-pressed="true">En vivo</button>
+    <button type="button" id="m-still" aria-pressed="false">Modo quieto</button>
+  </div>
+
+  <div class="bar"><span class="lbl">Estrecha 360×740</span></div>
+  <div class="frame narrow" data-frame><!-- mapa + panel inyectados --></div>
+
+  <div class="bar"><span class="lbl">Escritorio</span></div>
+  <div class="frame desk" data-frame><!-- mapa + panel inyectados --></div>
+
+  <section aria-labelledby="leg-h">
+    <h2 id="leg-h" style="font:700 18px var(--display);margin:0 0 10px">Equivalencia visual y para lector</h2>
+    <div class="legend">
+      <div><b>Símbolo + texto</b><br>Cada estado lleva símbolo y palabra: ▶ En marcha, ‖ En espera, ■ Cerrado, ✕ Fuera de rango. Nunca sólo color.</div>
+      <div><b>Nombre accesible</b><br>Cada ítem tiene un nombre legible por lector de pantalla, con su estado y distancia en texto.</div>
+      <div><b>Orden de foco</b><br>Selector de lámina, luego controles de movimiento, luego el contenido del panel en orden de lectura.</div>
+      <div><b>Mapa visible</b><br>El panel nunca cubre la mitad superior del mapa, donde están Babel, el Lab y el cangrejo.</div>
+    </div>
+    <p class="order" id="order-line">Orden de foco en esta lámina: se actualiza al cambiar de vista.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- mapa compartido: fondo submarino, plaza, torre Babel, cúpula del Lab, cangrejo azul ---
+  function mapSVG(w, h, crabY){
+    var cx = w/2, cy = h*0.36, s = Math.min(w,h)/360;
+    return '<svg class="map" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+      '<defs><linearGradient id="g'+w+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b88a2"/><stop offset=".5" stop-color="#185170"/><stop offset="1" stop-color="#0a1a30"/></linearGradient></defs>'+
+      '<rect width="'+w+'" height="'+h+'" fill="url(#g'+w+')"/>'+
+      '<g class="ray" opacity=".35"><polygon points="'+(w*.25)+',0 '+(w*.3)+',0 '+(w*.42)+','+(h*.7)+' '+(w*.36)+','+(h*.7)+'" fill="#9fe6e0" opacity=".16"/></g>'+
+      '<path d="M0 '+(h*.66)+' Q'+(w*.3)+' '+(h*.62)+' '+(w*.5)+' '+(h*.66)+' T'+w+' '+(h*.64)+' L'+w+' '+h+' L0 '+h+'Z" fill="#3f8197"/>'+
+      '<g transform="translate('+cx+' '+cy+') scale('+s+')">'+
+        '<polygon points="0,-62 54,-31 54,31 0,62 -54,31 -54,-31" fill="#e8f3f2" fill-opacity=".22" stroke="#e8f3f2" stroke-opacity=".5"/>'+
+        '<rect x="-30" y="-62" width="0" height="0"/>'+
+        '<rect x="-5" y="-62" width="10" height="34" fill="#bff3ee" opacity=".85"/>'+
+        '<rect x="-8" y="-74" width="16" height="12" fill="#e8f3f2"/>'+
+        '<polygon points="-6,-74 0,-96 6,-74" fill="#e8f3f2"/>'+
+        '<path d="M30 40 A22 22 0 0 1 74 40 Z" fill="#9fe6e0" fill-opacity=".45" stroke="#e8f3f2" stroke-opacity=".7"/>'+
+      '</g>'+
+      '<g class="crab" transform="translate('+cx+' '+(h*crabY)+') scale('+s+')">'+
+        '<ellipse cx="0" cy="14" rx="26" ry="9" fill="#ffb454" opacity=".25" stroke="#ffb454" stroke-width="2"/>'+
+        '<path d="M-22 -2 Q-30 -12 -28 -20 M22 -2 Q30 -12 28 -20" stroke="#1E1826" stroke-width="2.5" fill="none"/>'+
+        '<circle cx="-28" cy="-22" r="6" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/>'+
+        '<circle cx="28" cy="-22" r="6" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/>'+
+        '<ellipse cx="0" cy="0" rx="16" ry="11" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/>'+
+        '<circle cx="-5" cy="-6" r="2.2" fill="#F2F5F7" stroke="#1E1826"/><circle cx="5" cy="-6" r="2.2" fill="#F2F5F7" stroke="#1E1826"/>'+
+      '</g></svg>';
+  }
+
+  // --- contenido de cada lámina (datos ficticios) ---
+  var VIEWS = {
+    army: {
+      title: 'Army', badge: ['b-go','▶','En marcha · ficticio'], fict: 'FICTICIO · unidades de prueba',
+      html: '<ul class="rows" aria-label="Unidades">'+
+        '<li><span class="sym" aria-hidden="true">▶</span><span><b>Unidad Alfa</b><br><small>En marcha · 3 de 5 en formación</small></span><small>a 2 pasos</small></li>'+
+        '<li><span class="sym" aria-hidden="true">‖</span><span><b>Unidad Beta</b><br><small>En espera · 4 de 4 listas</small></span><small>a 5 pasos</small></li>'+
+        '<li><span class="sym" aria-hidden="true">✕</span><span><b>Unidad Gamma</b><br><small>Fuera de rango · reagrupando</small></span><small>a 9 pasos</small></li>'+
+        '<li><span class="sym" aria-hidden="true">■</span><span><b>Unidad Delta</b><br><small>Cerrada · sin movimiento</small></span><small>en la plaza</small></li>'+
+      '</ul>'+
+      '<button type="button" class="act" aria-disabled="true">Ordenar movimiento · no conectado</button>',
+      order: 'Unidad Alfa → Unidad Beta → Unidad Gamma → Unidad Delta → botón de orden'
+    },
+    interact: {
+      title: 'Interact', badge: ['b-hit','◆','Objetivo cercano · ficticio'], fict: 'FICTICIO · objetivo de prueba',
+      html: '<div class="rows" style="display:grid;gap:8px">'+
+        '<div style="border:1px solid var(--lantern);padding:10px;display:grid;gap:6px;background:var(--water)">'+
+          '<b style="font:700 15px/1.2 var(--display)">Puerta sur del anillo</b>'+
+          '<small style="color:var(--kelp)">A 2 pasos, a las 6 en el reloj de Commons. Por ella llegaste.</small>'+
+          '<span class="badge b-hit">◆ Objetivo marcado</span></div>'+
+        '<button type="button" class="act" aria-disabled="true">Entrar en la puerta sur · no conectado</button>'+
+        '<button type="button" class="act" aria-disabled="true">Mirar el Lab · no conectado</button>'+
+      '</div>'+
+      '<p class="log">Texto ficticio: “Hay un objetivo a dos pasos. La acción principal está arriba.”</p>',
+      order: 'Objetivo marcado → Entrar en la puerta sur → Mirar el Lab'
+    },
+    crab: {
+      title: 'Crab', badge: ['b-go','●','Cangrejo en Commons · ficticio'], fict: 'FICTICIO · identidad de prueba',
+      html: '<div style="border:1px solid var(--crab);padding:10px;display:grid;gap:6px;background:var(--water)">'+
+          '<b style="font:700 16px/1.2 var(--display)">Cangrejo azul (ficticio)</b>'+
+          '<small style="color:var(--kelp)">Identidad: explorador de la plaza. Color azul #73B3F0, contorno oscuro.</small>'+
+          '<span class="badge b-go">▶ En marcha · llegó a la plaza</span></div>'+
+        '<ul class="rows" aria-label="Estado del cangrejo">'+
+          '<li><span class="sym" aria-hidden="true">●</span><span><b>Posición</b><br><small>Centro de Commons</small></span><small>0,0</small></li>'+
+          '<li><span class="sym" aria-hidden="true">■</span><span><b>Ánimo</b><br><small>Tranquilo · ficticio</small></span><small>—</small></li>'+
+          '<li><span class="sym" aria-hidden="true">‖</span><span><b>Acción</b><br><small>Espera la próxima orden</small></span><small>—</small></li>'+
+        '</ul>',
+      order: 'Identidad del cangrejo → Posición → Ánimo → Acción'
+    },
+    places: {
+      title: 'Places', badge: ['b-hold','◎','Orientación hacia Commons · ficticio'], fict: 'FICTICIO · lugares de prueba',
+      html: '<ul class="rows" aria-label="Lugares, con dirección respecto a Commons">'+
+        '<li><span class="sym" aria-hidden="true">▲</span><span><b>Babel</b><br><small>Biblioteca · a las 12, paso y medio</small></span><small>norte</small></li>'+
+        '<li><span class="sym" aria-hidden="true">◎</span><span><b>Lab</b><br><small>Cúpula de cristal · a las 2</small></span><small>noreste</small></li>'+
+        '<li><span class="sym" aria-hidden="true">→</span><span><b>Puerta sur</b><br><small>Anillo · a las 6, por donde llegaste</small></span><small>sur</small></li>'+
+        '<li><span class="sym" aria-hidden="true">✕</span><span><b>Lugar de prueba 4</b><br><small>Fuera de rango desde aquí</small></span><small>—</small></li>'+
+      '</ul>'+
+      '<button type="button" class="act" aria-disabled="true">Ir a un lugar · no conectado</button>',
+      order: 'Babel → Lab → Puerta sur → Lugar de prueba 4 → botón de ir'
+    }
+  };
+
+  var frames = document.querySelectorAll('[data-frame]');
+  var current = 'army';
+
+  function render(){
+    frames.forEach(function(f){
+      var narrow = f.classList.contains('narrow');
+      var w = narrow ? 360 : 1100, h = narrow ? 740 : 680, crabY = narrow ? 0.52 : 0.58;
+      var v = VIEWS[current];
+      var panelCls = narrow ? 'panel' : 'panel';
+      f.innerHTML = mapSVG(w, h, crabY) +
+        '<section class="'+panelCls+'" aria-labelledby="h-'+f.className.replace(/\s+/g,'-')+'">'+
+          '<div class="head"><h2 id="h-'+f.className.replace(/\s+/g,'-')+'">'+v.title+'</h2><span class="sym" aria-hidden="true">'+v.badge[1]+'</span></div>'+
+          '<span class="fict">'+v.fict+'</span>'+
+          '<span class="badge '+v.badge[0]+'">'+v.badge[1]+' '+v.badge[2]+'</span>'+
+          v.html+
+        '</section>';
+    });
+    document.getElementById('order-line').textContent = 'Orden de foco en esta lámina: ' + VIEWS[current].order + '.';
+    document.querySelectorAll('[data-view]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === current)); });
+  }
+
+  function setStill(on){
+    document.querySelectorAll('[data-frame]').forEach(function(f){ f.classList.toggle('still', on); });
+    document.getElementById('m-live').setAttribute('aria-pressed', String(!on));
+    document.getElementById('m-still').setAttribute('aria-pressed', String(on));
+  }
+
+  document.querySelectorAll('[data-view]').forEach(function(b){
+    b.addEventListener('click', function(){ current = b.getAttribute('data-view'); render(); });
+  });
+  document.getElementById('m-live').addEventListener('click', function(){ setStill(false); });
+  document.getElementById('m-still').addEventListener('click', function(){ setStill(true); });
+  render();
+  if (reduce) { setStill(true); }
+})();
+</script>
+</body>
+</html>

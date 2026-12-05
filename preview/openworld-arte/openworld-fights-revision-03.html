@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenWorld · Army → Fights · revisión de ruta · maqueta privada (datos ficticios)</title>
+<style>
+/* Revisión ADDENDUM-RUTAS-03: cabecera fija Army / Fights fuera del scroll de controles. Resto igual que -01.
+   Revisión ADDENDUM-RUTAS-01 · Dots · 2026-12-05 · sólo arte.
+   Datos ficticios. Botones de ejemplo sin conexión. No abre ni edita el juego.
+   Fights original (openworld-fights-maqueta.html) no se toca. */
+:root{
+  --abyss:#071521; --water:#0d2433; --line:#1d3a4c; --foam:#e8f3f2; --kelp:#93aeb6;
+  --lantern:#ffc46b; --glow:#63e0d3; --crab:#73B3F0;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--abyss);color:var(--foam);font:400 14px/1.45 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:16px}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--glow)}
+h1{font:800 clamp(1.4rem,4vw,2rem)/1.05 var(--display);margin:0}
+.note{color:var(--kelp);max-width:74ch;margin:0}
+:focus-visible{outline:2px solid var(--lantern);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.lbl{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--kelp)}
+button{font:600 13px/1.1 var(--body);color:var(--foam);background:var(--water);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 14px;cursor:pointer;max-width:100%}
+button:hover{border-color:var(--glow)}
+button[aria-pressed="true"]{background:var(--foam);color:var(--abyss);border-color:var(--foam)}
+button[aria-disabled="true"]{color:var(--kelp);border-style:dashed;cursor:default}
+
+/* marco */
+.frame{position:relative;border:1px solid var(--line);overflow:hidden;background:#04101a}
+.frame.narrow{width:360px;height:740px;max-width:100%}
+.frame.desk{width:100%;height:680px}
+.map{position:absolute;inset:0;width:100%;height:100%}
+.crab{animation:bob 1.6s ease-in-out infinite}
+.still .crab{animation:none}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* cabecera de ruta: salida al control que abrió Fights */
+.route{position:absolute;top:0;left:0;right:0;min-height:52px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:4px 8px;background:rgba(7,21,33,.92);border-bottom:1px solid var(--line);z-index:2}
+.route .exit{flex:0 0 auto;min-width:44px;padding:0 10px}
+.route nav{font:500 11px/1.2 var(--mono);color:var(--kelp);min-width:0;flex:1 1 120px;overflow-wrap:anywhere}
+.route nav b{color:var(--foam);font-weight:600}
+
+/* panel Fights: arriba del panel, todo alcanzable sin cortar */
+.panel{position:absolute;left:0;right:0;bottom:0;top:auto;max-height:56%;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);background:rgba(7,21,33,.95);border-top:1px solid var(--line)}
+.phead{padding:10px 12px 6px;border-bottom:1px solid var(--line);background:rgba(7,21,33,.98)}
+.pscroll{overflow-y:auto;min-height:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;align-content:start}
+.desk .panel{left:auto;top:52px;bottom:0;right:0;width:360px;max-height:none;border-top:0;border-left:1px solid var(--line)}
+.desk .route{right:360px}
+.title{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.title h2{font:700 18px/1.1 var(--display);margin:0}
+.status{display:flex;flex-wrap:wrap;gap:6px 10px;font:600 12px/1.3 var(--body)}
+.status span{border:1px solid currentColor;border-radius:3px;padding:4px 6px}
+.s-turn{color:var(--foam)} .s-cause{color:var(--lantern)}
+.cause{font:400 12px/1.35 var(--body);color:var(--kelp);margin:0}
+.fict{font:600 10px/1 var(--mono);letter-spacing:.08em;color:var(--lantern);border:1px dashed var(--lantern);padding:3px 6px;border-radius:3px;justify-self:start}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card{border:1px solid var(--line);background:var(--water);padding:6px 8px;display:grid;gap:3px;min-width:0}
+.card b{font:600 13px/1.2 var(--body)}
+.card small{color:var(--kelp);font-size:12px}
+.card.active{border-color:var(--glow)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.actions button{width:100%;min-height:44px;padding:0 10px;text-align:left}
+.log{font:400 11px/1.35 var(--mono);color:var(--kelp);margin:0;border-top:1px solid var(--line);padding-top:6px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.legend div{border-left:2px solid var(--line);padding-left:10px;color:var(--kelp);font-size:13px}
+.legend b{color:var(--foam);font-family:var(--display)}
+.check{font:500 12px/1.5 var(--mono);color:var(--kelp);margin:0;white-space:pre-line}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">OWNER · OpenWorld · Addendum rutas 01 · maqueta privada</span>
+    <h1>Army → Fights</h1>
+    <p class="note">Jerarquía: Open World, marco #openworld-frame; dentro, Army y su subvista Fights (ancla #voices[data-active-category=Army][data-am-tab=fights], cuerpo #visitor-play). Son referencias de composición. Datos ficticios; los botones son ejemplos sin conexión.</p>
+  </header>
+
+  <div class="bar" role="group" aria-label="Movimiento">
+    <span class="lbl">Movimiento</span>
+    <button type="button" id="m-live" aria-pressed="true">En vivo</button>
+    <button type="button" id="m-still" aria-pressed="false">Modo quieto</button>
+  </div>
+
+  <div class="bar"><span class="lbl">Estrecha 360×740</span></div>
+  <div class="frame narrow" id="openworld-frame" data-frame>
+    <svg class="map" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="wn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b88a2"/><stop offset=".5" stop-color="#185170"/><stop offset="1" stop-color="#0a1a30"/></linearGradient></defs>
+      <rect width="360" height="740" fill="url(#wn)"/>
+      <path d="M0 220 Q90 200 180 220 T360 214 L360 740 L0 740Z" fill="#3f8197"/>
+      <g transform="translate(180 150)">
+        <polygon points="0,-44 38,-22 38,22 0,44 -38,22 -38,-22" fill="#e8f3f2" fill-opacity=".22" stroke="#e8f3f2" stroke-opacity=".5"/>
+        <rect x="-4" y="-44" width="8" height="26" fill="#bff3ee" opacity=".85"/><rect x="-6" y="-54" width="12" height="10" fill="#e8f3f2"/><polygon points="-5,-54 0,-70 5,-54" fill="#e8f3f2"/>
+      </g>
+      <g transform="translate(180 236)"><g class="crab">
+        <ellipse cx="0" cy="12" rx="22" ry="8" fill="#ffb454" opacity=".25" stroke="#ffb454" stroke-width="2"/>
+        <path d="M-18 -2 Q-26 -12 -24 -18 M18 -2 Q26 -12 24 -18" stroke="#1E1826" stroke-width="2.5" fill="none"/>
+        <circle cx="-24" cy="-20" r="5.5" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/><circle cx="24" cy="-20" r="5.5" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/>
+        <ellipse cx="0" cy="0" rx="14" ry="10" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/>
+      </g></g>
+    </svg>
+
+    <div class="route" role="navigation" aria-label="Ruta actual">
+      <button type="button" class="exit" id="exit-army" aria-label="Volver a Army, cerrar Fights">← Army</button>
+      <nav aria-label="Army, Fights"><span>Army</span> / <b aria-current="page">Fights</b></nav>
+    </div>
+
+    <section class="panel" id="voices" data-active-category="Army" data-am-tab="fights" aria-labelledby="fights-h">
+      <div class="phead"><div class="title"><h2 id="fights-h">Fights</h2><span class="fict">FICTICIO</span></div></div>
+      <div class="pscroll"><div id="visitor-play" class="panel-body" style="display:grid;gap:8px">
+        <div class="status" aria-label="Turno y estado">
+          <span class="s-turn">Turno 3 de 8</span>
+          <span class="s-turn">Estado: en curso</span>
+        </div>
+        <p class="cause"><b>Causa (ficticia):</b> Alfa tiene la iniciativa este turno.</p>
+        <div class="cards">
+          <div class="card active" aria-label="Alfa, ficticio, tu turno, estado 6 de 10"><b>Alfa (ficticio)</b><small>▶ Tu turno · 6/10</small></div>
+          <div class="card" aria-label="Beta, ficticio, en espera, estado 4 de 10"><b>Beta (ficticio)</b><small>‖ En espera · 4/10</small></div>
+        </div>
+        <div class="actions" role="group" aria-label="Acciones de ejemplo, sin conexión">
+          <button type="button" aria-disabled="true">Atacar · ejemplo</button>
+          <button type="button" aria-disabled="true">Defender · ejemplo</button>
+          <button type="button" aria-disabled="true">Usar objeto · ejemplo</button>
+          <button type="button" aria-disabled="true">Huir · ejemplo</button>
+        </div>
+        <p class="log">Registro ficticio: sin resultado aún.</p>
+      </div></div>
+    </section>
+  </div>
+
+  <div class="bar"><span class="lbl">Escritorio</span></div>
+  <div class="frame desk" data-frame>
+    <svg class="map" viewBox="0 0 1100 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62c6d2"/><stop offset=".5" stop-color="#2b88a2"/><stop offset="1" stop-color="#0a1a30"/></linearGradient></defs>
+      <rect width="1100" height="680" fill="url(#wd)"/>
+      <path d="M0 470 Q280 450 560 470 T1100 460 L1100 680 L0 680Z" fill="#3f8197"/>
+      <g transform="translate(360 330)"><polygon points="0,-70 61,-35 61,35 0,70 -61,35 -61,-35" fill="#e8f3f2" fill-opacity=".22" stroke="#e8f3f2" stroke-opacity=".5"/><rect x="-6" y="-70" width="12" height="38" fill="#bff3ee" opacity=".85"/></g>
+      <g transform="translate(360 470)"><g class="crab"><ellipse cx="0" cy="16" rx="28" ry="10" fill="#ffb454" opacity=".25" stroke="#ffb454" stroke-width="2"/><ellipse cx="0" cy="0" rx="18" ry="12" fill="#73B3F0" stroke="#1E1826" stroke-width="2"/></g></g>
+    </svg>
+    <div class="route" role="navigation" aria-label="Ruta actual">
+      <button type="button" class="exit" aria-label="Volver a Army, cerrar Fights">← Army</button>
+      <nav aria-label="Army, Fights"><span>Army</span> / <b aria-current="page">Fights</b></nav>
+    </div>
+    <section class="panel" aria-labelledby="fights-h-d">
+      <div class="phead"><div class="title"><h2 id="fights-h-d">Fights</h2><span class="fict">FICTICIO</span></div></div>
+      <div class="pscroll">
+      <div class="status"><span class="s-turn">Turno 3 de 8</span><span class="s-turn">Estado: en curso</span></div>
+      <p class="cause"><b>Causa (ficticia):</b> Alfa tiene la iniciativa este turno.</p>
+      <div class="cards"><div class="card active"><b>Alfa (ficticio)</b><small>▶ Tu turno · 6/10</small></div><div class="card"><b>Beta (ficticio)</b><small>‖ En espera · 4/10</small></div></div>
+      <div class="actions"><button type="button" aria-disabled="true">Atacar · ejemplo</button><button type="button" aria-disabled="true">Defender · ejemplo</button><button type="button" aria-disabled="true">Usar objeto · ejemplo</button><button type="button" aria-disabled="true">Huir · ejemplo</button></div>
+      </div>
+    </section>
+  </div>
+
+  <section aria-labelledby="chk-h">
+    <h2 id="chk-h" style="font:700 17px var(--display);margin:0 0 8px">Comprobación y ACHO</h2>
+    <p class="check" id="check-out">Pendiente de medir.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setStill(on){
+    document.querySelectorAll('[data-frame]').forEach(function(f){ f.classList.toggle('still', on); });
+    document.getElementById('m-live').setAttribute('aria-pressed', String(!on));
+    document.getElementById('m-still').setAttribute('aria-pressed', String(on));
+  }
+  document.getElementById('m-live').addEventListener('click', function(){ setStill(false); });
+  document.getElementById('m-still').addEventListener('click', function(){ setStill(true); });
+  if (reduce) { setStill(true); }
+})();
+</script>
+</body>
+</html>
