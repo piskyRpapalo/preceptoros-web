@@ -117,8 +117,8 @@ html.am #stage > #gestation#gestation { display: none !important; } /* no floati
 
 /* Short, narrow Army sheets keep their controls large and give wrapping labels room. */
 @media (max-width: 470px) and (max-height: 760px) {
-  #voices.map-voices[data-active-category=Army] { row-gap: 6px; padding-bottom: 6px; }
-  #voices[data-active-category=Army] .sheet-head { padding-block: 8px 4px; }
+  #voices.map-voices[data-active-category=Army] { row-gap: 4px; padding-bottom: 4px; }
+  #voices[data-active-category=Army] .sheet-head { padding-block: 6px 2px; }
   #voices[data-active-category=Army] > li.voice { padding-inline: 8px; row-gap: 4px; }
   #voices[data-active-category=Army] #visitor-play.board .purse { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
   #voices[data-active-category=Army] #visitor-play.board .purse > li { padding-inline: 1px; font-size: .75rem; text-align: center; }
