@@ -147,7 +147,7 @@ async function main() {
         const LINE = `document.querySelector('#building-sheet .bs-line').textContent`, ACTS = `JSON.stringify(window.__acts || [])`;
         const antes = E && E.page ? await ev(E.page) : null, acts0 = JSON.parse(await ev(ACTS)).length;
         // The card on screen decides: whatever is painted LIVE must do something, whatever the contract says.
-        const card = JSON.parse(await ev(`(() => { const c = document.querySelectorAll('#building-sheet .bs-card')[${i}]; const seal = c.dataset.seal; c.click(); return JSON.stringify({ seal, said: ${LINE} }); })()`));
+        const card = JSON.parse(await ev(`(() => { const c = document.querySelectorAll('#building-sheet .bs-list .bs-card:not(#bs-conquest)')[${i}]; const seal = c.dataset.seal; c.click(); return JSON.stringify({ seal, said: ${LINE} }); })()`));
         if (card.seal !== 'LIVE') {
           if (!card.said.includes('NO_DATA · ' + (o.cause || 'no_interaction_yet'))) { fallas.push(k + ':cause'); }
           continue;
@@ -162,7 +162,7 @@ async function main() {
         }
         if (o.action) { efectos.lineas[o.action] = res(linea).slice(0, 80); }
         if (!hecho) { fallas.push(k + ':no_effect'); efectos.sin.push(k + ' → ' + linea.slice(-60)); } else { efectos.con.add(k); }
-        if (hecho && E && E.twice) { await ev(`document.querySelectorAll('#building-sheet .bs-card')[${i}].click()`); await espera(150); } // leave the page as it was
+        if (hecho && E && E.twice) { await ev(`document.querySelectorAll('#building-sheet .bs-list .bs-card:not(#bs-conquest)')[${i}].click()`); await espera(150); } // leave the page as it was
       }
     }
     ok(fallas.length === 0, n + ': options that do not say their seal honestly, or LIVE with no effect: ' + JSON.stringify(fallas));
