@@ -63,17 +63,41 @@
     }
     var dq = K.q - c[0], dr = K.r - c[1], cx = x + dq * F.e10[0] + dr * F.e01[0], cy = top + dq * F.e10[1] + dr * F.e01[1];
     g.save(); hexPath(g, x, top, o.corner, 1.002); g.clip(); g.lineJoin = 'round'; g.lineCap = 'round';
-    circle(g, cx, cy, F, 1.75); g.fillStyle = css(PEARL, 0.1); g.fill();
-    [[1.75, 0.45, 0.05], [1.3, 0.3, 0.035], [0.85, 0.3, 0.035]].forEach(function (r) { circle(g, cx, cy, F, r[0]); g.strokeStyle = css(PEARL, r[1]); g.lineWidth = Math.max(1, r[2] * F.S); g.stroke(); });
-    circle(g, cx, cy, F, 0.5); g.fillStyle = css(POOL, 0.45); g.fill(); g.strokeStyle = css(PEARL, 0.6); g.lineWidth = Math.max(1, 0.03 * F.S); g.stroke();
-    [0.22, 0.36].forEach(function (r) { circle(g, cx, cy, F, r); g.strokeStyle = css(PEARL, 0.35); g.lineWidth = 1; g.stroke(); });
-    if (night) { glow(g, cx, cy, F.S * 0.8, CITY, 0.35); }
-    [[0.16, INK, 0.3], [0.05, PEARL, 0.5]].forEach(function (L) { circle(g, cx, cy, F, 2.4); g.strokeStyle = css(L[1], L[2]); g.lineWidth = Math.max(1, L[0] * F.S); g.stroke(); });
-    Object.keys(o.marks || {}).forEach(function (key) {
-      var m = o.marks[key]; if (!m.capital) { return; }
-      var ox = (m.q - K.q) * F.e10[0] + (m.r - K.r) * F.e01[0], oy = (m.q - K.q) * F.e10[1] + (m.r - K.r) * F.e01[1];
-      for (var t = 0.6; t < 0.86; t += 0.08) { pebble(g, cx + ox * t, cy + oy * t, F.S * 0.06, F.vt); }
+    // Commons arrival art: Claude's five radial entrances, pearl curb and quiet medallion.
+    // The painter's basis has one cell spacing per vector; Claude measures in cell radii.
+    var radius = F.S / S3, plaza = [1.75, 1.28, 0.85], ring = 3.35, gap = 0.2;
+    var start = -Math.PI / 2 + TAU / 10;
+    function pt(a, r) {
+      var dx = r / S3 * Math.cos(a), dy = r / S3 * Math.sin(a);
+      return [cx + F.u[0] * dx + F.v[0] * dy, cy + F.u[1] * dx + F.v[1] * dy];
+    }
+    function hex(r, dy) {
+      g.beginPath();
+      for (var j = 0; j < 6; j++) { var p = pt(j * TAU / 6, r); g[j ? 'lineTo' : 'moveTo'](p[0], p[1] + dy); }
+      g.closePath();
+    }
+    function stroke(color, alpha, width) { g.strokeStyle = css(color, alpha); g.lineWidth = Math.max(1, width * radius); g.stroke(); }
+    hex(plaza[0], 0.05 * radius); stroke(INK, 0.55, 0.14);
+    plaza.forEach(function (r, j) {
+      hex(r, 0); if (!j) { g.fillStyle = css(PEARL, 0.12); g.fill(); }
+      stroke(PEARL, [0.62, 0.34, 0.32][j], j ? 0.05 : 0.06);
     });
+    hex(0.55, 0); g.fillStyle = css(POOL, 0.45); g.fill();
+    hex(0.36, 0); stroke(INK, 0.45, 0.04);
+    if (night) { glow(g, cx, cy, radius * 0.68, CITY, 0.24); }
+    for (var entrance = 0; entrance < 5; entrance++) {
+      var a = start + entrance * TAU / 5, end = a + TAU / 5 - gap;
+      g.beginPath();
+      for (var j = 0; j <= 12; j++) {
+        var p = pt(a + gap + (end - a - gap) * j / 12, ring);
+        g[j ? 'lineTo' : 'moveTo'](p[0], p[1]);
+      }
+      stroke(INK, 0.52, 0.18); stroke(PEARL, 0.56, 0.06);
+      for (var step = 0; step < 8; step++) {
+        var p = pt(a + (step % 2 ? 0.035 : -0.035), 1.8 + step * 0.34);
+        pebble(g, p[0], p[1], Math.max(0.9, radius * 0.07), F.vt);
+      }
+    }
     g.restore(); return true;
   }
 
