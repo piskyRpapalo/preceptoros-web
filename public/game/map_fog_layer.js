@@ -133,7 +133,7 @@
   function askAt(px, py) { for (var i = 0; i < asks.length; i++) { var h = asks[i]; if (px >= h.x0 && px <= h.x1 && py >= h.y0 && py <= h.y1) { return h.m; } } return null; }
   // draw(g, V, s, w, oval): called by map_chunks.js youLayer before the names, the aura and the crab.
   function draw(g, V, s, w) {
-    seed(V); add(w.q, w.r, STEP);
+    var GCs = root.AtlasGuardianChallenges; seed(V); add(w.q, w.r, STEP + (GCs && GCs.sight ? GCs.sight() : 0)); // Sonar (guardian_challenges.js): one more hex of sight
     var still = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches), moving = false; if (!still) { tick++; } asks = [];
     var k = V.G.k, P = function (q, r) { var h = V.P(q, r), p = V.turn(h.x, h.y), c = V.world.cells.at[q + ',' + r];
       return { x: V.G.cx + p.x * k, y: V.G.cy + p.y * k - (c ? V.height(c) * V.HSTEP : 0) * k }; };
