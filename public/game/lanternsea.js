@@ -115,6 +115,9 @@
     var city = doc.createElement('script'); city.id = 'capital-preview-renderer';
     city.src = '/game/capital-preview.js'; doc.head.appendChild(city);
   }
+  if (doc && doc.head && !doc.getElementById('capital-art')) { // the Capital's nine silhouettes (capital_art.js, Lanternsea v2 family A), recovered 2026-12-05
+    var art = doc.createElement('script'); art.id = 'capital-art'; art.src = '/game/capital_art.js'; doc.head.appendChild(art);
+  }
 
   (function rebake() { var MP = root.AtlasMapPainter, ow = root.AtlasOpenworldView && root.AtlasOpenworldView(); if (MP && MP.resetCache) { MP.resetCache(); } if (ow && ow.redraw) { ow.redraw(); } })(); // the floor was baked before the forms arrived
   if (doc && !(root.matchMedia && root.matchMedia('(forced-colors: active)').matches) && root.MutationObserver && !mount()) { var mo = new root.MutationObserver(function () { if (mount()) { mo.disconnect(); } }); mo.observe(doc.body, { childList: true, subtree: true }); }

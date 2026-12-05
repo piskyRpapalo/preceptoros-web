@@ -126,6 +126,7 @@
     var active = V?.world?.capitalPreview === true;
     describePlaces(active);
     if (!active || !Color) { return false; }
+    if ((V.world.markList || []).some(function (m) { return m.capital; })) { return false; } // the nine districts stand (capital_art.js): Babel and the Lab are drawn among them
     var F = frame(V); if (!F) { return false; }
     var o = F.at(0, 0, 0), box = Math.ceil(F.L * F.k * (6.4 * FIT + 1));
     if (box <= 0 || o[0] < -box || o[1] < -box || o[0] > g.canvas.width + box || o[1] > g.canvas.height + box) { return false; }
