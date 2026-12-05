@@ -49,7 +49,7 @@ async function until(t,x){for(let i=0;i<80;i++){const v=await t.ev(x);if(v)retur
 function WALK(){return 'window.AtlasOpenworldView?.().controls.walker()';}
 try{
  const t=await local(22100+process.pid%200,root+'/openworld/?capital-only=1&fixture=sintetica&capital-preview=1',true);tabs.push(t);
- await until(t,`${WALK()}?.q===-26 && ${WALK()}?.r===25`);
+ await until(t,`${WALK()}?.q===0 && ${WALK()}?.r===0`);
  await until(t,"window.AtlasCapitalCity?.installed && AtlasCapitalCity.cache.bakes > 0");
  const start=await t.ev(WALK());assert.equal(start.node,'capital');assert.equal(start.on,null);
  const w=await t.ev(`AtlasMapPainter.world().markList.filter(m=>m.fog).map(m=>[m.q,m.r,m.id,`+'\x60b:\${m.id}:\${m.q},\${m.r}\x60'+`,m.roof,m.tone]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])`);
@@ -60,14 +60,14 @@ try{
  const opt=await until(t,`!!(document.querySelector('#welcome-play')?.offsetParent)`);
  assert.ok(opt);await t.ev(`(document.querySelector('#welcome-play').click(),true)`);
  await until(t,`document.querySelector('#visitor-end')`);
- let signed=await t.ev(WALK());assert.deepEqual([signed.q,signed.r],[-26,25]);
- await t.ev('(AtlasOpenworldView().controls.step("east"),true)');const moved=await t.ev(WALK());assert.notDeepEqual([moved.q,moved.r],[-26,25]);
+ let signed=await t.ev(WALK());assert.deepEqual([signed.q,signed.r],[0,0]); // the Capital at the world's centre (Sovereign 2026-12-05)
+ await t.ev('(AtlasOpenworldView().controls.step("east"),true)');const moved=await t.ev(WALK());assert.notDeepEqual([moved.q,moved.r],[0,0]);
  await t.ev('(document.dispatchEvent(new CustomEvent("world:nodes",{detail:'+JSON.stringify(old)+'})), true)');
  assert.deepEqual(await t.ev(WALK()),moved);
  assert.equal(worldCalls,0);assert.equal(servedFixtures,0);
  const proof=await t.ev(`(()=>{const u=document.querySelector('#online-nodes-state'); return {line:u.textContent,machine:JSON.parse(u.dataset.world),state:document.querySelector('#state').textContent,select:[...document.querySelector('#online-node-select').options].map(x=>x.value),vault:window.AtlasNodeBeacon?.nodes()||[],html:document.body.innerText,follow:!!window.AtlasOpenworldFollow};})()`);
  assert.deepEqual(proof.machine.liveNodes,[]);assert.deepEqual(proof.machine.principalBuildings,[]);assert.deepEqual(proof.select,['']);assert.deepEqual(proof.vault,[]);assert.equal(proof.follow,false);assert.doesNotMatch(proof.html,/legacy-rack-fixture|old-hall-fixture|Node 0 is the rack/i);
- await t.ev('(document.querySelector("#visitor-end").click(),true)');await until(t,`${WALK()}?.q===-26 && ${WALK()}?.r===25`);
+ await t.ev('(document.querySelector("#visitor-end").click(),true)');await until(t,`${WALK()}?.q===0 && ${WALK()}?.r===0`);
  const nodePanel=await t.ev('(document.getElementById("online-nodes-toggle").click(),true)');assert.ok(nodePanel);
  const ax=(await t.cmd('Accessibility.getFullAXTree')).result.nodes;
  assert.ok(ax.some(n=>n.name?.value===proof.line));
