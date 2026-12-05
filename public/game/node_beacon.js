@@ -78,7 +78,9 @@
       b.setAttribute('aria-label', describe(n, today())); b.addEventListener('click', function () { open(n); }); box.appendChild(b);
     });
   }
+  function capitalOnly() { return root.AtlasOpenworldView && root.AtlasOpenworldView().capitalOnly === true; }
   function load() {
+    if (capitalOnly()) { return; }
     var now = Date.now(); if (now - asked < 60000 || !root.fetch) { return; } asked = now;
     // Do not make even an attempted request when Android/Chrome is in airplane mode.
     // Last measured LIVE data has expired offline: announce NO_DATA instead.
@@ -92,7 +94,7 @@
   }
   // draw(g, V, s): called by map_chunks.js youLayer after the fog, before the names and the crab.
   function draw(g, V, s) {
-    load(); hits = []; if (!nodes.length && !landmarks.length) { return; } var placed = []; // label boxes so far: no pill covers another
+    hits = []; if (capitalOnly()) { return; } load(); if (!nodes.length && !landmarks.length) { return; } var placed = []; // label boxes so far: no pill covers another
     var H = V.H, K = Math.max(V.G.k, 0.5), dpr = s.width / (s.clientWidth || s.width), ink = H.css(H.rgbOf(H.T.NEUTRAL.ink)), paper = H.css(H.rgbOf(H.T.NEUTRAL.paper));
     var gold = H.rgbOf(H.T.FRONT_DOOR['PROPUESTA.base'] || H.T.NEUTRAL.paper), dark = H.css(H.shade(H.rgbOf(H.T.NEUTRAL.paper), 0.62));
     nodes.forEach(function (n) {
@@ -182,7 +184,7 @@
     }, true);
   }
   // use(data): a harness hands a world-state it measured elsewhere (the page itself reads only its own /api/world-state).
-  function use(d) { landmarks = principalBuildings(d); nodes = pick(d); asked = Date.now(); cause = nodes.length ? '' : 'no currently LIVE node'; nodes.forEach(tell); doors(); return nodes; }
+  function use(d) { if (capitalOnly()) { return []; } landmarks = principalBuildings(d); nodes = pick(d); asked = Date.now(); cause = nodes.length ? '' : 'no currently LIVE node'; nodes.forEach(tell); doors(); return nodes; }
   var api = { nodes: function () { return nodes.slice(); }, buildings: function () { return landmarks.slice(); }, NAMES: NAMES, TALKS: TALKS, label: label, age: age, describe: describe, pick: pick, frame: frame, draw: draw, hitAt: hitAt, open: open, use: use };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasNodeBeacon = api;
