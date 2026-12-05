@@ -3,12 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const X = createRequire(import.meta.url)('../../public/game/panel_x.js');
-test('actions the crab carries out close the panel; summon and build also look at the crab', () => {
-  assert.equal(X.verdict('visitor-summon-tc1'), 'close+look');
+test('actions the crab carries out close the panel; summon and hatch keep Army open and look; build looks too', () => {
+  assert.equal(X.verdict('visitor-summon-tc1'), 'look');
   assert.equal(X.verdict('visitor-beacon'), 'close+look');
   assert.equal(X.verdict('set-build-hostel'), 'close+look');
   assert.equal(X.verdict('visitor-fight-arrecife'), 'close');
-  assert.equal(X.verdict('visitor-hatch-1'), 'close');
+  assert.equal(X.verdict('visitor-hatch-1'), 'look');
   assert.equal(X.verdict('bs-challenge'), 'close'); // the NPC building's challenge (fog-and-conquest C2)
 });
 test('settings of the device and plain panel buttons leave the panel open', () => {

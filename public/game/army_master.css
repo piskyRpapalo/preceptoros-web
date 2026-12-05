@@ -80,9 +80,10 @@ html.am #stage > #gestation#gestation { display: none !important; } /* no floati
 /* one group at a time; the purse (.bench), the troops line (#army-visit), the gestation and a hatch stay on every tab */
 #voices[data-active-category=Army][data-am-tab=summon] :is(#visitor-play .deck > :is(#house-guardian, #house-coliseum, #visitor-beacon, #visitor-end, .am-fights, #visitor-voice-star, #visitor-step), #visitor-play > details.tech, #holdings),
 #voices[data-active-category=Army][data-am-tab=summon] > li.voice > .ap-plate,
-#voices[data-active-category=Army][data-am-tab=fights] :is(#visitor-play .deck > :is(.call, .cells)),
+#voices[data-active-category=Army][data-am-tab=fights] :is(#visitor-play .deck > :is(.call, .cells, #visitor-beacon, #visitor-end), #visitor-play > details.tech, #holdings),
 #voices[data-active-category=Army][data-am-tab=fights] > li.voice > .ap-plate,
-#voices[data-active-category=Army][data-am-tab=waves] :is(#visitor-play .deck > :not(.bench), #visitor-play > details.tech, #holdings) { display: none !important; }
+#voices[data-active-category=Army][data-am-tab=waves] :is(#visitor-play .deck > :not(.bench, #visitor-beacon, #visitor-end)) { display: none !important; }
+/* Fights holds combat and the walk (Sovereign 2026-12-05, option 1): the visit's beacon and end, the record and the details live in Waves. */
 @media (forced-colors: active) { #am-tabs .am-tab[aria-pressed=true] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
 @media (max-height: 760px) { /* short phones (360×740): tighter frames, the status heading and its line on one line */
   #voices[data-active-category=Army] > li.voice { padding-block: 4px; }

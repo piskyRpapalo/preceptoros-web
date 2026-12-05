@@ -114,3 +114,13 @@ html.bh.sh:not([data-acho=light]) #gamepad{border-color:var(--hf-l)!important;ba
 html.bh.sh:not([data-acho=light]) #gamepad .gp-mid.ag-face :is(.gp-b,.cats button):not(#gp-play,[data-fa-next]){border:1px solid var(--hf-l)!important;border-radius:12px!important;background:linear-gradient(180deg,rgba(0,210,255,.12),rgba(0,210,255,.02))!important;box-shadow:inset 0 3px 0 var(--hf-f)!important}
 html.bh.sh:not([data-acho=light]) #gamepad .gp-mid.ag-face :is(.gp-b,.cats button):is([aria-pressed=true],[aria-expanded=true]){border-color:var(--hf-c)!important;box-shadow:inset 0 -3px 0 var(--hf-c)!important}
 html.bh.sh:not([data-acho=light]) :is(.sh-panel,#voices,#settings-sheet,#building-sheet,#online-panels,#gamepad,#map-communication) :focus-visible{outline:3px solid var(--hf-p)!important;outline-offset:2px}
+/* Army › Fights is compact (Sovereign 2026-12-05, option 1): the panel holds only combat and sits on the controller,
+   so the map and the crab stay in sight above it; on wide screens it is a column at the right. The heading says the
+   route (Army › Fights) in words; ✕ or Escape returns to the Army button that opened it. */
+html.sh #voices.map-voices[data-active-category=Army][data-am-tab=fights]{top:auto!important;max-height:calc(100% - var(--sh-t) - var(--sh-b))!important}
+@media (min-width:900px){html.sh #voices.map-voices[data-active-category=Army][data-am-tab=fights]{left:auto!important;right:max(6px,calc(50% - 460px))!important;width:min(380px,40vw)!important;top:var(--sh-t)!important;bottom:auto!important;max-height:calc(100% - var(--sh-t) - var(--sh-b))!important}}
+html.sh #voices[data-active-category=Army][data-am-tab=summon] .sheet-head h2::after{content:' › Summon'}
+html.sh #voices[data-active-category=Army][data-am-tab=fights] .sheet-head h2::after{content:' › Fights'}
+html.sh #voices[data-active-category=Army][data-am-tab=waves] .sheet-head h2::after{content:' › Waves'}
+@media (min-width:900px){html.sh #voices[data-active-category=Army][data-am-tab=fights] #visitor-play.board .deck{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html.sh #voices[data-active-category=Army][data-am-tab=fights] #visitor-play.board .deck>:is(.bench,.am-fights){grid-column:1/-1!important}}
