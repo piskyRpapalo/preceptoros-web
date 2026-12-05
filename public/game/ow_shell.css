@@ -89,3 +89,28 @@ html.sh :is(.sh-panel,#sh-chan,#sh-tut) :focus-visible,html.sh .sh-bang:focus-vi
   html.bh.sh #gamepad>#character-joystick{grid-area:1/2;justify-self:end}
   html.bh.sh #gamepad>.gp-mid.ag-face{grid-area:2/1/3/3;width:100%;flex-wrap:wrap}
 }
+
+/* Acho frame skin (Sovereign 2026-12-05: compact, professional HUD frames, in Acho). Bands only: the neutral ocean, cyan and paper of comic_tokens.js, and Joyero --bh-*;
+   rounded frames and ribbons (no teeth); the pressed state also adds a ▸ mark, never colour alone; no motion. */
+html.bh.sh:not([data-acho=light]){--hf-o:rgb(5,8,18);--hf-c:rgb(0,210,255);--hf-p:rgb(242,245,247);--hf-l:rgba(0,210,255,.5);--hf-f:rgba(0,210,255,.14)}
+html.bh.sh:not([data-acho=light]) :is(#voices.map-voices,#settings-sheet,#building-sheet,#stage>.tb-menu,#online-panels,.sh-panel){border:1px solid var(--hf-l)!important;border-radius:14px!important;color:var(--hf-p)!important;background:linear-gradient(90deg,transparent 8%,var(--hf-c) 30%,var(--hf-c) 70%,transparent 92%) top/100% 2px no-repeat,linear-gradient(180deg,rgba(13,36,51,.97),rgba(5,8,18,.97))!important;box-shadow:inset 0 0 0 3px rgba(5,8,18,.9),inset 0 0 0 4px var(--hf-f),0 0 18px rgba(0,210,255,.16)!important}
+html.bh.sh:not([data-acho=light]) :is(.sh-head,#voices .sheet-head){background:transparent!important;border-bottom:1px solid var(--hf-f)!important}
+html.bh.sh:not([data-acho=light]) :is(.sh-head h2,#voices .sheet-head h2){font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem!important;color:var(--hf-p)!important}
+html.bh.sh:not([data-acho=light]) #voices>li.voice{border:1px solid var(--hf-f)!important;border-radius:10px!important;background:rgba(5,8,18,.55)!important;box-shadow:none!important}
+html.bh.sh:not([data-acho=light]) :is(.sh-panel,#voices,#settings-sheet,#building-sheet,#online-panels,#stage>.tb-menu) :is(button,.sh-row,summary):not(.sh-x):not([data-tab]){min-height:44px;border:1px solid var(--hf-l)!important;border-radius:10px!important;background:linear-gradient(180deg,rgba(0,210,255,.12),rgba(0,210,255,.03))!important;color:var(--hf-p)!important;box-shadow:inset 3px 0 0 var(--hf-c)!important;font-weight:650;letter-spacing:.02em}
+html.bh.sh:not([data-acho=light]) :is(.sh-panel,#voices,#settings-sheet,#building-sheet,#online-panels) :is(button,summary):not(:disabled):hover{background:linear-gradient(180deg,rgba(0,210,255,.22),rgba(0,210,255,.06))!important}
+html.bh.sh:not([data-acho=light]) :is(.sh-panel,#voices,#settings-sheet,#building-sheet,#online-panels) button:disabled{border-style:dashed!important;box-shadow:none!important;color:var(--bh-muted)!important;background:transparent!important;opacity:1!important}
+html.bh.sh:not([data-acho=light]) :is(.sh-panel,#voices) :is(.sh-head,.sheet-head) button:not([data-tab]):not(#hf){border-radius:10px!important;box-shadow:none!important}
+html.bh.sh:not([data-acho=light]) #voices summary{font-size:.85rem!important;letter-spacing:.04em}
+html.bh.sh:not([data-acho=light]) #voices #visitor-play :is(.purse,.part):not(#hf){border:1px solid var(--hf-f)!important;border-radius:10px!important;background:rgba(5,8,18,.6)!important;box-shadow:none!important}
+html.bh.sh:not([data-acho=light]) #voices #am-tabs{gap:4px!important;padding:3px;border:1px solid var(--hf-f);border-radius:12px;background:rgba(5,8,18,.6)}
+html.bh.sh:not([data-acho=light]) #voices #am-tabs .am-tab{min-height:44px;white-space:nowrap;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;color:var(--bh-muted)!important;box-shadow:none!important;letter-spacing:.05em;text-transform:uppercase;font-size:.8rem}
+html.bh.sh:not([data-acho=light]) #voices #am-tabs .am-tab[aria-pressed=true]{border-color:var(--hf-c)!important;background:var(--hf-c)!important;color:var(--hf-o)!important}
+html.bh.sh:not([data-acho=light]) #voices #am-tabs .am-tab[aria-pressed=true]::before{content:'▸ ' / ''}
+html.bh.sh:not([data-acho=light]) #voices .purse>li{border:1px solid var(--hf-f)!important;border-radius:8px!important;background:rgba(0,210,255,.06)!important;color:var(--hf-p)!important}
+html.bh.sh:not([data-acho=light]) #stage #map-communication.tb{border:1px solid var(--hf-l)!important;border-radius:14px!important;background:linear-gradient(180deg,rgba(13,36,51,.92),rgba(5,8,18,.92))!important;box-shadow:inset 0 0 0 1px var(--hf-f),0 0 14px rgba(0,210,255,.14)!important}
+html.bh.sh:not([data-acho=light]) #stage #map-communication.tb :is(.tb-ic,#gp-letters):is([aria-pressed=true],[aria-expanded=true]){border-color:var(--hf-c)!important;background:rgba(0,210,255,.16)!important;box-shadow:inset 0 -3px 0 var(--hf-c)!important}
+html.bh.sh:not([data-acho=light]) #gamepad{border:1px solid var(--hf-l)!important;background:linear-gradient(180deg,rgba(13,36,51,.94),rgba(5,8,18,.96))!important;box-shadow:inset 0 0 0 1px var(--hf-f),0 0 16px rgba(0,210,255,.14)!important}
+html.bh.sh:not([data-acho=light]) #gamepad .gp-mid.ag-face :is(.gp-b,.cats button):not(#gp-play,[data-fa-next]){border:1px solid var(--hf-l)!important;border-radius:12px!important;background:linear-gradient(180deg,rgba(0,210,255,.12),rgba(0,210,255,.02))!important;box-shadow:inset 0 3px 0 var(--hf-f)!important}
+html.bh.sh:not([data-acho=light]) #gamepad .gp-mid.ag-face :is(.gp-b,.cats button):is([aria-pressed=true],[aria-expanded=true]){border-color:var(--hf-c)!important;box-shadow:inset 0 -3px 0 var(--hf-c)!important}
+html.bh.sh:not([data-acho=light]) :is(.sh-panel,#voices,#settings-sheet,#building-sheet,#online-panels,#gamepad,#map-communication) :focus-visible{outline:3px solid var(--hf-p)!important;outline-offset:2px}
