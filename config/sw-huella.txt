@@ -1,3 +1,3 @@
 
-huella=8581167bfaf6e090
-version=preceptoros-2026-25-nb
+huella=b60fc1ba86bff126
+version=preceptoros-2026-25-nc
