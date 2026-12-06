@@ -73,7 +73,7 @@ async function main() {
   ok(await ev('document.querySelectorAll("[id^=visitor-fight-]").length===0'),'House carries no patrol fight buttons (C2)');
   ok(await ev('window.measuredBattle.place.startsWith("b:")'),'the fight is the NPC building\'s, not a patrol place');
   ok(await ev('window.measuredBattle.combat.gana!=="asalto" || (window.retado.won===true && window.retado.fog===false)'),'a win conquers the building for this visit');
-  const conquista = JSON.parse(await ev(`(async()=>{const V=AtlasMapPainter.view(),mk=V.world.markList.find(m=>m.fog&&m!==window.retado),before=AtlasMapPainter.cacheStats().bakes;AtlasVisitorConquer(mk);await new Promise(r=>setTimeout(r,400));return JSON.stringify({won:mk.won,fog:mk.fog,clear:!AtlasMapFog.hidden(mk),rebaked:AtlasMapPainter.cacheStats().bakes<before||AtlasMapPainter.cacheStats().bakes<=2})})()`));
+  const conquista = JSON.parse(await ev(`(async()=>{const V=AtlasMapPainter.view(),mk=V.world.markList.find(m=>m.fog&&m!==window.retado),before=AtlasMapPainter.cacheStats().bakes,gen=AtlasMapPainter.cacheStats().gen;AtlasVisitorConquer(mk);await new Promise(r=>setTimeout(r,400));return JSON.stringify({won:mk.won,fog:mk.fog,clear:!AtlasMapFog.hidden(mk),rebaked:AtlasMapPainter.cacheStats().gen>gen})})()`));
   ok(conquista.won && !conquista.fog && conquista.clear && conquista.rebaked, 'a conquered building is the account\'s for the visit: flag, colour (re-baked), clearing: ' + JSON.stringify(conquista));
   ok(!!battle && battle.frames.length>0,'session replay has frames');
   ok(battle.frames.every(f=>Buffer.byteLength(JSON.stringify(f))<1024),'bounded round frames');
