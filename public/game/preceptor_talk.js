@@ -104,14 +104,16 @@
       var res = doc.getElementById('visitor-battle-result'), t = res && res.textContent;
       if (t && t !== 'Round by round\u2026' && box.dataset.said !== t) { box.dataset.said = t; news(t, 'Duel'); }
     }).observe(doc.body || doc.documentElement, { subtree: true, childList: true, characterData: true });
-    var s = doc.getElementById('surface'), home = null;
+    var s = doc.getElementById('surface'), home = null, placedAt = '';
     if (s) {
       s.addEventListener('visitor:draw', function () {
         var ow = win.AtlasOpenworldView && win.AtlasOpenworldView(), w = ow && ow.controls && ow.controls.walker && ow.controls.walker();
         if (!w) { return; }
         var k = w.q + ',' + w.r;
         if (home === null) { home = k; } else if (k !== home) { on('walked'); }
-        place();
+        // Placed again only when the crab, the zoom or the bubble changed: a placement reads layout, so not on every frame.
+        var pk = s.dataset.youx + '|' + s.dataset.youy + '|' + s.dataset.zoom + '|' + box.className + '|' + box.textContent.length;
+        if (pk !== placedAt) { placedAt = pk; place(); }
       });
     }
     doc.addEventListener('building:enter', function () { on('entered'); });

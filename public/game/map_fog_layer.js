@@ -6,7 +6,7 @@
 // stored or sent; the clearings live in this page's memory for the visit. No chance, no clock.
 (function (root) {
   'use strict';
-  var CABIN = 4, OWN = 2, STEP = 2, seen = {}, centres = [], fc = null;
+  var CABIN = 4, OWN = 2, STEP = 2, seen = {}, centres = [], fc = null, fcKey = '', MQ = null;
   function hexDist(a, b) { var dq = a[0] - b[0], dr = a[1] - b[1]; return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2; }
   // Pure: is the hex (q, r) clear for these clearings [{q, r, r0}]? Tested in atlas/puros/map_fog_cases.mjs.
   function clear(list, q, r) { return list.some(function (c) { return hexDist([c.q, c.r], [q, r]) <= c.r0; }); }
@@ -134,7 +134,7 @@
   // draw(g, V, s, w, oval): called by map_chunks.js youLayer before the names, the aura and the crab.
   function draw(g, V, s, w) {
     var GCs = root.AtlasGuardianChallenges; seed(V); add(w.q, w.r, STEP + (GCs && GCs.sight ? GCs.sight() : 0)); // Sonar (guardian_challenges.js): one more hex of sight
-    var still = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches), moving = false; if (!still) { tick++; } asks = [];
+    var still = !!(MQ || (MQ = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)')) || {}).matches, moving = false; if (!still) { tick++; } asks = [];
     var k = V.G.k, P = function (q, r) { var h = V.P(q, r), p = V.turn(h.x, h.y), c = V.world.cells.at[q + ',' + r];
       return { x: V.G.cx + p.x * k, y: V.G.cy + p.y * k - (c ? V.height(c) * V.HSTEP : 0) * k }; };
     var o = P(0, 0), e = P(1, 0), step = Math.max(4, Math.hypot(e.x - o.x, e.y - o.y)), W = s.width, Hh = s.height, sq = 0.433 * (V.G.tilt || 1) * 2;
@@ -154,11 +154,17 @@
         }
       }
     });
-    if (!fc) { fc = (root.document || {}).createElement ? root.document.createElement('canvas') : null; }
+    if (!fc) { fc = typeof root.OffscreenCanvas === 'function' ? new root.OffscreenCanvas(W, Hh) : (root.document || {}).createElement ? root.document.createElement('canvas') : null; } // off-DOM: cheaper to copy
     if (!fc) { return; }
-    if (fc.width !== W || fc.height !== Hh) { fc.width = W; fc.height = Hh; }
-    var f = fc.getContext('2d'), sea = root.AtlasMapSea && root.AtlasMapSea.now(), fog = sea && sea.haze ? sea.haze : V.H.mix(V.H.rgbOf(V.H.T.NEUTRAL.paper), V.H.rgbOf(V.H.T.NEUTRAL.ink), 0.42); // deep-water haze (map_sea.js)
-    f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, W, Hh); f.fillStyle = V.H.css(fog) + '9e'; f.fillRect(0, 0, W, Hh); // the token fog at 62 % (#rrggbbaa)
+    var sea = root.AtlasMapSea && root.AtlasMapSea.now(), fog = sea && sea.haze ? sea.haze : V.H.mix(V.H.rgbOf(V.H.T.NEUTRAL.paper), V.H.rgbOf(V.H.T.NEUTRAL.ink), 0.42); // deep-water haze (map_sea.js)
+    // The fog only changes with the view, the clearings or the haze: rebuilt then, reused on the frames that only move the crowd.
+    var key = [W, Hh, o.x, o.y, e.x, e.y, sq, centres.length, V.H.css(fog)].join('|');
+    // Half resolution: the fog is a soft haze, a quarter of the pixels to fill; the wall stays crisp on the map itself.
+    var fw = W, fh = Hh;
+    if (key === fcKey) { g.drawImage(fc, 0, 0); } else { fcKey = key;
+    if (fc.width !== fw || fc.height !== fh) { fc.width = fw; fc.height = fh; }
+    var f = fc.getContext('2d');
+    f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, W, Hh); f.fillStyle = V.H.css(fog) + '9e'; f.fillRect(0, 0, W, Hh); // the token fog at 62 % (#rrggbbaa)
     f.globalCompositeOperation = 'destination-out';
     centres.forEach(function (c) {
       var p = P(c.q, c.r), R = (c.r0 + 0.7) * step;
@@ -167,8 +173,9 @@
       var gr = f.createRadialGradient(0, 0, R * 0.6, 0, 0, R); var ink = V.H.css(V.H.rgbOf(V.H.T.NEUTRAL.ink)); gr.addColorStop(0, ink); gr.addColorStop(1, ink + '00');
       f.fillStyle = gr; f.beginPath(); f.arc(0, 0, R, 0, 7); f.fill(); f.restore();
     });
-    g.drawImage(fc, 0, 0);
-    if (root.AtlasTownPlan && root.AtlasTownPlan.wall) { root.AtlasTownPlan.wall(g, P, V.H, step); } // the territory's wall, crisp over the fog
+    f.globalCompositeOperation = 'source-over';
+    if (root.AtlasTownPlan && root.AtlasTownPlan.wall) { root.AtlasTownPlan.wall(f, P, V.H, step); } // the territory's wall, crisp over the fog, kept with it
+    g.drawImage(fc, 0, 0); }
     asks.forEach(function (h) { ask(g, h.x, h.y, h.k, V.H); }); // over the fog: the question is always readable
     pointer(g, V, w, P, W, Hh);
     if (moving && !still) { pace(); }

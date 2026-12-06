@@ -164,6 +164,17 @@
     if (deg !== undefined) { gr.bdeg = deg; gr.bnd = out; }
     return out;
   }
+  // blended(e, dark): the day bitmap with the night one over it at alpha dark, mixed once per 1/64 of light and reused, so a
+  // frame copies one bitmap per chunk, not two. Source-over is associative: the same picture as the two blits.
+  function blended(e, dark) {
+    var q = Math.round(Math.max(0, Math.min(1, dark)) * 64) / 64;
+    if (q <= 0) { return e.hi.bmp; } if (q >= 1) { return e.lo.bmp; }
+    if (e.mix && e.mixQ === q) { return e.mix; }
+    var w = e.hi.bmp.width, h = e.hi.bmp.height, c = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(w, h) : root.document.createElement('canvas');
+    c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(e.hi.bmp, 0, 0); x.globalAlpha = q; x.drawImage(e.lo.bmp, 0, 0);
+    if (e.mix && e.mix.close) { e.mix.close(); }
+    e.mix = typeof c.transferToImageBitmap === 'function' ? c.transferToImageBitmap() : c; e.mixQ = q; return e.mix;
+  }
   function zoomBucket(k) { return Math.max(1, Math.round(k * 64)) / 64; }
   // floorBaked(g, G, world, t, reduced, env): blits the chunks, then draws only what moves.
   function floorBaked(g, G, world, t, reduced, env) {
@@ -188,8 +199,7 @@
       // Only the visible source rect is copied.
       var x0 = Math.max(0, dx), y0 = Math.max(0, dy), x1 = Math.min(W, dx + dw), y1 = Math.min(H, dy + dh);
       var sx = (x0 - dx) / s, sy = (y0 - dy) / s, sw = (x1 - x0) / s, sh = (y1 - y0) / s;
-      if (dark < 0.995) { g.drawImage(b.bmp, sx, sy, sw, sh, x0, y0, x1 - x0, y1 - y0); }
-      if (dark > 0.005) { g.globalAlpha = Math.min(1, dark); g.drawImage(e.lo.bmp, sx, sy, sw, sh, x0, y0, x1 - x0, y1 - y0); g.globalAlpha = 1; }
+      g.drawImage(blended(e, dark), sx, sy, sw, sh, x0, y0, x1 - x0, y1 - y0); // one blit: day and night pre-mixed
       drawn += gr.cells.length;
     });
     live(g, G, world, t, reduced);

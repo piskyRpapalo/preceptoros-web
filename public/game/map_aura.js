@@ -38,7 +38,7 @@
   }
   function hitAt(px, py) { for (var i = 0; i < hits.length; i++) { var h = hits[i]; if (px >= h.x0 && px <= h.x1 && py >= h.y0 && py <= h.y1) { return h.m; } } return null; }
   function draw(g, V, s, still, oval, ow) {
-    var wk = ow && ow.controls && ow.controls.walker && ow.controls.walker(), dpr = s.width / (s.getBoundingClientRect ? (s.getBoundingClientRect().width || s.width) : s.width); near(g, V, wk, dpr);
+    var wk = ow && ow.controls && ow.controls.walker && ow.controls.walker(), cw = root.AtlasSurfaceCss && root.AtlasSurfaceCss.w, dpr = s.width / (cw || (s.getBoundingClientRect ? (s.getBoundingClientRect().width || s.width) : s.width)); // cached size: no forced layout per frame near(g, V, wk, dpr);
     if (root.AtlasCrabTrail) { root.AtlasCrabTrail.draw(g, V, wk); } // the steps just walked (crab_trail.js)
     var CB = root.AtlasCrabBody; if (CB && CB.gaze) { // the crab looks at the nearest door of the node within one hex
       var dm = wk && (V.world.markList || []).filter(function (m) { return !m.fog && hexDist([m.q, m.r], [wk.q, wk.r]) <= 1; })[0], c0 = wk && V.P(wk.q, wk.r), c1 = dm && V.P(dm.q, dm.r);
