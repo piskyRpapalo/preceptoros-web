@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tide Lab · wave table · isolated mockup (LANTERNSEA-ARTE-R02)</title>
+<!-- One object, one route: read the table, choose a wave, see its effect or why it is blocked and how to recover.
+     Isolated: it loads nothing from the game and changes nothing; the waves and the challenge are labelled fixtures.
+     The verdict mirrors the game's existing rule (guardian_challenges.js met(): swift = rounds <= bound), not a new one. -->
+<style>
+  :root { --ocean: #071a26; --deep: #0d3346; --ink: #0a1e2d; --paper: #f2f5f7; --pearl: #eef6f3; --pearl-d: #c9d8d6;
+    --stone: #8fa7a8; --copper: #c98f64; --lamp: #ffc46b; --glass: #9fe6ea; --pool: #5fc9d6; --seal: #5fc9a0; --line: #2a6a80; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ocean); color: var(--paper); font: 500 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  h1 { margin: 0; font-size: 1.15rem; letter-spacing: .02em; }
+  .sub { margin: 2px 0 0; color: var(--pearl-d); font-size: .85rem; }
+  .cycle { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .cycle li { overflow-wrap: anywhere; hyphens: auto; border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 28px; position: relative; font-size: .85rem; min-height: 44px; background: var(--deep); }
+  .cycle li b { display: block; font-size: .9rem; }
+  .cycle li::before { content: ''; position: absolute; left: 9px; top: 12px; width: 11px; height: 11px; transform: rotate(45deg); border: 2px solid var(--pearl-d); }
+  .cycle li[data-done="true"]::before { background: var(--seal); border-color: var(--seal); }
+  .cycle li[aria-current="step"] { border: 2px solid var(--lamp); }
+  .cycle li[aria-current="step"] b::after { content: ' · now'; color: var(--lamp); }
+  .cycle li[aria-current="step"]::before { border-color: var(--lamp); background: var(--lamp); }
+  .lab { display: grid; gap: 12px; }
+  @media (min-width: 900px) { .lab { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; } }
+  figure { margin: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #081f2d; }
+  canvas { display: block; width: 100%; height: auto; }
+  figcaption { padding: 10px 12px; font-size: .9rem; border-top: 1px solid var(--line); min-height: 4.2em; }
+  .panel { border: 1px solid var(--line); border-radius: 16px; padding: 12px; background: var(--deep); display: grid; gap: 10px; }
+  .target { margin: 0; font-size: .9rem; }
+  .target strong { color: var(--lamp); font-weight: 700; }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+  legend { font-weight: 700; margin-bottom: 4px; }
+  .wave { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: center; min-height: 48px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink); cursor: pointer; }
+  .wave input { width: 20px; height: 20px; margin: 0; accent-color: var(--lamp); }
+  .wave small { display: block; color: var(--pearl-d); font-size: .8rem; }
+  .wave:has(input:checked) { border: 2px solid var(--lamp); }
+  .wave[data-egg="true"] .name::after { content: ' · egg'; color: var(--pearl-d); font-weight: 500; }
+  button { font: 700 1rem/1.2 system-ui, sans-serif; min-height: 48px; padding: 10px 16px; border-radius: 24px; border: 2px solid var(--pearl-d); background: var(--pearl); color: var(--ink); cursor: pointer; }
+  button.quiet { background: transparent; color: var(--paper); }
+  :focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+  .wave:focus-within { outline: 3px solid var(--lamp); outline-offset: 2px; }
+  .wave input:focus-visible { outline: none; }
+  #result { margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); min-height: 3.2em; font-size: .95rem; }
+  #result[data-kind="met"] { border: 2px solid var(--seal); }
+  #result[data-kind="blocked"] { border: 2px solid var(--lamp); }
+  #result[data-kind="short"] { border: 2px solid var(--pearl-d); }
+  .note { margin: 0; color: var(--pearl-d); font-size: .8rem; }
+  @media (max-width: 360px) { main { padding: 8px; } .cycle li { padding-left: 24px; font-size: .78rem; } .cycle li b { font-size: .82rem; } }
+  @media (forced-colors: active) { .cycle li::before { background: CanvasText; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>The Tide Lab · wave table</h1>
+    <p class="sub">Isolated mockup · fixture waves, labelled · nothing here changes the game</p>
+  </header>
+
+  <ol class="cycle" aria-label="The cycle at the Tide Lab">
+    <li id="c-prod" data-done="true"><b>Production</b><span id="c-prod-t">Summon hatches waves: 2 hatched, 1 egg</span></li>
+    <li id="c-res" aria-current="step"><b>Research</b><span id="c-res-t">Study one wave on the table</span></li>
+    <li id="c-exp"><b>Expedition</b><span id="c-exp-t">Waiting for a study that meets the challenge</span></li>
+  </ol>
+
+  <div class="lab">
+    <figure>
+      <canvas id="table" width="640" height="420" role="img" aria-labelledby="cap"></canvas>
+      <figcaption id="cap"></figcaption>
+    </figure>
+
+    <div class="panel">
+      <p class="target">The next note, as Quest names it: <strong>Clerk Barnacle the Quiet</strong> holds the gate · challenge: <strong>win in 10 rounds or fewer</strong>.</p>
+      <fieldset id="waves">
+        <legend>Choose a wave</legend>
+      </fieldset>
+      <button id="study" type="button">Study this wave</button>
+      <p id="result" role="status" aria-live="polite" data-kind="none">The table is still. Choose a wave, then study it.</p>
+      <button id="recover" type="button" class="quiet" hidden>Choose a hatched wave</button>
+      <p class="note">A study only measures: the wave is not spent, the guardian is not fought, nothing is stored.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  // Fixtures, labelled: three waves of the Army and the challenge the Quest names today for hex 0,-8.
+  var WAVES = [
+    { id: 'reef', name: 'Reef wave', egg: false, rounds: 9, life: 640 },
+    { id: 'kelp', name: 'Kelp wave', egg: false, rounds: 13, life: 720 },
+    { id: 'abyss', name: 'Abyss wave', egg: true, left: '0:42' }
+  ];
+  var CHALLENGE = { kind: 'swift', bound: 10, text: 'win in 10 rounds or fewer' };
+  // Pure, the game's own rule mirrored: met(ch, wave) = rounds <= bound for a swift challenge.
+  function met(ch, w) { return ch.kind === 'swift' ? w.rounds <= ch.bound : w.life >= ch.bound; }
+  // Pure: step(state, action) → the next state. States: read · chosen · studied · blocked.
+  function step(s, a) {
+    if (a.type === 'choose') { return { view: 'chosen', wave: a.wave, verdict: null }; }
+    if (a.type === 'study') {
+      if (!s.wave) { return { view: 'read', wave: null, verdict: 'none' }; }
+      var w = byId(s.wave); if (w.egg) { return { view: 'blocked', wave: s.wave, verdict: 'egg' }; }
+      return { view: 'studied', wave: s.wave, verdict: met(CHALLENGE, w) ? 'met' : 'short' };
+    }
+    if (a.type === 'recover') { return { view: 'chosen', wave: 'reef', verdict: null }; }
+    return s;
+  }
+  function byId(id) { for (var i = 0; i < WAVES.length; i++) { if (WAVES[i].id === id) { return WAVES[i]; } } return null; }
+  window.WaveTable = { WAVES: WAVES, CHALLENGE: CHALLENGE, met: met, step: step };
+
+  var st = { view: 'read', wave: null, verdict: null };
+  var cv = document.getElementById('table'), g = cv.getContext('2d'), cap = document.getElementById('cap');
+  var fs = document.getElementById('waves'), study = document.getElementById('study'), result = document.getElementById('result'), recover = document.getElementById('recover');
+  WAVES.forEach(function (w, i) {
+    var l = document.createElement('label'); l.className = 'wave'; l.dataset.egg = String(w.egg);
+    l.innerHTML = '<input type="radio" name="wave" value="' + w.id + '"><span><span class="name">' + w.name + '</span><small>' +
+      (w.egg ? 'still in Gestation · ' + w.left + ' left' : 'hatched · ' + w.rounds + ' rounds · keeps ' + w.life + ' per thousand') + '</small></span>';
+    fs.appendChild(l);
+  });
+  fs.addEventListener('change', function (e) { set(step(st, { type: 'choose', wave: e.target.value })); });
+  study.addEventListener('click', function () { set(step(st, { type: 'study' })); if (st.view === 'blocked') { recover.focus(); } });
+  recover.addEventListener('click', function () { set(step(st, { type: 'recover' })); var r = fs.querySelector('input[value="reef"]'); r.checked = true; r.focus(); });
+
+  // The words: the same state in the caption (the drawing's text), the result line and the cycle.
+  function words(s) {
+    var w = s.wave && byId(s.wave);
+    if (s.view === 'read') { return 'The wave table is still: twelve round lamps unlit, the tide arm at rest, the vial empty. No wave studied yet in this visit (NO_DATA).'; }
+    if (s.view === 'chosen') { return w.egg ? w.name + ' hovers over the basin as an egg: it has not hatched, so the table cannot measure it.' : w.name + ' hovers over the basin, ready to be measured against the challenge ring at round 10.'; }
+    if (s.view === 'blocked') { return 'Blocked: a shutter closes over the basin. ' + w.name + ' is still an egg, ' + w.left + ' left in Gestation.'; }
+    return 'The table measured ' + w.name + ': ' + w.rounds + ' round lamps lit, the copper ring at round 10 ' + (s.verdict === 'met' ? 'reached' : 'passed') + ', the vial filled to ' + w.life + ' per thousand.';
+  }
+  function set(s) {
+    st = s; var w = s.wave && byId(s.wave);
+    document.body.dataset.view = s.view;
+    cap.textContent = words(s);
+    result.dataset.kind = s.verdict === 'met' ? 'met' : s.verdict === 'short' ? 'short' : s.view === 'blocked' ? 'blocked' : 'none';
+    result.textContent = s.verdict === 'met' ? 'Would meet the challenge: ' + w.rounds + ' rounds, 10 or fewer. Study only: nothing was spent or fought.'
+      : s.verdict === 'short' ? 'Would not meet the challenge yet: ' + w.rounds + ' rounds, more than 10. Study only: try another wave.'
+      : s.view === 'blocked' ? 'Blocked: ' + w.name + ' is still an egg (' + w.left + ' left in Gestation). Nothing was spent. Recover: choose a hatched wave.'
+      : s.verdict === 'none' ? 'Choose a wave first: the table needs one to measure.'
+      : s.view === 'chosen' ? w.name + ' chosen. Press Study this wave.' : 'The table is still. Choose a wave, then study it.';
+    recover.hidden = s.view !== 'blocked';
+    var res = document.getElementById('c-res'), exp = document.getElementById('c-exp');
+    res.dataset.done = String(s.view === 'studied'); exp.dataset.done = 'false';
+    if (s.verdict === 'met') { res.removeAttribute('aria-current'); exp.setAttribute('aria-current', 'step'); document.getElementById('c-exp-t').textContent = 'Ready: the Sounding Line can read the gate'; }
+    else { exp.removeAttribute('aria-current'); res.setAttribute('aria-current', 'step'); document.getElementById('c-exp-t').textContent = 'Waiting for a study that meets the challenge'; }
+    draw(s);
+  }
+
+  // The drawing: one still picture per state, drawn only when the state changes (nothing blinks, nothing loops).
+  var TAU = Math.PI * 2;
+  function draw(s) {
+    var dpr = Math.min(2, window.devicePixelRatio || 1), W = 640, H = 420; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var w = s.wave && byId(s.wave), cx = 316, cy = 196, S = 214, lit = s.view === 'studied' ? w.rounds : 0;
+    g.fillStyle = '#081f2d'; g.fillRect(0, 0, W, H);
+    // the Lab's glass dome
+    g.strokeStyle = 'rgba(159,230,234,0.28)'; g.lineWidth = 2;
+    for (var i = -3; i <= 3; i++) { g.beginPath(); g.ellipse(cx, cy + S * 0.62, Math.abs(i) * S * 0.36 + 8, S * 0.95, 0, Math.PI, TAU); g.stroke(); }
+    // plinth and basin
+    g.fillStyle = '#8fa7a8'; g.beginPath(); g.ellipse(cx, cy + S * 0.62, S * 1.05, S * 0.3, 0, 0, TAU); g.fill();
+    g.fillStyle = '#c9d8d6'; g.beginPath(); g.moveTo(cx - S * 0.95, cy + S * 0.5); g.lineTo(cx - S * 0.95, cy + S * 0.3); g.lineTo(cx + S * 0.95, cy + S * 0.3); g.lineTo(cx + S * 0.95, cy + S * 0.5); g.ellipse(cx, cy + S * 0.5, S * 0.95, S * 0.27, 0, 0, Math.PI); g.closePath(); g.fill();
+    g.fillStyle = '#eef6f3'; g.strokeStyle = '#0a1e2d'; g.beginPath(); g.ellipse(cx, cy + S * 0.3, S * 0.95, S * 0.27, 0, 0, TAU); g.fill(); g.stroke();
+    var pg = g.createRadialGradient(cx, cy + S * 0.3, 4, cx, cy + S * 0.3, S * 0.85); pg.addColorStop(0, s.view === 'studied' ? '#9fe6ea' : '#5fc9d6'); pg.addColorStop(1, '#0d3346');
+    g.fillStyle = pg; g.beginPath(); g.ellipse(cx, cy + S * 0.3, S * 0.82, S * 0.22, 0, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(242,245,247,0.35)'; g.lineWidth = 1.5; for (i = 1; i <= 4; i++) { g.beginPath(); g.ellipse(cx, cy + S * 0.3, S * 0.2 * i, S * 0.055 * i, 0, 0, TAU); g.stroke(); }
+    // twelve round lamps on the rim; the challenge ring at round 10
+    for (var r = 1; r <= 12; r++) {
+      var a = Math.PI * (1.08 + 0.84 * (r - 1) / 11), x = cx + Math.cos(a) * S * 0.9, y = cy + S * 0.3 + Math.sin(a) * S * 0.25 - 6;
+      g.fillStyle = r <= lit ? '#ffc46b' : 'rgba(242,245,247,0.25)'; g.strokeStyle = '#0a1e2d'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r === 10 ? 9 : 6, 0, TAU); g.fill(); g.stroke();
+      if (r === 10) { g.strokeStyle = '#c98f64'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 14, 0, TAU); g.stroke(); }
+    }
+    // the copper tide arm: at rest (straight up) or pointing at the measured round
+    var ra = lit ? Math.PI * (1.08 + 0.84 * (lit - 1) / 11) : Math.PI * 1.5;
+    g.strokeStyle = '#c98f64'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, cy + S * 0.3); g.lineTo(cx + Math.cos(ra) * S * 0.72, cy + S * 0.3 + Math.sin(ra) * S * 0.2); g.stroke();
+    g.fillStyle = '#c98f64'; g.beginPath(); g.arc(cx, cy + S * 0.3, 9, 0, TAU); g.fill(); g.strokeStyle = '#0a1e2d'; g.lineWidth = 2; g.stroke();
+    // the life vial on the right
+    var vx = cx + S * 1.33, vy = cy + S * 0.5, vh = S * 0.95, vw = 30;
+    g.fillStyle = 'rgba(159,230,234,0.16)'; g.strokeStyle = '#eef6f3'; g.lineWidth = 2.5; rr(vx - vw / 2, vy - vh, vw, vh, 15); g.fill(); g.stroke();
+    if (s.view === 'studied') { var h = vh * w.life / 1000; g.fillStyle = '#5fc9d6'; rr(vx - vw / 2 + 4, vy - h, vw - 8, h - 4, 11); g.fill(); }
+    // the chosen wave hovering over the basin: a crest, or an egg when it has not hatched
+    if (w && s.view !== 'studied') {
+      var hx = cx, hy = cy - S * 0.2;
+      if (w.egg) { g.fillStyle = '#eef6f3'; g.strokeStyle = '#0a1e2d'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(hx, hy, 22, 28, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#c9d8d6'; g.beginPath(); g.ellipse(hx - 6, hy + 6, 5, 4, 0, 0, TAU); g.fill(); }
+      else { crest(hx, hy); }
+    }
+    if (s.view === 'studied') { crest(cx + Math.cos(ra) * S * 0.72, cy + S * 0.3 + Math.sin(ra) * S * 0.2 - 30); }
+    // the shutter of a blocked study: three pearl slats over the basin, the egg kept above
+    if (s.view === 'blocked') {
+      g.fillStyle = 'rgba(10,30,45,0.55)'; g.beginPath(); g.ellipse(cx, cy + S * 0.3, S * 0.82, S * 0.22, 0, 0, TAU); g.fill();
+      g.strokeStyle = '#c9d8d6'; g.lineWidth = 6; g.lineCap = 'round';
+      for (i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(cx - S * 0.6, cy + S * 0.3 + i * 14); g.lineTo(cx + S * 0.6, cy + S * 0.3 + i * 14); g.stroke(); }
+    }
+    // the sign on its copper post: blank (read), a wave (chosen), a tick or a dash (studied), an egg-and-bar (blocked)
+    var sx = 54, sy = 112, sr = 36; g.strokeStyle = '#c98f64'; g.lineWidth = 6; g.beginPath(); g.moveTo(sx, sy + sr); g.lineTo(sx, cy + S * 0.55); g.stroke();
+    g.fillStyle = '#eef6f3'; g.strokeStyle = '#0a1e2d'; g.lineWidth = 3; g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = '#0a1e2d'; g.lineWidth = 5;
+    if (s.view === 'chosen') { g.beginPath(); for (var t = -20; t <= 20; t += 2) { g.lineTo(sx + t, sy + Math.sin(t / 5) * 7); } g.stroke(); }
+    if (s.verdict === 'met') { g.strokeStyle = '#2f8f6a'; g.beginPath(); g.moveTo(sx - 15, sy); g.lineTo(sx - 4, sy + 12); g.lineTo(sx + 16, sy - 12); g.stroke(); }
+    if (s.verdict === 'short') { g.beginPath(); g.moveTo(sx - 15, sy); g.lineTo(sx + 15, sy); g.stroke(); }
+    if (s.view === 'blocked') { g.lineWidth = 3; g.beginPath(); g.ellipse(sx, sy, 11, 15, 0, 0, TAU); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(sx - 20, sy + 20); g.lineTo(sx + 20, sy - 20); g.stroke(); }
+  }
+  function crest(x, y) {
+    g.fillStyle = '#9fe6ea'; g.strokeStyle = '#0a1e2d'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - 30, y + 12);
+    g.quadraticCurveTo(x - 18, y - 22, x + 4, y - 14); g.quadraticCurveTo(x - 6, y - 4, x + 8, y + 2); g.quadraticCurveTo(x + 20, y + 6, x + 30, y + 12); g.closePath(); g.fill(); g.stroke();
+  }
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+  set(st);
+})();
+</script>
+</body>
+</html>
