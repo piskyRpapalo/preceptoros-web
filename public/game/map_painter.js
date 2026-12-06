@@ -1,7 +1,6 @@
-// P4 · the 2.5D floor of the one map (odd/tasks/mapa-25d-aldea.md F3/F4): baked chunks become hex prisms, placed by
-// colonia_pagina geometry (cx, cy, k, turn) + HexProjection. Each chunk is also a Acho frame < 1,024 B. Deterministic;
-// house tokens only, a pattern per band (colour never the only cue); reduced motion: the sea stands still.
-// One flat floor (Sovereign, 2026-11-08 and 2026-11-14): one colour, and no side face where a neighbour hides it.
+// P4 · the 2.5D floor (odd/tasks/mapa-25d-aldea.md F3/F4): baked chunks as hex prisms on colonia_pagina geometry +
+// HexProjection; each chunk an Acho frame < 1,024 B. House tokens, a pattern per band; reduced motion: a still sea.
+// One flat floor (Sovereign, 2026-11-08/14): one colour, no side face a neighbour hides.
 (function (root) {
   'use strict';
   var common = typeof module === 'object' && module.exports;
@@ -26,7 +25,7 @@
   // The four bands (sea, sand, moss, rock), house tokens only, each with a pattern.
   function bands() {
     var N = T.NEUTRAL, ocean = rgbOf(N.ocean), cyan = rgbOf(N.cyan), paper = rgbOf(N.paper);
-    // One base for all land (the seabed of map_sea.js); relief and pattern carry the terrain, never ownership.
+    // One base for all land (map_sea.js seabed); relief and pattern carry the terrain.
     var S = root.AtlasMapSea && root.AtlasMapSea.now(), land = S ? S.land : mix(paper, rgbOf(N.ink), 0.08);
     return [
       { h: 0, kind: 'water', pattern: 'waves', base: S ? S.water : mix(cyan, ocean, 0.08) },
@@ -55,7 +54,7 @@
     all.sort(function (a, b) { var ya = 12 * a[0] + 24 * a[1], yb = 12 * b[0] + 24 * b[1]; return ya - yb || a[0] - b[0]; });
     return { list: all, at: h, chunkOf: of };
   }
-  // orderAt(cells, G) → cells back to front by the TURNED depth; one sort per angle, kept until it changes.
+  // orderAt(cells, G) → cells back to front by turned depth; one sort per angle.
   function orderAt(cells, G) {
     var deg = G.angle || 0;
     if (!deg) { return cells.list; }
@@ -74,7 +73,7 @@
   function same(x, y) { return { x: x, y: y }; }
   function turnOf(G) { return G.turn || same; }
   function litOf(t, reduced) { return LIT_LO + (1 - LIT_LO) * PC.palette(t, reduced).dia / 256; }
-  // cell(g, c, x, y, o): one prism. o = { B, corner, k, lit, wt, lod, at, still }; still = baked (flat sea).
+  // cell(g, c, x, y, o): one prism; o.still = baked (flat sea).
   function cell(g, c, x, y, o) {
     var b = o.B[bandOf(c)], hh = height(c), k = o.k;
     var wave = !o.still && b.kind === 'water' ? Math.round(SEA.amp * Math.sin((c[0] * 2 + c[1] * 3 + o.wt / 8) / SEA.len) * 10) / 10 : 0;
@@ -116,7 +115,7 @@
     return drawn;
   }
 
-  // 3.5D · one ImageBitmap per (chunk, zoom bucket, angle, dpr), day + night; per frame only blits, sea crests and haze.
+  // 3.5D · one bitmap per (chunk, zoom bucket, angle, dpr), day + night; a frame only blits, plus crests and haze.
   var cache = { scope: '', map: {}, bakes: 0, hits: 0 }, LIMIT_BMP = 14, LIT_LO = 0.84;
   function groupsOf(world) {
     if (world.groups) { return world.groups; }
@@ -136,7 +135,7 @@
     world.open = open; world.edge = edge;
     return world.groups;
   }
-  // bake(...) → { bmp, ox, oy, w, h, kb, x0, y0 }: one chunk at scale kb and the view angle (turned), flat sea.
+  // bake(...) → { bmp, ox, oy, w, h, kb, x0, y0 }: one chunk at scale kb, turned, flat sea.
   function bake(gr, world, kb, lit, env, turn, deg) {
     turn = turn || same;
     var corner = corners(kb, turn), reach = 0, b = boundsOf(gr, turn, deg);
@@ -151,7 +150,7 @@
     var bmp = typeof surf.transferToImageBitmap === 'function' ? surf.transferToImageBitmap() : surf;
     return { bmp: bmp, ox: mx, oy: mt, w: w, h: h, kb: kb, x0: b.x0, y0: b.y0 };
   }
-  // boundsOf(gr, turn, deg) → turned extent, mean depth and back-to-front cells; memoised per angle.
+  // boundsOf(gr, turn, deg) → turned extent, depth and cell order; memoised per angle.
   function boundsOf(gr, turn, deg) {
     if (deg !== undefined && gr.bdeg === deg) { return gr.bnd; }
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, depth = 0, keyed = gr.cells.map(function (c) {
@@ -164,16 +163,16 @@
     if (deg !== undefined) { gr.bdeg = deg; gr.bnd = out; }
     return out;
   }
-  // blended(e, dark): the day bitmap with the night one over it at alpha dark, mixed once per 1/64 of light and reused, so a
-  // frame copies one bitmap per chunk, not two. Source-over is associative: the same picture as the two blits.
+  // blended(e, dark): day and night mixed once per 1/64 of light: one blit a frame.
   function blended(e, dark) {
-    var q = Math.round(Math.max(0, Math.min(1, dark)) * 64) / 64;
-    if (q <= 0) { return e.hi.bmp; } if (q >= 1) { return e.lo.bmp; }
-    if (e.mix && e.mixQ === q) { return e.mix; }
-    var w = e.hi.bmp.width, h = e.hi.bmp.height, c = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(w, h) : root.document.createElement('canvas');
-    c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(e.hi.bmp, 0, 0); x.globalAlpha = q; x.drawImage(e.lo.bmp, 0, 0);
-    if (e.mix && e.mix.close) { e.mix.close(); }
-    e.mix = typeof c.transferToImageBitmap === 'function' ? c.transferToImageBitmap() : c; e.mixQ = q; return e.mix;
+    var q = Math.round(dark * 64) / 64, b = e.hi.bmp, c, x;
+    if (q <= 0 || q >= 1) { return q > 0 ? e.lo.bmp : b; }
+    if (e.mixQ !== q) {
+      c = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(b.width, b.height) : root.document.createElement('canvas'); c.width = b.width; c.height = b.height;
+      x = c.getContext('2d'); x.drawImage(b, 0, 0); x.globalAlpha = q; x.drawImage(e.lo.bmp, 0, 0); if (e.mix && e.mix.close) { e.mix.close(); }
+      e.mix = c.transferToImageBitmap ? c.transferToImageBitmap() : c; e.mixQ = q;
+    }
+    return e.mix;
   }
   function zoomBucket(k) { return Math.max(1, Math.round(k * 64)) / 64; }
   // floorBaked(g, G, world, t, reduced, env): blits the chunks, then draws only what moves.
@@ -191,7 +190,7 @@
       var e = cache.map[gr.key];
       if (e) { cache.hits++; } else {
         var keys = Object.keys(cache.map); if (keys.length >= LIMIT_BMP) { delete cache.map[keys[0]]; }
-        // Day and night bakes; the frame's light is the night bitmap over the day one at alpha (no re-bake).
+        // Day and night bakes, mixed by blended() (no re-bake).
         e = cache.map[gr.key] = { hi: bake(gr, world, kb, 1, env, turn, mk), lo: bake(gr, world, kb, LIT_LO, env, turn, mk) };
       }
       var b = e.hi, dx = Math.round(G.cx + b.x0 * k - b.ox * s), dy = Math.round(G.cy + b.y0 * k - b.oy * s), dw = Math.round(b.w * s), dh = Math.round(b.h * s);
@@ -199,7 +198,7 @@
       // Only the visible source rect is copied.
       var x0 = Math.max(0, dx), y0 = Math.max(0, dy), x1 = Math.min(W, dx + dw), y1 = Math.min(H, dy + dh);
       var sx = (x0 - dx) / s, sy = (y0 - dy) / s, sw = (x1 - x0) / s, sh = (y1 - y0) / s;
-      g.drawImage(blended(e, dark), sx, sy, sw, sh, x0, y0, x1 - x0, y1 - y0); // one blit: day and night pre-mixed
+      g.drawImage(blended(e, dark), sx, sy, sw, sh, x0, y0, x1 - x0, y1 - y0);
       drawn += gr.cells.length;
     });
     live(g, G, world, t, reduced);
@@ -219,7 +218,7 @@
     haze(g, G, world.edge, t, reduced);
     g.restore();
   }
-  // hazeAt(c, t, reduced) → null | { rise, alpha, glyph }: shows the fog state only, never changes it.
+  // hazeAt(c, t, reduced) → null | { rise, alpha, glyph }: shows the fog state only.
   var GLYPHS = ['plus', 'bar', 'ring'];
   function hazeAt(c, t, reduced) {
     var h = ((c[0] * 73856093) ^ (c[1] * 19349663)) >>> 0, period = 12;
@@ -278,7 +277,7 @@
     if (!make) { return null; }
     return { make: make, angle: Number(c.dataset && c.dataset.angle) || 0, dpr: root.devicePixelRatio || 1 };
   }
-  // worthBaking(G): measured 2026-11-01 (390 px, CPU 4×): bake at zoom ≤ 1; past BAKE_MAX_SIDE draw live.
+  // worthBaking(G) (measured 2026-11-01, 390 px, CPU 4×): past BAKE_MAX_SIDE draw live.
   var BAKE_MAX_SIDE = 2048;
   function worthBaking(G) {
     if (!world || !world.cells.list.length) { return false; }
