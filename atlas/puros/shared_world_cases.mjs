@@ -21,7 +21,7 @@ test('every deed says what it did, in English, and every refusal says its cause'
 });
 test('the summary counts what the authority sent, and says what did not fit', () => {
   assert.equal(W.summary({ esquema: 'atlas.mundo/1', lamps: [[0, 0, 5]], stones: [[1, 0, 2], [2, 0, 1]], claims: [], seen: [0, 0, 1, 0], more: 3 }),
-    'Shared map near you · 1 lantern, 2 stone piles, 0 claims, 2 hexes walked · 3 more beyond this frame');
+    'The world near you · 1 lantern, 2 stone piles, 0 claims, 2 hexes walked · 3 more beyond this frame');
   assert.equal(W.summary({ ok: false, cause: 'route_unknown' }), '');
 });
 test('the client signs one atlas.obra/1 of the exact shape, on the chain, and asks /world as itself', async () => {

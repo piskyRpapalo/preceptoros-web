@@ -1,4 +1,4 @@
-// The shared map (WORLD-01, owner 2026-12-06: «que los cangrejos interactúen y modifiquen el mapa»). Loaded only by
+// Deeds in the world (WORLD-01, owner 2026-12-06: «que los cangrejos interactúen y modifiquen el mapa»). Loaded only by
 // shared_crabs.js after the visitor's consent, mounted by coop_beacon.js into the same bar. It decides nothing: each
 // press is ONE signed deed (client.deed → atlas.obra/1) that the authority does where IT holds the crab, or refuses
 // with a cause; the map it draws is the authority's own world view (client.world → atlas.mundo/1):
@@ -17,11 +17,11 @@
   var WHY = {
     deed_too_soon: 'too soon after your last deed', claimed_by_another: 'another crab holds this hex while it is here',
     stone_already_whole: 'the stone here is already whole', world_full_of_marks: 'the world holds as many marks as its law allows',
-    world_not_in_this_law: 'the authority keeps no shared map yet', record_scope_rejected: 'the authority does not know this deed yet',
+    world_not_in_this_law: 'the authority keeps no deeds yet', record_scope_rejected: 'the authority does not know this deed yet',
     partner_too_far: 'that crab is not next to you', partner_silent: 'that crab has fallen silent', partner_unknown: 'that crab is gone',
-    route_unknown: 'the authority has no shared map yet', authority_unreachable: 'the authority does not answer'
+    route_unknown: 'the authority keeps no deeds yet', authority_unreachable: 'the authority does not answer'
   };
-  // told(result, accion) → the one sentence for this outcome. Pure.
+  // told(result, kind) → the one sentence for this outcome. Pure.
   function told(r, k) {
     if (!r || r.ok !== true) { var c = (r && r.cause) || 'authority_unreachable'; return 'Not done · ' + (WHY[c] || c) + ' (' + c + ')'; }
     var d = r.deed || {}, twice = d.twice ? ' · twice as long, thanks to a helping crab' : '';
@@ -30,18 +30,18 @@
     if (k === 'reclamo') { return 'You claimed this hex while you are here · no land, no copper'; }
     return 'You helped ' + (d.who ? d.who[1] : 'a crab') + ' · its next deed counts double';
   }
-  // summary(world, me) → what the shared map holds around this crab, in words. Pure.
+  // summary(world) → what the world holds around this crab, in words. Pure.
   function summary(w) {
     if (!w || w.esquema !== 'atlas.mundo/1') { return ''; }
     var n = function (a, one, many) { return a.length === 1 ? '1 ' + one : a.length + ' ' + many; };
-    return 'Shared map near you · ' + n(w.lamps, 'lantern', 'lanterns') + ', ' + n(w.stones, 'stone pile', 'stone piles') + ', ' + n(w.claims, 'claim', 'claims') +
+    return 'The world near you · ' + n(w.lamps, 'lantern', 'lanterns') + ', ' + n(w.stones, 'stone pile', 'stone piles') + ', ' + n(w.claims, 'claim', 'claims') +
       ', ' + (w.seen.length / 2) + ' hexes walked' + (w.more ? ' · ' + w.more + ' more beyond this frame' : '');
   }
   function mount(o) {
     var doc = o.doc, win = o.win, me = o.client, F = root.AtlasStateFrames;
     if (!me || typeof me.deed !== 'function' || typeof me.world !== 'function' || !o.bar || !o.surface) { return null; }
     var view = null, cause = '', near = null, busy = false, asked = 0, last = '', log = [], timer = 0, fails = 0;
-    var box = doc.createElement('div'); box.id = 'world-deeds'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'The shared map');
+    var box = doc.createElement('div'); box.id = 'world-deeds'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Deeds in the world');
     box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;align-items:center';
     var line = doc.createElement('p'); line.id = 'world-result'; line.setAttribute('role', 'status'); line.setAttribute('aria-live', 'polite');
     line.style.cssText = 'margin:0;flex:1 1 100%;overflow-wrap:anywhere;font-weight:700';
@@ -63,19 +63,19 @@
       buttons[3].textContent = near ? 'Help ' + near : 'Help';
     }
     // look(force): the authority's world view. A refused look waits twice as long each time (at most a minute), so an
-    // authority without the shared map is not asked every few seconds by every visitor.
+    // authority that keeps no deeds is not asked every few seconds by every visitor.
     function look(force) {
       if (!force && fails && Date.now() - asked < Math.min(60000, EVERY * Math.pow(2, fails))) { return Promise.resolve(); }
       asked = Date.now();
       return me.world(RADIUS).then(function (w) {
         if (!w || w.esquema !== 'atlas.mundo/1') {
           var c = (w && w.cause) || 'authority_unreachable'; fails++;
-          if (c !== cause) { cause = c; view = null; event('Shared map · NO_DATA · ' + (WHY[c] || c) + ' (' + c + ')', false); }
+          if (c !== cause) { cause = c; view = null; box.setAttribute('aria-label', 'Deeds in the world · NO_DATA · ' + (WHY[c] || c)); }
           show(); o.redraw(); return;
         }
         cause = ''; view = w; fails = 0;
         var M = root.AtlasMapFog; for (var i = 0; M && M.share && i + 1 < w.seen.length; i += 2) { M.share(w.seen[i], w.seen[i + 1]); }
-        var s = summary(w); if (s !== last) { last = s; if (!line.textContent || /^Shared map/.test(line.textContent)) { line.textContent = s; } }
+        var s = summary(w); if (s !== last) { last = s; box.setAttribute('aria-label', 'Deeds in the world · ' + s); } // read, never written on the map
         show(); o.redraw();
       }, function () { fails++; cause = 'authority_unreachable'; view = null; show(); });
     }

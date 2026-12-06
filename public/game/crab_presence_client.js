@@ -7,7 +7,7 @@
 //   client.yes(ask)    → signs one atlas.coop_si/1: says yes to an ask made to this crab
 //   client.look(around)→ the authority's view around a cell, as any other visitor may draw it
 //   client.deed(a, con) → signs one atlas.obra/1: a deed where the authority holds this crab (farol, piedra, reclamo, ayuda)
-//   client.world(radius)→ the shared map around this crab: lanterns, stones, claims and the hexes walked (WORLD-01)
+//   client.world(radius)→ the world around this crab: lanterns, stones, claims and the hexes walked (WORLD-01)
 // The chain advances only when the authority accepts, so a refusal changes nothing. No clock, no randomness, no storage.
 (function (root) {
   'use strict';

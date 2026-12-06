@@ -50,7 +50,7 @@
           record.esquema === 'atlas.presente/1' ? ['esquema', 'seq', 'prev', 'clave_publica'] : // «still here», on the same chain
           record.esquema === 'atlas.coop/1' ? ['esquema', 'accion', 'con', 'seq', 'prev', 'clave_publica'] : // asks another crab to light the beacon together
           record.esquema === 'atlas.coop_si/1' ? ['esquema', 'peticion', 'seq', 'prev', 'clave_publica'] : // says yes to that ask
-          record.esquema === 'atlas.obra/1' ? ['esquema', 'accion', 'con', 'seq', 'prev', 'clave_publica'] : null; // a deed on the shared map (WORLD-01)
+          record.esquema === 'atlas.obra/1' ? ['esquema', 'accion', 'con', 'seq', 'prev', 'clave_publica'] : null; // a deed in the world (WORLD-01)
         if (!fields || Object.keys(record).sort().join('|') !== fields.sort().join('|') || record.clave_publica !== publicKey) { throw new Error('Visit record scope rejected'); }
         var text = JSON.stringify(record);
         if (encode.encode(text).length >= 1024) { throw new Error('Visit record exceeds its frame budget'); }
