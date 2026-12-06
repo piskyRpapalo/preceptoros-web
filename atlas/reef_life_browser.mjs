@@ -54,6 +54,7 @@ async function run(reduced, port) {
     const hits = await t.ev('AtlasReefLife.hits().map((h) => ({ id: h.s.id, kind: h.s.kind, x0: h.x0, x1: h.x1, y0: h.y0, y1: h.y1 }))');
     const h = hits.find((x) => x.kind === 'clam') || hits[0]; medidas[reduced ? 'still' : 'live'] = { on_screen: hits.length, tapped: h };
     if (!h) { return; }
+    const cue0 = await t.ev('AtlasReefLife.cue()');
     const walker0 = await t.ev('(() => { const w = AtlasOpenworldView().controls.walker(); return w ? [w.q, w.r] : null; })()');
     const before = await t.ev(BOX(h)), cx = (h.x0 + h.x1) / 2, cy = (h.y0 + h.y1) / 2;
     const rect = await t.ev(`(()=>{const c=document.getElementById('surface'),r=c.getBoundingClientRect();return {l:r.left,t:r.top,s:r.width/c.width}})()`);
@@ -65,11 +66,13 @@ async function run(reduced, port) {
     await espera(2600); const after = await t.ev(BOX(h));
     const walker1 = await t.ev('(() => { const w = AtlasOpenworldView().controls.walker(); return w ? [w.q, w.r] : null; })()');
     const dOpen = diff(before, open), dAfter = diff(before, after);
-    Object.assign(medidas[reduced ? 'still' : 'live'], { reef, heard, said, d_open: +dOpen.toFixed(2), d_after: +dAfter.toFixed(2), walker: [walker0, walker1] });
+    const cue1 = await t.ev('AtlasReefLife.cue()');
+    Object.assign(medidas[reduced ? 'still' : 'live'], { cue: [cue0, cue1], reef, heard, said, d_open: +dOpen.toFixed(2), d_after: +dAfter.toFixed(2), walker: [walker0, walker1] });
     const tag = reduced ? 'reduced motion: ' : '';
     ok(reef && reef.id === h.id, tag + 'the tap did not reach the ' + h.kind + ': ' + JSON.stringify(reef));
     ok(heard && heard.includes('reef/' + h.id), tag + 'no acho:event for the tap');
     ok(said, tag + 'the sentence was not said in the live region');
+    ok(cue0 === true && cue1 === false, tag + 'the first-find ring did not wait for, then end with, the first tap: ' + JSON.stringify([cue0, cue1]));
     ok(dOpen > 6, tag + 'the ' + h.kind + ' did not open in pixels: ' + dOpen.toFixed(2));
     ok(dAfter < dOpen / 3, tag + 'the ' + h.kind + ' did not close again: ' + JSON.stringify([dOpen, dAfter]));
     ok(JSON.stringify(walker0) === JSON.stringify(walker1), tag + 'the tap moved the crab: ' + JSON.stringify([walker0, walker1]));

@@ -3,10 +3,19 @@
 import { readFileSync } from 'node:fs'; import { test } from 'node:test'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module';
 const S = createRequire(import.meta.url)('../public/game/shared_crabs.js');
 const src = (f) => readFileSync(new URL('../public/game/' + f, import.meta.url), 'utf8');
-test('slot: the own crab keeps the centre; the others alternate right, left, farther — every slot distinct', () => {
-  const s = Array.from({ length: 7 }, (_, i) => S.slot(i));
-  assert.deepEqual(s, [0, 1, -1, 2, -2, 3, -3]);
-  assert.equal(new Set(s).size, s.length, 'no two crabs on one place');
+// Owner 2026-12-06: the crowd stands in a ring around the own crab (rings of six, flat like the floor), not in a row
+// whose tags overlap; a silent (STALE) crab is a shadow without a tag.
+test('slot: the own crab keeps the centre; the others stand in rings of six around it — every place distinct and apart', () => {
+  const s = Array.from({ length: 14 }, (_, i) => S.slot(i));
+  assert.deepEqual(s[0], [0, 0]);
+  const d = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) / 0.6);
+  for (let i = 0; i < s.length; i++) { for (let j = i + 1; j < s.length; j++) { assert.ok(d(s[i], s[j]) > 0.5, 'two crabs on one place: ' + i + ', ' + j); } }
+  const ringOf = (p) => Math.hypot(p[0] / 1.15, p[1] / 0.6);
+  assert.ok(s.slice(1, 7).every((p) => Math.abs(ringOf(p) - 1) < 1e-9) && s.slice(7, 13).every((p) => Math.abs(ringOf(p) - 2) < 1e-9), 'the crowd is not in rings of six around the own crab');
+  assert.ok(Math.max(...s.map((p) => Math.abs(p[1]))) < Math.max(...s.map((p) => Math.abs(p[0]))), 'the ring is not flat like the floor');
+});
+test('a silent crab is a shadow without a tag', () => {
+  assert.ok(/if \(stale\) \{ drawn\.push\(\{[^}]*tag: null \}\); return; \}/.test(src('shared_crabs.js')));
 });
 test('slot is deterministic and has no chance: the order is by id, never random', () => {
   assert.ok(!/Math\.random/.test(src('shared_crabs.js')));
