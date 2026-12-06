@@ -1,4 +1,4 @@
-const VERSION = 'preceptoros-2026-25-px';
+const VERSION = 'preceptoros-2026-25-py';
 const SHELL = 'shell-' + VERSION;
 const OBRA = 'obra-' + VERSION;
 

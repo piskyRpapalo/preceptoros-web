@@ -3,9 +3,9 @@
   'use strict';
   var URL_DOC = '/game/building_interiors.json';
   function ok(o) { var D = root.AtlasBuildingDoors; return !!(D && D.live(o)); }
-  function verdict(building, option) {
-    var head = building.name + ' · ' + option.label + ' · ', p = option.piece ? ' · piece ' + option.piece.split('/').pop() : '';
-    return head + (ok(option) ? 'LIVE' : 'NO_DATA · ' + (option.cause || 'no_interaction_yet')) + p + ' · missions ' + option.missions.join(', ');
+  function verdict(b, o) {
+    var head = b.name + ' · ' + o.label + ' · ', p = o.piece ? ' · piece ' + o.piece.split('/').pop() : '';
+    return head + (ok(o) ? 'LIVE' : 'NO_DATA · ' + (o.cause || 'no_interaction_yet')) + p + ' · missions ' + o.missions.join(', ');
   }
   var SERVICES = { hostel:['welcome','Welcome'], customs:['boundary','Entry and consent'], choir:['communication','Communication'],
     workshop:["the visitor's bench",'Crafting'], coliseum:['the duel','Practice'], agora:['the public square','Public resources'],
@@ -46,7 +46,7 @@
     if (m.cause) { say('NO_DATA · ' + m.cause); }
     m.items.forEach(function (it) {
       var li = doc.createElement('li'), b = button(doc, 'bs-card', it.label, it.name);
-      b.dataset.seal = it.live ? 'LIVE' : 'NO_DATA';
+      b.dataset.seal = it.live ? 'LIVE' : 'NO_DATA'; b.dataset.option = it.id;
       var seal = doc.createElement('span'); seal.className = 'bs-seal'; seal.textContent = it.live ? 'LIVE' : 'NO_DATA'; b.appendChild(seal);
       b.addEventListener('click', id == null ? function () { draw(it.id, it.service); say((it.service ? 'Service: ' : 'Inside ') + it.name + ' · Escape goes back'); focusFirst(); }
         : function () { say(it.say); if (it.action) { act(it.action, it.say); } else if (it.live) { door(it); } });
