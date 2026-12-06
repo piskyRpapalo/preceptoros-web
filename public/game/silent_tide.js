@@ -132,7 +132,7 @@
     var goal = doc.getElementById('bs-goal'), sf = doc.getElementById('surface'), key = sf && sf.dataset.sel, MP = root.AtlasMapPainter, V = MP && MP.view && MP.view();
     var mk = goal && V && key && V.world.marks && V.world.marks[key], who = mk && mk.fog && guardian(mk.id, 'b:' + mk.id + ':' + mk.q + ',' + mk.r);
     if (!who) { return; }
-    var p = el('p', { id: 'bs-guardian', class: 'bs-card' }, 'Guardian · ' + who.name + ' · ' + who.quirk + '.'); goal.parentNode.insertBefore(p, goal.nextSibling);
+    var p = el('p', { id: 'bs-guardian' }, 'Guardian · ' + who.name + ' · ' + who.quirk + '.'); goal.parentNode.insertBefore(p, goal.nextSibling);
   }
 
   function mount() {
