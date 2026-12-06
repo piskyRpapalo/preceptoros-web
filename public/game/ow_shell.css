@@ -168,3 +168,4 @@ html.bh.sh #tide-lore .tide-under{font-style:italic;color:rgb(170,232,238)}
 html.bh.sh #tide-lore #tide-watch{width:100%;min-height:44px;margin-top:6px}
 /* The duel's controls sit above the clear pad (2026-12-06): the pad floats on the map's lower edge, the replay row over it. */
 html.bh.sh #stage > dialog.on-map.duel{bottom:calc(max(8px,env(safe-area-inset-bottom,0px)) + 92px)!important}
+

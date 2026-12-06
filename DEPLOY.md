@@ -16,8 +16,8 @@ production approval. A merge alone never certifies live parity.
 
 Current route-count receipt (measured with `python3 bin/count_routes.py`, 2026-12-05 with `guardian_challenges.js` and `capital_art.js` added; routes are the SW shell entries, not proof of a public deployment):
 
-Rutas precargadas por el shell: 248
-Rutas distintas del shell: 248
+Rutas precargadas por el shell: 249
+Rutas distintas del shell: 249
 
 The workflow runs exactly:
 

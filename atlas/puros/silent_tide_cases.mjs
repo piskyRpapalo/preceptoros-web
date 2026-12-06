@@ -35,6 +35,15 @@ test('every guardian house has a family; a house key always names the same guard
   assert.ok(names.size > 3, 'the eight-ish guardians of one kind are not all called the same: ' + [...names]);
 });
 
+test('the next note: the nearest guardian house not sealed in this visit, ties broken the same way every time', () => {
+  const marks = [{ id: 'choir', q: 3, r: 0, fog: true }, { id: 'hostel', q: -1, r: 0, fog: true }, { id: 'tower', q: 0, r: 0, fog: false },
+    { id: 'lighthouse', q: 0, r: 1, fog: true }, { id: 'agora', q: 1, r: 0, fog: true }];
+  assert.equal(T.nextNote(marks, { q: 0, r: 0 }, []).mark.id, 'hostel', 'a tie at one hex goes to the lower q');
+  assert.equal(T.nextNote(marks, { q: 0, r: 0 }, ['b:hostel:-1,0']).mark.id, 'agora', 'a sealed house is not the next note');
+  assert.equal(T.nextNote(marks, { q: 0, r: 0 }, ['b:hostel:-1,0', 'b:agora:1,0']).hexes, 3);
+  assert.equal(T.nextNote(marks, { q: 0, r: 0 }, ['b:hostel:-1,0', 'b:agora:1,0', 'b:choir:3,0']), null, 'no house with a family left: null, never a made-up one');
+});
+
 test('the short: five scenes in twenty seconds, a still frame inside each scene', () => {
   assert.equal(S.LEN, 20000); assert.equal(S.SCENES.length, 5); assert.equal(S.SCENES.at(-1).to, S.LEN);
   S.SCENES.forEach((s, i) => { assert.equal(S.sceneAt(S.stillAt(i)), i); assert.ok(s.say.length > 20); });

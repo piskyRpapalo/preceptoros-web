@@ -95,7 +95,8 @@ async function main() {
     // Human Experience (Mesa #62, 2026-11-30): seven words on top in the approved order, the last one the Players/Nodes
     // chip with its two counts («?» when not measured); the account row below (Army joins once a visit exists).
     ok(m.mid.length >= 2, n + ': the gamepad row has fewer than 2 account buttons: ' + JSON.stringify(m.mid));
-    ok(m.words.slice(0, 6).join() === 'Lore,Chat,Audio,Quest,Events,Settings' && m.words.length === 7 && /^Players (\d+|\?)\\a Nodes (\d+|\?)$/.test(m.words[6]), n + ': the top bar does not read Lore · Chat · Audio · Quest · Events · Settings · Players/Nodes: ' + JSON.stringify(m.words));
+    // The bar follows the game (Sovereign 2026-12-06): Tide · Quest · Events · Chat · Crabs/Nodes · Audio · Settings.
+    ok(m.words.length === 7 && [0, 1, 2, 3, 5, 6].map((i) => m.words[i]).join() === 'Tide,Quest,Events,Chat,Audio,Settings' && /^Crabs (\d+|\?)\\a Nodes (\d+|\?)$/.test(m.words[4]), n + ': the top bar does not read Tide · Quest · Events · Chat · Crabs/Nodes · Audio · Settings: ' + JSON.stringify(m.words));
     ok(m.small.length === 0, n + ': gamepad controls under 44 px: ' + JSON.stringify(m.small));
     ok(m.sinEspectro.length === 0, n + ': gamepad controls without an Acho spectrum: ' + JSON.stringify(m.sinEspectro));
     // Decree 2026-11-07, fulfilled 2026-11-08: the right stick is born with the character (the visitor's crab) and walks it.

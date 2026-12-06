@@ -1,5 +1,5 @@
-// OpenWorld Human Experience shell (Sovereign via ORC03, Mesa #62, 2026-11-30). Top: Lore · Chat · Audio · Quest · Events ·
-// Settings · Players/Nodes. Every panel opens in one central area between the bars (Chat full width), one at a time;
+// OpenWorld Human Experience shell (Sovereign via ORC03, Mesa #62, 2026-11-30; the bar's order: ORDER below). Every
+// panel opens in one central area between the bars (Chat full width), one at a time;
 // Escape or ✕ closes and gives focus back. Map notices stay in their live regions and as echoes in Events. The Preceptor
 // speaks behind a «!» shown only for something new (same line for the ear); Skip tutorial lives in Tutorial. Unknown
 // reads «?», never 0. Presentation only: existing nodes are moved, never cloned; no network, storage or authority.
@@ -7,7 +7,8 @@
   'use strict';
   var doc = root.document;
   // Pure: the top bar, in the approved order (tested in ow_shell_cases).
-  var ORDER = ['Lore', 'Chat', 'Audio', 'Quest', 'Events', 'Settings', 'Players/Nodes'];
+  // The bar follows the game (Sovereign 2026-12-06): the story, what to do, what happened, the others, then the device.
+  var ORDER = ['Tide', 'Quest', 'Events', 'Chat', 'Crabs/Nodes', 'Audio', 'Settings'];
   // Pure: what Lore says. Open World as one network of people, projects and intelligences; no promise beyond the contracts.
   var LORE = [
     'Open World is one public map where people, projects and intelligences collaborate.',
@@ -80,12 +81,12 @@
     var com = $('map-communication'), talk = com && com.querySelector('.tb-talk'), sound = $('tb-sound'), echoes = $('tb-echoes'), set = $('gp-letters');
     if (!com || !talk || !sound || !echoes || !set || !$('gamepad')) { return false; }
     doc.documentElement.classList.add('sh');
-    var css = el('link', { rel: 'stylesheet', href: '/game/ow_shell.css' }); doc.head.appendChild(css);
+    ['ow_shell', 'ow_bar'].forEach(function (n) { doc.head.appendChild(el('link', { rel: 'stylesheet', href: '/game/' + n + '.css' })); });
     // Lore, first.
-    var lore = panel('sh-lore', 'Lore', function () { return LORE.join(' ') + ' ' + counts().line; });
+    var lore = panel('sh-lore', 'The Tide', function () { return LORE.join(' ') + ' ' + counts().line; });
     LORE.forEach(function (t) { lore.body.appendChild(el('p', {}, t)); }); var live = el('p', { class: 'sh-live', role: 'status' }); lore.body.appendChild(live);
     lore.fill = function () { live.textContent = counts().line; };
-    var bl = topButton('tb-lore', 'Lore', 'Lore · what Open World is', talk); bl.setAttribute('aria-controls', 'sh-lore');
+    var bl = topButton('tb-lore', 'Tide', 'Tide · the story and what Open World is', talk); bl.setAttribute('aria-controls', 'sh-lore');
     bl.addEventListener('click', function () { toggle(lore, bl); });
     // Quest, between Audio and Events: the visit's quest board and the resources ready to claim (ow_topbar.js).
     var quest = panel('sh-quest', 'Quest'); var qb = topButton('tb-quest', 'Quest', 'Quest · missions and resources', echoes); qb.setAttribute('aria-controls', 'sh-quest');
@@ -93,12 +94,13 @@
     quest.fill = function () {
       quest.body.textContent = ''; var bc = $('visitor-beacon');
       if (bc && !bc.disabled) { var c = el('button', { type: 'button', class: 'sh-row' }, 'Claim the beacon\'s copper'); c.addEventListener('click', function () { bc.click(); quest.fill(); }); quest.body.appendChild(c); }
+      var ST = root.AtlasSilentTide; if (ST && ST.quest) { ST.quest(quest.body); }
       var T = root.AtlasTopBar; if (T && T.quests) { T.quests(quest.body); } else { quest.body.appendChild(el('p', {}, 'Quests · NO_DATA · piece_not_loaded')); }
     };
     qb.addEventListener('click', function () { toggle(quest, qb); });
-    // Settings follows Events; Players/Nodes closes the bar (the chips leave the lower-right corner).
     com.insertBefore(set, echoes.nextSibling);
-    var pn = topButton('tb-pn', 'Players', 'Players and Nodes'); pn.setAttribute('aria-controls', 'online-panels');
+    var pn = topButton('tb-pn', 'Crabs', 'Players and Nodes'); pn.setAttribute('aria-controls', 'online-panels');
+    [bl, qb, echoes, talk, pn, sound, set].forEach(function (b) { com.appendChild(b); }); // in ORDER
     pn.addEventListener('click', function () {
       var p = $('online-players'), q = $('online-nodes'), open = !!(p && !p.hidden); opener = pn;
       [[p, 'online-players-toggle'], [q, 'online-nodes-toggle']].forEach(function (x) { var t = $(x[1]); if (x[0]) { x[0].hidden = open; } if (t) { t.setAttribute('aria-expanded', String(!open)); } });
@@ -168,7 +170,7 @@
       hide(cont, !active); hide(sk, !active); hide(rs, stored !== 'skipped' && stored !== 'done');
       // Quest's «!» and the Players/Nodes chip (unknown is «?», never 0)
       var T = root.AtlasTopBar, k = T && T.ready ? T.ready() : 0; hide(bang, !k);
-      var c = counts(), w = 'Players ' + c.p + '\nNodes ' + c.q; if (pn.dataset.bh !== w) { word(pn, w, c.line + ' Open the Players and Nodes panel.'); }
+      var c = counts(), w = 'Crabs ' + c.p + '\nNodes ' + c.q; if (pn.dataset.bh !== w) { word(pn, w, c.line + ' Open the Players and Nodes panel.'); }
       if (!quest.hidden && quest.dataset.k !== String(k)) { quest.dataset.k = String(k); quest.fill(); }
       // Chat's channel choice
       var v = $('voices'), cv = chan ? chan.value : 'public';

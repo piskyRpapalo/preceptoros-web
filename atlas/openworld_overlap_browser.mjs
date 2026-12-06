@@ -101,11 +101,12 @@ try {
     await t.ev(`document.getElementById('welcome-play') && document.getElementById('welcome-play').offsetParent && document.getElementById('welcome-play').click()`);
     ok(await until(t, `!!document.getElementById('visitor-step')`), w + ': the visit did not start');
     await espera(400);
-    // Keyboard: Settings → Players/Nodes, the last entry of the top bar (Human Experience, 2026-11-30: the two chips
-    // left the lower-right corner as one entry, ow_shell.js; Share lives in Settings since 2026-11-23, ow_topbar.js).
-    await t.ev(`document.getElementById('gp-letters').focus()`); const k1 = await t.ev(`document.activeElement && document.activeElement.id`);
+    // Keyboard follows the bar's order (Sovereign 2026-12-06, ow_shell.js ORDER): Crabs/Nodes → Audio → Settings, the
+    // device closing the bar (the chips left the lower-right corner as one entry 2026-11-30; Share lives in Settings).
+    await t.ev(`document.getElementById('tb-pn').focus()`); const k1 = await t.ev(`document.activeElement && document.activeElement.id`);
     await key(t, 'Tab', 'Tab'); const k2 = await t.ev(`document.activeElement && document.activeElement.id`);
-    m.tab = [k1, k2]; ok(k1 === 'gp-letters' && k2 === 'tb-pn', w + ': Tab order ' + m.tab);
+    await key(t, 'Tab', 'Tab'); const k3 = await t.ev(`document.activeElement && document.activeElement.id`);
+    m.tab = [k1, k2, k3]; ok(k1 === 'tb-pn' && k2 === 'tb-sound' && k3 === 'gp-letters', w + ': Tab order ' + m.tab);
     // Open Visitors with Share (tutorial still running): cards apart, controls ≥ 44 px, ARIA in step with the panel.
     // The signed visit shares by itself and quietly (2026-12-01: the list never opens over the map on its own), so the
     // visitor opens Visitors with Share while it is offered, else with Players/Nodes (ow_shell.js, the top-bar entry).
