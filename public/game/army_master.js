@@ -20,7 +20,7 @@
   // Pure: egg(e) → the card's accessible line: the clock's own words and share.
   function egg(e) { return 'Egg ' + e.seq + ' · ' + e.words + ' · ' + e.share + ' % gestated'; }
 
-  var voices = null, box = null, gest = null, list = null, host = null, note = null, desc = null, army = null;
+  var voices = null, box = null, gest = null, list = null, host = null, note = null, desc = null, army = null, pill = null, seen = true;
   var open = false, queue = [], shown = null;
 
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
@@ -40,6 +40,11 @@
       li.querySelector('.am-ring').style.strokeDasharray = e.share + ' 100';
       li.querySelector('.am-words').textContent = e.words;
     });
+    // On Summon the gestation sits under the call, so a new egg is out of sight on a phone: a pill pinned to the panel's
+    // foot names it and brings it into view; it hides while the gestation itself is on screen (2026-12-06).
+    if (!pill) { return; }
+    var t = v.length ? (v.length === 1 ? 'Egg ' + v[0].seq : v.length + ' eggs') + ' · ' + v[0].words + ' · see it' : '';
+    pill.hidden = !t || seen; if (t && pill.lastChild.textContent !== t) { pill.lastChild.textContent = t; pill.setAttribute('aria-label', v.map(egg).join('; ') + '. Show the gestation.'); }
   }
   function mark() {
     var G = root.AtlasGestation, n = G && G.view ? G.view().length : 0, words = badge(n, queue.length);
@@ -96,7 +101,11 @@
     list = el('ul', 'am-eggs'); host = el('div', 'am-hatch');
     note = el('p', 'am-note'); note.id = 'am-note'; note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
     desc = el('span'); desc.id = 'am-desc'; desc.hidden = true; // read through aria-describedby, never shown or spoken live
-    gest.append(h, list, host); house.insertBefore(gest, box); house.append(note, desc); tabs(house);
+    pill = el('button', 'am-pill'); pill.type = 'button'; pill.hidden = true;
+    pill.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ((root.AtlasGestation || {}).EGG || '') + '"/></svg><span></span>';
+    pill.addEventListener('click', function () { gest.scrollIntoView({ block: 'nearest', behavior: root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+    if (root.IntersectionObserver) { new root.IntersectionObserver(function (es) { seen = es[es.length - 1].intersectionRatio > 0.5; paint(); }, { threshold: [0, 0.5, 1] }).observe(gest); }
+    gest.append(h, list, host); house.insertBefore(gest, box); house.append(note, desc, pill); tabs(house);
     if (army) { army.setAttribute('aria-describedby', 'am-desc'); }
     doc.documentElement.classList.add('am');
     box.addEventListener('visitor:hatched', onHatched);

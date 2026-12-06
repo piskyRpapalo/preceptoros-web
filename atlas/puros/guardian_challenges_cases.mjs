@@ -34,3 +34,8 @@ test('sabotage: a challenge met on a loss, or a sight without seals, is caught',
   assert.notEqual(G.met({ kind: 'swift', bound: 40 }, lose), true);
   G.reset(); assert.notEqual(G.sight(), 1);
 });
+
+test('keys(): the houses sealed in this visit, in the order won, emptied by reset', () => {
+  G.reset(); G.seal('b:choir:1,2'); G.seal('b:tower:0,0'); G.seal('b:choir:1,2');
+  assert.deepEqual(G.keys(), ['b:choir:1,2', 'b:tower:0,0']); G.reset(); assert.deepEqual(G.keys(), []);
+});
