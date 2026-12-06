@@ -69,8 +69,10 @@
       else if (toMe) { say('Crab ' + short(toMe.from) + ' asks you to light the beacon together.'); }
       else if (mine) { say('You asked crab ' + short(mine.to) + ' · waiting for their yes.'); }
       var coop = fx || isLit || !askB.hidden || !yesB.hidden || !!mine, deeds = !!(world && world.state().deeds.length);
-      if (!isLit && !toMe && !mine) { say(coop ? 'Beacon · ' + where : ''); } // an idle beacon says nothing at all
-      text.hidden = !text.textContent;
+      if (!isLit && !toMe && !mine && !fx) { say(''); } // owner 2026-12-06: no distance line («tóxico»); only answers and outcomes are written
+      text.hidden = !text.textContent; var bare = text.hidden; // no words: no band over the map, only the buttons
+      bar.style.background = bare ? 'transparent' : 'var(--bg)'; bar.style.borderColor = bare ? 'transparent' : 'var(--fg)'; bar.style.justifyContent = bare ? 'flex-end' : ''; bar.style.pointerEvents = bare ? 'none' : '';
+      [].forEach.call(bar.querySelectorAll('button'), function (b) { b.style.pointerEvents = 'auto'; });
       show(coop || deeds); // owner 2026-12-02: no idle message on the map; the bar appears with something to do (WORLD-01: the deeds)
     }
     // see(view, others, pos): the authority's view, already read by the presence line. Nothing is inferred beyond it.

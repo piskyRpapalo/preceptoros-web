@@ -27,7 +27,11 @@ test('the idle beacon writes nothing on the map: no canvas label, no bottom mess
   // WORLD-01 (owner 2026-12-06): the shared map's deeds are something to do, so they keep the bar; the idle beacon itself
   // still says nothing, and the world's summary is read (aria-label), never written on the map.
   assert.match(src, /var coop = fx \|\| isLit \|\| !askB\.hidden \|\| !yesB\.hidden \|\| !!mine, deeds = !!\(world && world\.state\(\)\.deeds\.length\);/, 'the bar shows when idle');
-  assert.match(src, /say\(coop \? 'Beacon · ' \+ where : ''\); \} \/\/ an idle beacon says nothing at all/, 'the idle beacon writes a message');
+  // Owner 2026-12-06 («el mensaje en negro de Beacon… es realmente tóxico»): not even the distance line; with no words
+  // the bar draws no band, only its buttons.
+  assert.match(src, /if \(!isLit && !toMe && !mine && !fx\) \{ say\(''\); \}/, 'the idle beacon writes a message');
+  assert.ok(!/'Beacon · ' \+ where/.test(src), 'the beacon\u2019s distance line is back');
+  assert.match(src, /bar\.style\.background = bare \? 'transparent' : 'var\(--bg\)'/, 'a bar without words still draws its band');
   assert.match(src, /show\(coop \|\| deeds\);/, 'the bar shows without something to do');
   const world = readFileSync(new URL('../../public/game/shared_world.js', import.meta.url), 'utf8');
   assert.ok(!/line\.textContent = s;/.test(world), 'the world writes its summary on the map');

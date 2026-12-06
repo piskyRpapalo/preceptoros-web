@@ -174,6 +174,7 @@ jobs:
             node --test atlas/puros/shared_crabs_cases.mjs
             node --test atlas/puros/shared_world_law_cases.mjs
             node --test atlas/puros/shared_world_cases.mjs
+            node --test atlas/puros/reef_life_cases.mjs
             node --test atlas/puros/openworld_online_cases.mjs
             node --test atlas/face_retirement_cases.mjs
             node --test atlas/retired_names_cases.mjs
@@ -278,6 +279,7 @@ jobs:
             node atlas/crab_presence_browser.mjs
             node atlas/shared_crabs_browser.mjs
             node atlas/shared_world_browser.mjs
+            node atlas/reef_life_browser.mjs
             node atlas/openworld_experience_browser.mjs
             node atlas/visitor_eggs_browser.mjs
             node --test atlas/voice_star_cases.mjs
