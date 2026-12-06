@@ -118,7 +118,8 @@ async function main() {
   ok(initial.panelParent === 'stage' && initial.panelHidden, 'voice panels are not mounted as a closed overlay on the shared map');
   ok(initial.count === 3 && /^Army[^|]*\|Crab[^|]*\|Tutorial · Help[^|]*$/.test(initial.labels.join('|')), /* Human Experience: Tutorial joins the controller after Places */ 'the three terminal leaves are missing or unnamed: ' + JSON.stringify(initial.labels));
   ok(initial.profileHidden && initial.entryTools, 'Profile is visible before a visit or the entry Tools button is missing');
-  ok(initial.bar[1] >= initial.stage[3] - 1, 'voice controls are not immediately below the map: ' + JSON.stringify(initial.bar));
+  // The controller floats on the map's lower edge (Sovereign 2026-12-05: a clear pad, the map under it): its controls sit in the lower half of the map and never below it.
+  ok(initial.bar[1] >= initial.stage[1] + initial.stage[5] / 2 && initial.bar[3] <= initial.stage[3] + 1, 'voice controls are not on the lower edge of the map: ' + JSON.stringify({ bar: initial.bar, stage: initial.stage }));
 // Main's three-leaf entry starts closed; this is intentional after the communication moved behind its own leaf.
   ok(initial.chat[5] === 0 && initial.form[5] === 0, 'communication is open before it is requested');
   ok(initial.padGone, 'the retired six-direction pad is still on the map layer');
