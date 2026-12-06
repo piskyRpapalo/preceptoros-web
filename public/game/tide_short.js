@@ -1,5 +1,6 @@
 // The Silent Tide · the short: «The Crab and the Silent Door» (Sovereign 2026-12-05: a funny full-screen crab film).
-// Twenty seconds drawn on a canvas with the map's own crab (crab_body.js) and the Acho palette: no video file, no sound.
+// Twenty seconds drawn on a canvas with the map's own crab (crab_body.js) and the Acho palette, scored with Web Audio
+// FM (no video or sound file); a Sound button turns it off.
 // Opened from Lore (silent_tide.js). Skip and Escape close it; Replay starts it again. With reduced motion it does not
 // move: five still frames, one per scene, turned by Next. The caption of each scene is the canvas' name and is spoken
 // by a live region, so the film is told the same by sight and as text.
@@ -17,7 +18,20 @@
   function sceneAt(t) { for (var i = 0; i < SCENES.length; i++) { if (t < SCENES[i].to) { return i; } } return SCENES.length - 1; }
   // Pure: stillAt(i) → the time a still frame of scene i shows (its middle).
   function stillAt(i) { var a = i ? SCENES[i - 1].to : 0; return Math.round((a + SCENES[i].to) / 2); }
-  var api = { LEN: LEN, SCENES: SCENES, sceneAt: sceneAt, stillAt: stillAt };
+  // Pure: score() → the film's sound, [hz, start s, length s, gain]: the quiet sea, the knocks, the egg, the Undertow's
+  // swell, the dance on the click sting's scale (220 Hz, click_trail.js), and the chord of Babel singing at the title.
+  var DANCE = [0, 2, 4, 7, 9, 12, 9, 7, 4, 7, 9, 12, 14, 12, 9, 7];
+  function score() {
+    var n = [[110, 0.2, 3.6, 0.05], [165, 0.6, 3.2, 0.03]];
+    [4.4, 4.62, 5.5, 5.7, 6.5, 6.62, 6.74].forEach(function (t) { n.push([92, t, 0.09, 0.22]); });            // knock, knock
+    n.push([1760, 8.9, 0.05, 0.08], [880, 9.35, 0.12, 0.1], [1320, 9.47, 0.16, 0.1]);                         // the egg cracks, a chirp
+    for (var i = 0; i < 6; i++) { n.push([55 + i * 9, 9.8 + i * 0.18, 0.4, 0.07]); }                           // the Undertow swells
+    n.push([330, 10.3, 0.12, 0.09], [495, 10.42, 0.14, 0.09]);                                                 // boing: both jump
+    DANCE.forEach(function (st, j) { n.push([220 * Math.pow(2, st / 12), 12.1 + j * 0.24, 0.2, 0.09]); });     // the old tune
+    [220, 277.18, 329.63, 440].forEach(function (hz, j) { n.push([hz, 16.2 + j * 0.12, 3.2, 0.06]); });        // Babel sings
+    return n;
+  }
+  var api = { LEN: LEN, SCENES: SCENES, sceneAt: sceneAt, stillAt: stillAt, score: score };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasTideShort = api;
   var doc = root.document;
@@ -65,6 +79,13 @@
       g.fillStyle = cyan; g.globalAlpha = 0.85; g.beginPath(); g.moveTo(0, floor);
       for (var wx = 0; wx <= W * 0.5; wx += 8 * u) { g.lineTo(wx, floor - h * Math.sin(Math.PI * wx / (W * 0.5)) - Math.sin(wx / (14 * u) + t / 120) * 5 * u); }
       g.lineTo(W * 0.5, floor); g.closePath(); g.fill(); g.globalAlpha = 1; g.strokeStyle = ink; g.lineWidth = 3 * u; g.stroke();
+      if (h > 60 * u) {                                                                          // the Undertow has a face
+        var fx = W * 0.25, fy = floor - h * 0.62, look = Math.min(1, (cx - fx) / (W * 0.4)), e = 9 * u, blink = Math.sin(t / 170) > 0.96 ? 0.15 : 1;
+        [-1, 1].forEach(function (sd) { g.fillStyle = paper; g.beginPath(); oval(g, fx + sd * 20 * u, fy, e, e * blink, 0, 7); g.fill(); g.stroke();
+          g.fillStyle = ink; g.beginPath(); g.arc(fx + sd * 20 * u + look * 4 * u, fy + 2 * u * blink, 3.6 * u * blink, 0, 7); g.fill();
+          g.beginPath(); g.moveTo(fx + sd * 30 * u, fy - 14 * u); g.lineTo(fx + sd * 10 * u, fy - 8 * u); g.stroke(); });  // frowning brows
+        g.beginPath(); g.moveTo(fx - 16 * u, fy + 24 * u); g.quadraticCurveTo(fx, fy + 14 * u, fx + 16 * u, fy + 24 * u); g.stroke(); // a sulky mouth
+      }
     }
     if (s === 3) { g.font = '900 ' + Math.round(34 * u) + 'px ui-rounded, system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = gold; g.strokeStyle = ink; g.lineWidth = 2 * u;
       for (var n = 0; n < 4; n++) { var f = (t / 1200 + n / 4) % 1, nx = cx - 40 * u + n * 26 * u, ny = floor - 90 * u - f * 120 * u; g.globalAlpha = 1 - f * 0.6; g.strokeText('♪', nx, ny); g.fillText('♪', nx, ny); } g.globalAlpha = 1; }
@@ -79,6 +100,24 @@
     g.fillStyle = ink; g.font = '900 ' + Math.round(20 * u) + 'px ui-rounded, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x, y); g.textBaseline = 'alphabetic';
   }
 
+  // sound(at): plays the score from second at with the click sting's two-operator FM; returns its stop, or null when
+  // Web Audio is absent (the film is then told by sight and text only, as with reduced motion).
+  var ctx = null;
+  function sound(at) {
+    var AC = root.AudioContext || root.webkitAudioContext; if (!AC) { return null; }
+    try {
+      ctx = ctx || new AC(); if (ctx.state === 'suspended' && ctx.resume) { ctx.resume(); }
+      var t0 = ctx.currentTime + 0.05 - at, out = ctx.createGain(); out.gain.value = 1; out.connect(ctx.destination);
+      score().forEach(function (n) {
+        var t = t0 + n[1]; if (t < ctx.currentTime) { return; }
+        var c = ctx.createOscillator(), m = ctx.createOscillator(), depth = ctx.createGain(), v = ctx.createGain();
+        c.frequency.setValueAtTime(n[0], t); m.frequency.setValueAtTime(n[0] * 2, t); depth.gain.setValueAtTime(n[0] * 0.3, t);
+        v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(n[3], t + Math.min(0.03, n[2] / 3)); v.gain.exponentialRampToValueAtTime(0.0001, t + n[2]);
+        m.connect(depth); depth.connect(c.frequency); c.connect(v); v.connect(out); c.start(t); m.start(t); c.stop(t + n[2] + 0.02); m.stop(t + n[2] + 0.02);
+      });
+      return function () { try { out.disconnect(); } catch (e) { /* already stopped */ } };
+    } catch (e) { return null; }
+  }
   // play(opener): the film over the whole window, focus on Skip, back to the opener on close.
   function play(opener) {
     var MP = root.AtlasMapPainter, V = MP && MP.view && MP.view(), P = V && V.H, N = P && P.T.NEUTRAL, c = function (k, w) { return P ? P.css(P.rgbOf(k)) : w; };
@@ -98,14 +137,19 @@
       if (P) { frame(c.getContext('2d'), W, Hh, t, P); }
     }
     function tick(now) { if (!t0) { t0 = now; } var t = Math.min(LEN - 1, now - t0); paint(t); if (t < LEN - 1) { raf = root.requestAnimationFrame(tick); } }
-    function close() { if (raf) { root.cancelAnimationFrame(raf); } d.close(); d.remove(); if (opener && opener.focus) { opener.focus(); } }
+    var hush = null, mute = false;
+    function close() { if (raf) { root.cancelAnimationFrame(raf); } if (hush) { hush(); } d.close(); d.remove(); if (opener && opener.focus) { opener.focus(); } }
     var skip = btn('Skip', close);
     if (still) { btn('Next', function () { shown = (shown + 1) % SCENES.length; paint(stillAt(shown)); }); }
-    else { btn('Replay', function () { if (raf) { root.cancelAnimationFrame(raf); } t0 = 0; at = -1; raf = root.requestAnimationFrame(tick); }); }
+    else {
+      btn('Replay', function () { if (raf) { root.cancelAnimationFrame(raf); } t0 = 0; at = -1; if (hush) { hush(); } hush = mute ? null : sound(0); raf = root.requestAnimationFrame(tick); });
+      var snd = btn('Sound on', function () { mute = !mute; snd.textContent = mute ? 'Sound off' : 'Sound on'; snd.setAttribute('aria-pressed', String(!mute)); if (hush) { hush(); hush = null; } if (!mute && t0) { hush = sound((root.performance.now() - t0) / 1000); } });
+      snd.setAttribute('aria-pressed', 'true');
+    }
     d.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
     d.appendChild(c); d.appendChild(cap); d.appendChild(bar); doc.body.appendChild(d);
     if (d.showModal) { d.showModal(); } else { d.setAttribute('open', ''); }
-    if (!P) { cap.textContent = 'The short · NO_DATA · the map painter is not loaded'; } else if (still) { paint(stillAt(0)); } else { raf = root.requestAnimationFrame(tick); }
+    if (!P) { cap.textContent = 'The short · NO_DATA · the map painter is not loaded'; } else if (still) { paint(stillAt(0)); } else { hush = sound(0); raf = root.requestAnimationFrame(tick); } // reduced motion: no sound, like the click sting
     skip.focus(); return d;
   }
   api.play = play; api.frame = frame;

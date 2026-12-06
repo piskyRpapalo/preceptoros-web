@@ -109,9 +109,9 @@
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.restore();
     if (!notes) { return; }
     var sf = g.canvas, cw = root.AtlasSurfaceCss && root.AtlasSurfaceCss.w, dpr = cw ? sf.width / cw : 1; // the canvas counts device pixels
-    var t = still && still.matches ? 0 : Date.now() / 900, ink = H.css(H.rgbOf(H.T.NEUTRAL.ink)), fs = Math.round(18 * dpr * Math.max(k, 0.7));
-    g.save(); g.font = '900 ' + fs + 'px ui-rounded, system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = Math.max(1.5, fs / 10); g.strokeStyle = ink; g.fillStyle = H.css(rgb);
-    for (var i = 0; i < 3; i++) { var f = (t + i / 3) % 1, nx = x + Math.sin((t + i) * 2.1) * R * 0.5, ny = y - f * R * 1.1; g.globalAlpha = 1 - f * 0.7; g.strokeText('♪', nx, ny); g.fillText('♪', nx, ny); }
+    var t = still && still.matches ? 0 : Date.now() / 900, ink = H.css(H.rgbOf(H.T.NEUTRAL.ink)), fs = Math.round(24 * dpr * Math.max(k, 0.7)), top = y - (36 + 30) * k; // the notes start above Babel's own name pill
+    g.save(); g.font = '900 ' + fs + 'px ui-rounded, system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = Math.max(2, fs / 7); g.lineJoin = 'round'; g.strokeStyle = ink; g.fillStyle = H.css(rgb);
+    for (var i = 0; i < 3; i++) { var f = (t + i / 3) % 1, nx = x + (i - 1) * fs * 0.9 + Math.sin((t + i) * 2.1) * fs * 0.3, ny = top - f * fs * 2.2; g.globalAlpha = 1 - f * 0.7; g.strokeText('♪', nx, ny); g.fillText('♪', nx, ny); }
     g.restore();
   }
   function onDraw() {
