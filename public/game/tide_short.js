@@ -65,6 +65,13 @@
       g.fillStyle = cyan; g.globalAlpha = 0.85; g.beginPath(); g.moveTo(0, floor);
       for (var wx = 0; wx <= W * 0.5; wx += 8 * u) { g.lineTo(wx, floor - h * Math.sin(Math.PI * wx / (W * 0.5)) - Math.sin(wx / (14 * u) + t / 120) * 5 * u); }
       g.lineTo(W * 0.5, floor); g.closePath(); g.fill(); g.globalAlpha = 1; g.strokeStyle = ink; g.lineWidth = 3 * u; g.stroke();
+      if (h > 60 * u) {                                                                          // the Undertow has a face
+        var fx = W * 0.25, fy = floor - h * 0.62, look = Math.min(1, (cx - fx) / (W * 0.4)), e = 9 * u, blink = Math.sin(t / 170) > 0.96 ? 0.15 : 1;
+        [-1, 1].forEach(function (sd) { g.fillStyle = paper; g.beginPath(); oval(g, fx + sd * 20 * u, fy, e, e * blink, 0, 7); g.fill(); g.stroke();
+          g.fillStyle = ink; g.beginPath(); g.arc(fx + sd * 20 * u + look * 4 * u, fy + 2 * u * blink, 3.6 * u * blink, 0, 7); g.fill();
+          g.beginPath(); g.moveTo(fx + sd * 30 * u, fy - 14 * u); g.lineTo(fx + sd * 10 * u, fy - 8 * u); g.stroke(); });  // frowning brows
+        g.beginPath(); g.moveTo(fx - 16 * u, fy + 24 * u); g.quadraticCurveTo(fx, fy + 14 * u, fx + 16 * u, fy + 24 * u); g.stroke(); // a sulky mouth
+      }
     }
     if (s === 3) { g.font = '900 ' + Math.round(34 * u) + 'px ui-rounded, system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = gold; g.strokeStyle = ink; g.lineWidth = 2 * u;
       for (var n = 0; n < 4; n++) { var f = (t / 1200 + n / 4) % 1, nx = cx - 40 * u + n * 26 * u, ny = floor - 90 * u - f * 120 * u; g.globalAlpha = 1 - f * 0.6; g.strokeText('♪', nx, ny); g.fillText('♪', nx, ny); } g.globalAlpha = 1; }
