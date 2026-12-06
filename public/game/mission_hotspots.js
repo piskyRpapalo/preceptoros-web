@@ -1,5 +1,5 @@
-// The mission map on the map (Sovereign, 2026-11-09: «puntos calientes esperando»). Each of the node's own buildings
-// where a mission waits wears an ember with the mission codes; a tap opens that building's card (building_sheet.js).
+// The mission map (Sovereign, 2026-11-09: «puntos calientes esperando»). The owner retired its gold embers from the map
+// on 2026-12-06 («heredadas, no nos valen»): map_aura.js no longer calls draw(); the table still answers in words (answer).
 // The places are exact, not invented: the gaps the buildings already declare (/game/building_interiors.json: J7, L12,
 // K6c, J2, K2c), the night tanda (odd/tasks/noche-8nov-tanda.md) and the chat of 2026-11-09 (odd/tasks/chat-9nov-tanda.md),
 // each set where its interactive will live.
@@ -37,7 +37,7 @@
     var asks = /\b(missions?|waiting|wait|coming|next|ember|embers|hot ?spots?|flame|codes?)\b/i.test(q);
     if (code) { return code + ' is ' + WHAT[code] + '; it waits at ' + LABEL[id] + '.'; }
     if (id && asks) { return 'At ' + LABEL[id] + ' ' + (WAIT[id].length > 1 ? 'wait ' : 'waits ') + WAIT[id].map(function (c) { return c + ', ' + WHAT[c]; }).join('; ') + '.'; }
-    if (asks) { return 'An ember with a count beside a building is the missions waiting there; tap it to open that building\'s card.'; }
+    if (asks) { return 'The missions waiting are named by building: ask about a building, or a code such as Y5.'; }
     return null;
   }
   // Pure: spots(markList) → the node's buildings with missions waiting, one per kind, never a fogged NPC.
