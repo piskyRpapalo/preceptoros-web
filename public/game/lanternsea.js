@@ -118,6 +118,9 @@
   if (doc && doc.head && !doc.getElementById('capital-art')) { // the Capital's nine silhouettes (capital_art.js, Lanternsea v2 family A), recovered 2026-12-05
     var art = doc.createElement('script'); art.id = 'capital-art'; art.src = '/game/capital_art.js'; doc.head.appendChild(art);
   }
+  if (doc && doc.head && !doc.getElementById('barnacle-door')) { // Clerk Barnacle's door on the gate houses (LANTERNSEA-ARTE-R01)
+    var bd = doc.createElement('script'); bd.id = 'barnacle-door'; bd.src = '/game/barnacle_door.js'; doc.head.appendChild(bd);
+  }
   if (doc && doc.head && !doc.getElementById('silent-tide')) { // The Silent Tide · Chapter 1, the story over the seals (Sovereign 2026-12-05)
     var tide = doc.createElement('script'); tide.id = 'silent-tide'; tide.src = '/game/silent_tide.js'; doc.head.appendChild(tide);
   }
