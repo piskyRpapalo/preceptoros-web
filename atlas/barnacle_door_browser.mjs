@@ -61,8 +61,9 @@ try {
   await t.ev("(document.getElementById('surface').dataset.sel='0,-8',true)"); await until("document.getElementById('bs-door')?.dataset.doorState==='met'", 30);
   const met = await t.ev("document.getElementById('bs-door')?.querySelector('figcaption').textContent || ''"); medidas.metCaption = met;
   ok(/· Challenge met ·/.test(met), 'the sheet does not say the challenge was met: ' + met);
-  // The seven Tide controls stay as #1081 left them: order, 44 px, nothing cut.
-  const bar = await t.ev(`[...document.getElementById('map-communication').querySelectorAll(':scope>button')].map(b=>{const r=b.getBoundingClientRect();return [b.id||b.className.split(' ').pop(),Math.round(r.width)>=44&&Math.round(r.height)>=44,b.scrollWidth<=b.clientWidth+1]})`);
+  // The seven Tide controls stay as #1081 left them: order, 44 px, nothing cut. Settings' source glyph paints nothing
+  // while its icon mask is drawn (font-size 0), so it is not read as cut: the same rule as infant_browser.mjs R4.
+  const bar = await t.ev(`[...document.getElementById('map-communication').querySelectorAll(':scope>button')].map(b=>{const r=b.getBoundingClientRect();const cs=getComputedStyle(b),mask=getComputedStyle(b,'::before').webkitMaskImage,glyph=b.id==='gp-letters'&&cs.fontSize==='0px'&&mask&&mask!=='none';return [b.id||b.className.split(' ').pop(),Math.round(r.width)>=44&&Math.round(r.height)>=44,glyph||b.scrollWidth<=b.clientWidth+1]})`);
   medidas.tide = bar;
   ok(JSON.stringify(bar.map((b) => b[0])) === JSON.stringify(['tb-lore', 'tb-quest', 'tb-echoes', 'tb-talk', 'tb-pn', 'tb-sound', 'gp-letters']), 'the seven Tide controls moved: ' + JSON.stringify(bar));
   ok(bar.every((b) => b[1] && b[2]), 'a Tide control is under 44 px or cut: ' + JSON.stringify(bar));

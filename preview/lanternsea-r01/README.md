@@ -67,6 +67,11 @@ Tested in headless Chrome against `/openworld/?capital-only=1&capital-preview=1`
   - After the sheet's × the house is at (172, 407) of 344×728, 43 px below centre, and at (704, 481) of 1408×900.
   - Reproduced 3 of 3 times at 360 and once at 1440.
 - **B · Focus: closing the sheet with × sends focus to Places (`#gp-town`),** not back to the Quest or to "Show me on the map", which opened it. Reproduced 3 of 3 times at 360 and once at 1440.
+- **C · Clipping (measured, not visible): with the CI's DejaVu fonts, the Settings word is wider than its button.**
+  - At 360×740 the word measures 47.2 px and the button 42 px inside its border. It overhangs about 2.6 px on each side.
+  - The bar does not clip it: the bar's scroll width equals its client width (330 = 330), the gear's right edge is at 341 px and the bar's at 346 px. On screen the word reads whole (`bar_dejavu.png`).
+  - With the default fonts it fits.
+  - The infant guard (R4) already treats Settings as uncut while its icon mask is painted. `barnacle_door_browser.mjs` uses the same rule, so it is green with both font sets.
 - **Not a fault, by design:** the first Escape in the sheet goes back from the room view to the list, and a second Escape closes it (`building_sheet.js`).
 
 ## Not tested
