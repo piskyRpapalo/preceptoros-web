@@ -77,3 +77,4 @@ Tested in headless Chrome against `/openworld/?capital-only=1&capital-preview=1`
 - A real fight to the seal: the seal was injected with the same call the battle UI makes.
 - The lantern's breathing with motion allowed: it was seen in screenshots, not measured.
 - Zoom levels other than 1.0 and 2.2, a turned map, and landscape phones.
+- [After R01: a research station and an expedition object (PROPOSED)](PROPOSALS.md), with the first drawing.

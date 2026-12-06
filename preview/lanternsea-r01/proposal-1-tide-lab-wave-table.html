@@ -1,0 +1,41 @@
+<!doctype html><html><body style="margin:0;overflow:hidden;background:#071a26">
+<canvas id="c" width="1200" height="600"></canvas>
+<script>
+const g=document.getElementById('c').getContext('2d'),TAU=Math.PI*2;
+const C={ink:'#0a1e2d',pearl:'#eef6f3',pearlD:'#c9d8d6',stone:'#8fa7a8',copper:'#c98f64',lamp:'#ffc46b',glass:'#9fe6ea',pool:'#5fc9d6',seal:'#5fc9a0',paper:'#f2f5f7',deep:'#0d3346'};
+function txt(s,x,y,sz,col,al){g.font='800 '+sz+'px system-ui,sans-serif';g.fillStyle=col||C.paper;g.textAlign=al||'center';g.fillText(s,x,y);}
+function table(cx,cy,S,st){
+ // floor glow + plinth
+ let gr=g.createRadialGradient(cx,cy+S*0.55,10,cx,cy+S*0.55,S*1.4);gr.addColorStop(0,'rgba(159,230,234,0.18)');gr.addColorStop(1,'rgba(159,230,234,0)');g.fillStyle=gr;g.fillRect(cx-S*1.5,cy-S,S*3,S*2.2);
+ g.fillStyle=C.stone;g.beginPath();g.ellipse(cx,cy+S*0.62,S*1.05,S*0.3,0,0,TAU);g.fill();
+ g.fillStyle=C.pearlD;g.beginPath();g.moveTo(cx-S*0.95,cy+S*0.5);g.lineTo(cx-S*0.95,cy+S*0.3);g.lineTo(cx+S*0.95,cy+S*0.3);g.lineTo(cx+S*0.95,cy+S*0.5);g.ellipse(cx,cy+S*0.5,S*0.95,S*0.27,0,0,Math.PI);g.closePath();g.fill();
+ // the basin: pearl rim, pool with concentric tide rings
+ g.fillStyle=C.pearl;g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.ellipse(cx,cy+S*0.3,S*0.95,S*0.27,0,0,TAU);g.fill();g.stroke();
+ let pg=g.createRadialGradient(cx,cy+S*0.3,4,cx,cy+S*0.3,S*0.85);pg.addColorStop(0,'#7fdde6');pg.addColorStop(1,C.deep);
+ g.fillStyle=pg;g.beginPath();g.ellipse(cx,cy+S*0.3,S*0.82,S*0.22,0,0,TAU);g.fill();
+ g.strokeStyle='rgba(242,245,247,0.35)';g.lineWidth=1.5;for(let i=1;i<=4;i++){g.beginPath();g.ellipse(cx,cy+S*0.3,S*0.2*i,S*0.055*i,0,0,TAU);g.stroke();}
+ // the swift dial: twelve round ticks along the rim's back (rounds 1..12); the bound and the last practice
+ for(let r=1;r<=12;r++){const a=Math.PI*(1.08+0.84*(r-1)/11),x=cx+Math.cos(a)*S*0.9,y=cy+S*0.3+Math.sin(a)*S*0.25;
+  const lit=st.rounds&&r<=st.rounds, bound=r===st.bound;g.fillStyle=lit?C.lamp:'rgba(242,245,247,0.25)';g.strokeStyle=C.ink;g.lineWidth=1.5;
+  g.beginPath();g.arc(x,y-6,bound?9:6,0,TAU);g.fill();g.stroke(); if(bound){g.strokeStyle=C.copper;g.lineWidth=3;g.beginPath();g.arc(x,y-6,13,0,TAU);g.stroke();}}
+ // the copper tide arm turning over the pool, pointing at the last practice's round
+ const ra=st.rounds?Math.PI*(1.08+0.84*(st.rounds-1)/11):Math.PI*1.5;g.strokeStyle=C.copper;g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(cx,cy+S*0.3);g.lineTo(cx+Math.cos(ra)*S*0.72,cy+S*0.3+Math.sin(ra)*S*0.2);g.stroke();
+ g.fillStyle=C.copper;g.beginPath();g.arc(cx,cy+S*0.3,9,0,TAU);g.fill();g.strokeStyle=C.ink;g.lineWidth=2;g.stroke();
+ // the untouched vial: a glass column on the right, filled to the last practice's life per thousand, the bound marked
+ const vx=cx+S*1.18,vy=cy+S*0.45,vh=S*0.9,vw=S*0.16;g.fillStyle='rgba(159,230,234,0.18)';g.strokeStyle=C.pearl;g.lineWidth=2.5;g.beginPath();g.roundRect(vx-vw/2,vy-vh,vw,vh,vw/2);g.fill();g.stroke();
+ if(st.life!=null){g.fillStyle=C.pool;const h=vh*st.life/1000;g.beginPath();g.roundRect(vx-vw/2+4,vy-h,vw-8,h-4,vw/2-4);g.fill();}
+ if(st.lifeBound){const by=vy-vh*st.lifeBound/1000;g.strokeStyle=C.copper;g.lineWidth=3;g.beginPath();g.moveTo(vx-vw*0.8,by);g.lineTo(vx+vw*0.8,by);g.stroke();}
+ // five note slots on the rim's front: the visit's seals
+ for(let i=0;i<5;i++){const x=cx-S*0.4+i*S*0.2,y=cy+S*0.56;g.fillStyle=i<st.notes?C.seal:C.deep;g.strokeStyle=C.pearl;g.lineWidth=2;g.beginPath();g.arc(x,y,8,0,TAU);g.fill();g.stroke();}
+ // the dome's glass ribs (the Lab) behind
+ g.strokeStyle='rgba(159,230,234,0.35)';g.lineWidth=2;for(let i=-3;i<=3;i++){g.beginPath();g.ellipse(cx,cy+S*0.62,Math.abs(i)*S*0.42+8,S*1.55,0,Math.PI,TAU);g.stroke();}
+ g.beginPath();g.ellipse(cx,cy+S*0.62,S*1.45,S*1.55,0,Math.PI,TAU);g.stroke();
+ // the sign: what the instrument says, in words
+ g.fillStyle='rgba(10,30,45,0.85)';g.beginPath();g.roundRect(cx-S*1.35,cy+S*0.86,S*2.7,S*0.42,12);g.fill();
+ txt(st.title,cx,cy+S*1.0,17); txt(st.line,cx,cy+S*1.16,14,'#c9d8d6');
+}
+g.fillStyle='#071a26';g.fillRect(0,0,1200,600);
+table(300,250,190,{rounds:null,bound:10,life:null,lifeBound:null,notes:0,title:'Wave table · NO_DATA',line:'no practice wave measured yet in this visit'});
+table(900,250,190,{rounds:9,bound:10,life:640,lifeBound:600,notes:2,title:'Example · practice 9 rounds · 640 per thousand',line:'would meet "swift 10" and "untouched 600" (study only)'});
+txt('THE TIDE LAB · WAVE TABLE (PROPOSED · concept, not in the game)',600,36,18,'#ffc46b');
+</script></body></html>
