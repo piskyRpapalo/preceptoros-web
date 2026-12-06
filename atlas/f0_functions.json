@@ -568,7 +568,7 @@
    "guards": [
     {
      "file": "atlas/gamepad_browser.mjs",
-     "text": "the map is not two pieces (map with the bubble, gamepad)"
+     "text": "the map is not one piece under a floating gamepad"
     },
     {
      "file": "atlas/gamepad_browser.mjs",
