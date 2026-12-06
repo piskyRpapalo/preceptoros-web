@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lanternsea · the Hostel room (mockup)</title>
+<style>
+:root{--a1d1b26:#1d1b26;--afffdf6:#fffdf6;--affe58a:#ffe58a;--ae6dbc3:#e6dbc3;--addd2ba:#ddd2ba;--ac8b99c:#c8b99c;--a8a7a63:#8a7a63;
+  --affc2b3:#ffc2b3;--affd0e6:#ffd0e6;--ad49a1c:#d49a1c;--a0b6e8f:#0b6e8f;--a04334a:#04334a;--aa8e3ff:#a8e3ff;--a3d3950:#3d3950}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--a1d1b26);background:var(--ae6dbc3);
+  background-image:repeating-linear-gradient(0deg,var(--ae6dbc3) 0 26px,var(--addd2ba) 26px 28px)}
+header,main{max-width:1180px;margin:0 auto;padding:12px}
+h1{margin:4px 0;font-size:1.3rem;line-height:1.2}
+header p{margin:4px 0;font-size:.92rem;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:1px 8px;border:2px solid var(--a1d1b26);border-radius:999px;background:var(--afffdf6);font-size:.8rem;font-weight:700}
+main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}}
+figure{margin:0;border:3px solid var(--a1d1b26);border-radius:22px;overflow:hidden;background:var(--afffdf6);box-shadow:0 5px 0 var(--a1d1b26)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;background:var(--ac8b99c)}
+figcaption{padding:8px 12px;border-top:3px solid var(--a1d1b26);font-size:.92rem;overflow-wrap:anywhere}
+section{min-width:0}
+h2{margin:0 0 6px;font-size:1.05rem}
+.card{margin:0 0 12px;padding:10px;border:3px solid var(--a1d1b26);border-radius:18px;background:var(--afffdf6);box-shadow:0 4px 0 var(--a1d1b26)}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.opts button{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;padding:6px 10px;text-align:left;font:inherit;color:inherit;
+  background:var(--afffdf6);border:2px solid var(--a1d1b26);border-radius:14px;cursor:pointer;overflow-wrap:anywhere}
+.opts .num{flex:none;display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--a1d1b26);border-radius:50%;font-weight:800;background:var(--afffdf6)}
+.opts .what{display:block;font-size:.82rem;opacity:.85}
+.opts .mark{margin-left:auto;flex:none;font-size:.82rem;font-weight:700;visibility:hidden}
+.opts button[aria-pressed=true]{background:var(--affe58a);box-shadow:inset 0 -4px 0 var(--a1d1b26)}
+.opts button[aria-pressed=true] .num{background:var(--a1d1b26);color:var(--afffdf6)}
+.opts button[aria-pressed=true] .mark{visibility:visible}
+#status{min-height:3em;margin:8px 0 0;font-size:.9rem;overflow-wrap:anywhere}
+fieldset{margin:0 0 10px;padding:6px 8px 8px;border:2px solid var(--a1d1b26);border-radius:14px;min-width:0}
+legend{padding:0 6px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.pick{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:4px 10px;border:2px solid var(--a1d1b26);border-radius:12px;background:var(--afffdf6);cursor:pointer}
+.pick input{width:20px;height:20px;margin:0;accent-color:var(--a1d1b26)}
+.pick:has(input:checked){background:var(--affe58a)}
+#meter{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;margin:4px 0 0;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--a1d1b26);outline-offset:3px}
+.pick:focus-within{outline:3px solid var(--a1d1b26);outline-offset:3px}
+.pick input:focus-visible{outline:none}
+@media (forced-colors:active){.opts button[aria-pressed=true],.pick:has(input:checked){outline:3px solid Highlight}}
+</style>
+</head>
+<body>
+<header>
+  <h1>The Hostel room <span class="tag">mockup · not served</span></h1>
+  <p>Lanternsea R03: one walk-in interior with its light. Every visit starts in this room. The four buttons are the Hostel's own options (<code>public/game/building_interiors.json</code>). Each one lights its piece of furniture in the room.</p>
+</header>
+<main>
+  <figure id="room-fig">
+    <canvas id="room" width="480" height="360" role="img" aria-labelledby="cap"></canvas>
+    <figcaption id="cap"></figcaption>
+  </figure>
+  <section aria-label="The Hostel's options and the room's light">
+    <div class="card">
+      <h2 id="opts-h">The Hostel's options</h2>
+      <ul class="opts" id="opts" aria-labelledby="opts-h"></ul>
+      <p id="status" role="status"></p>
+    </div>
+    <div class="card">
+      <fieldset id="time">
+        <legend>Time of day</legend>
+        <div class="row">
+          <label class="pick"><input type="radio" name="time" value="live" checked> Live</label>
+          <label class="pick"><input type="radio" name="time" value="day"> Day</label>
+          <label class="pick"><input type="radio" name="time" value="dusk"> Dusk</label>
+          <label class="pick"><input type="radio" name="time" value="night"> Night</label>
+        </div>
+      </fieldset>
+      <fieldset id="look">
+        <legend>Look (each effect on its own)</legend>
+        <div class="row">
+          <label class="pick"><input type="checkbox" name="light" checked> Light from the sea</label>
+          <label class="pick"><input type="checkbox" name="glow" checked> Lamp glow</label>
+          <label class="pick"><input type="checkbox" name="motes" checked> Motes and bubbles</label>
+          <label class="pick"><input type="checkbox" name="rings" checked> Floor rings</label>
+          <label class="pick"><input type="checkbox" name="grade" checked> Colour grade</label>
+        </div>
+      </fieldset>
+      <label class="pick"><input type="checkbox" id="still"> Still mode (nothing moves)</label>
+      <p id="meter" aria-live="off"></p>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  // The Hostel's options, as building_interiors.json lists them on main (a42a321). Nothing here is invented.
+  var OPTIONS = [
+    { id: 'play-without-account', label: 'Play without an account', missions: ['D1'], piece: 'public/game/welcome_card.js', thing: 'the bunks' },
+    { id: 'what-you-need', label: 'What you need, measured', missions: ['I2'], piece: 'public/game/visitor_account.js', thing: 'the brass balance' },
+    { id: 'welcome-again', label: 'The welcome again', missions: ['I3'], piece: 'public/game/welcome_card.js', thing: 'the welcome lantern' },
+    { id: 'fog', label: 'The fog is never empty', missions: ['I4'], piece: 'public/game/fog_of_war.js', thing: 'the fogged porthole' }
+  ];
+  // Where each piece stands in the 480×360 room: its box, where its number tag hangs and where its ring starts on the floor.
+  var PIECES = [
+    { box: [14, 142, 150, 192], tag: [88, 134], floor: [92, 336] },
+    { box: [176, 200, 90, 106], tag: [221, 190], floor: [221, 304] },
+    { box: [344, 124, 44, 72], tag: [366, 112], floor: [356, 252] },
+    { box: [402, 104, 60, 94], tag: [432, 94], floor: [420, 306] }
+  ];
+  var W = 480, H = 360;
+  var T = { ink: '1d1b26', card: 'fffdf6', lamp: 'ffe58a', sand: 'e6dbc3', seam: 'ddd2ba', shade: 'c8b99c', wood: '8a7a63',
+    quilt: 'ffc2b3', pink: 'ffd0e6', brass: 'd49a1c', teal: '0b6e8f', deep: '04334a', sea: 'a8e3ff', night: '3d3950' };
+
+  // ---- small helpers -------------------------------------------------------------------------------------------
+  function rgb(h) { var n = parseInt(String(h).replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function mix(a, b, t) { var A = rgb(a), B = rgb(b); return '#' + A.map(function (v, i) { var x = Math.round(v + (B[i] - v) * t); return (x < 16 ? '0' : '') + x.toString(16); }).join(''); }
+  function rgba(h, a) { var c = rgb(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function seeded(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function smooth(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function ink(g, w) { g.lineWidth = w || 2.5; g.strokeStyle = '#' + T.ink; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
+
+  // ---- state ----------------------------------------------------------------------------------------------------
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var S = { lit: -1, pinned: -1, time: 'live', look: { light: true, glow: true, motes: true, rings: true, grade: true }, still: reduce, rs: 1 };
+  function nightOf(time) {
+    if (time === 'day') { return 0; } if (time === 'dusk') { return 0.55; } if (time === 'night') { return 1; }
+    var d = new Date(), h = d.getHours() + d.getMinutes() / 60; // Live: the device's own clock, like the window you sit by
+    return Math.max(smooth(17.5, 20.5, h), 1 - smooth(5.5, 8, h));
+  }
+  function word(n) { return n < 0.2 ? 'day' : n < 0.8 ? 'dusk' : 'night'; }
+  function lampOn(n) { return n >= 0.5; } // the bunk lamps come on at dusk and after dark
+
+  // ---- canvases -------------------------------------------------------------------------------------------------
+  var cv = document.getElementById('room'), g = cv.getContext('2d');
+  var base = document.createElement('canvas'), bg = base.getContext('2d');
+  var built = '';
+
+  // Sprites made once: a lamp halo and the caustic net (tiles seamlessly: integer frequencies on a 2π square).
+  function sprite(size, paint) { var c = document.createElement('canvas'); c.width = c.height = size; paint(c.getContext('2d'), size); return c; }
+  var HALO = sprite(128, function (x, s) { var r = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    r.addColorStop(0, rgba(T.lamp, 0.95)); r.addColorStop(0.25, rgba(T.lamp, 0.45)); r.addColorStop(1, rgba(T.lamp, 0)); x.fillStyle = r; x.fillRect(0, 0, s, s); });
+  var NET = sprite(128, function (x, s) {
+    var im = x.createImageData(s, s), d = im.data, c = rgb(T.card);
+    for (var j = 0; j < s; j++) { for (var i = 0; i < s; i++) {
+      var u = i / s * 6.2832, v = j / s * 6.2832;
+      var f = Math.sin(2 * u + 1.6 * Math.sin(3 * v)) + Math.sin(3 * v + 1.6 * Math.sin(2 * u + v)) * 0.9;
+      var b = Math.pow(Math.max(0, 1 - Math.abs(f) * 1.5), 3), k = (j * s + i) * 4;
+      d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = Math.round(b * 255);
+    } }
+    x.putImageData(im, 0, 0);
+  });
+  var netPat = g.createPattern(NET, 'repeat');
+
+  // ---- the room, drawn once per state (time, lit piece, size) ------------------------------------------------------
+  function tint(h, n, k) { return mix(h, T.night, n * (k == null ? 0.55 : k)); }
+  function room(x, n) {
+    var lit = S.lit;
+    // ceiling, and the skylight's ring (its glass is drawn live)
+    x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(384, 40); x.lineTo(96, 40); x.closePath(); x.fillStyle = tint(T.shade, n); x.fill();
+    // back wall with its planks: each seam takes a shadow on one edge and a highlight on the other
+    x.fillStyle = tint(T.sand, n); x.fillRect(96, 40, 288, 196);
+    for (var y = 58; y < 236; y += 18) { x.fillStyle = tint(T.shade, n); x.fillRect(96, y, 288, 2); x.fillStyle = tint(T.card, n, 0.5); x.fillRect(96, y + 2, 288, 1); }
+    // side walls, their planks running to the back corners
+    [[0, 96, 1], [W, 384, -1]].forEach(function (s) {
+      x.beginPath(); x.moveTo(s[0], 0); x.lineTo(s[1], 40); x.lineTo(s[1], 236); x.lineTo(s[0], 330); x.closePath(); x.fillStyle = tint(T.seam, n, 0.5); x.fill();
+      for (var t = 0.1; t < 1; t += 0.1) { x.beginPath(); x.moveTo(s[1], 40 + 196 * t); x.lineTo(s[0], 330 * t); x.strokeStyle = tint(T.shade, n); x.lineWidth = 2; x.stroke();
+        x.beginPath(); x.moveTo(s[1], 42 + 196 * t); x.lineTo(s[0], 3 + 330 * t); x.strokeStyle = tint(T.card, n, 0.5); x.lineWidth = 1; x.stroke(); }
+    });
+    // floor: planks run to the far wall; a few joints across them
+    x.beginPath(); x.moveTo(96, 236); x.lineTo(384, 236); x.lineTo(520, 360); x.lineTo(-40, 360); x.closePath(); x.fillStyle = tint(T.wood, n, 0.35); x.fill();
+    for (var k = 1; k < 12; k++) { var t2 = k / 12, xb = 96 + 288 * t2, xf = -40 + 560 * t2;
+      x.beginPath(); x.moveTo(xb, 236); x.lineTo(xf, 360); x.strokeStyle = tint(mix(T.wood, T.ink, 0.35), n, 0.3); x.lineWidth = 2; x.stroke();
+      x.beginPath(); x.moveTo(xb + 1.2, 236); x.lineTo(xf + 2.5, 360); x.strokeStyle = tint(mix(T.wood, T.card, 0.35), n, 0.3); x.lineWidth = 1; x.stroke(); }
+    [252, 276, 310].forEach(function (yy, i) { for (var q = 0; q < 12; q += 2) { var a = (q + i % 2) / 12, b = a + 1 / 12, f = (yy - 236) / 124;
+      var xa = 96 - 136 * f + (288 + 272 * f) * a, xz = 96 - 136 * f + (288 + 272 * f) * b;
+      x.beginPath(); x.moveTo(xa, yy); x.lineTo(xz, yy); x.strokeStyle = tint(mix(T.wood, T.ink, 0.3), n, 0.3); x.lineWidth = 1.5; x.stroke(); } });
+    // corner lines, in ink
+    x.beginPath(); x.moveTo(96, 40); x.lineTo(96, 236); x.lineTo(384, 236); x.lineTo(384, 40); x.closePath(); ink(x, 2.5);
+    x.beginPath(); x.moveTo(96, 236); x.lineTo(0, 330); x.moveTo(384, 236); x.lineTo(W, 330); ink(x, 2.5);
+    // shelf with jars, and a small framed picture of the sea
+    rr(x, 112, 102, 126, 8, 4); x.fillStyle = tint(T.wood, n, 0.3); x.fill(); ink(x, 2);
+    [[124, 12, 18, T.sea], [146, 10, 24, T.quilt], [168, 13, 16, T.lamp], [192, 9, 22, T.pink], [214, 12, 19, T.sea]].forEach(function (j) {
+      rr(x, j[0], 102 - j[2], j[1] * 1.4, j[2], 5); x.fillStyle = tint(j[3], n); x.fill(); ink(x, 2); });
+    rr(x, 132, 124, 72, 52, 8); x.fillStyle = tint(T.card, n); x.fill(); ink(x, 2.5);
+    x.save(); rr(x, 136, 128, 64, 44, 6); x.clip(); x.fillStyle = tint(T.sea, n); x.fillRect(136, 128, 64, 44);
+    x.beginPath(); x.moveTo(132, 156); for (var w = 132; w <= 208; w += 8) { x.quadraticCurveTo(w + 4, 150, w + 8, 156); }
+    x.lineTo(208, 176); x.lineTo(132, 176); x.closePath(); x.fillStyle = tint(T.teal, n); x.fill();
+    x.beginPath(); x.arc(184, 142, 6, 0, 6.2832); x.fillStyle = tint(T.lamp, n); x.fill(); x.restore();
+    // the open door to the sea (its water is drawn live)
+    x.beginPath(); x.moveTo(266, 236); x.lineTo(266, 158); x.arc(304, 158, 38, Math.PI, 0); x.lineTo(342, 236); x.closePath();
+    x.fillStyle = tint(T.deep, n, 0.2); x.fill(); ink(x, 3);
+    x.beginPath(); x.moveTo(342, 236); x.lineTo(342, 160); x.quadraticCurveTo(352, 150, 356, 166); x.lineTo(356, 244); x.closePath();
+    x.fillStyle = tint(T.quilt, n); x.fill(); ink(x, 2.5);
+    x.beginPath(); x.arc(350, 204, 2.5, 0, 6.2832); x.fillStyle = '#' + T.ink; x.fill();
+    // rug, under the table
+    x.beginPath(); x.ellipse(220, 302, 112, 28, 0, 0, 6.2832); x.fillStyle = tint(T.quilt, n); x.fill(); ink(x, 2.5);
+    x.beginPath(); x.ellipse(220, 302, 92, 21, 0, 0, 6.2832); x.strokeStyle = tint(T.pink, n); x.lineWidth = 4; x.stroke();
+    x.beginPath(); x.ellipse(220, 302, 70, 15, 0, 0, 6.2832); x.setLineDash([6, 6]); x.strokeStyle = tint(T.card, n); x.lineWidth = 2; x.stroke(); x.setLineDash([]);
+    bunks(x, n); balance(x, n); lantern(x, n);
+    // the four number tags: always there; the lit piece's tag is larger, filled, and its piece is ringed
+    PIECES.forEach(function (p, i) {
+      var on = i === lit, r = on ? 13 : 9;
+      if (on) { var b = p.box; rr(x, b[0] - 4, b[1] - 4, b[2] + 8, b[3] + 8, 16); x.setLineDash([7, 5]); x.lineWidth = 3; x.strokeStyle = '#' + T.card; x.stroke();
+        x.lineDashOffset = 6; x.strokeStyle = '#' + T.ink; x.lineWidth = 2; x.stroke(); x.setLineDash([]); x.lineDashOffset = 0; }
+      x.beginPath(); x.arc(p.tag[0], p.tag[1], r, 0, 6.2832); x.fillStyle = on ? '#' + T.ink : '#' + T.card; x.fill(); ink(x, on ? 3 : 2);
+      x.fillStyle = on ? '#' + T.lamp : '#' + T.ink; x.font = '800 ' + (on ? 15 : 11) + 'px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(String(i + 1), p.tag[0], p.tag[1] + 0.5);
+    });
+  }
+  function bunks(x, n) {
+    var on = lampOn(n);
+    // posts and rails
+    [[22, 150], [150, 150]].forEach(function (p) { rr(x, p[0], p[1], 10, 182, 5); x.fillStyle = tint(T.wood, n, 0.3); x.fill(); ink(x, 2.5); });
+    [[166, 34], [252, 36]].forEach(function (b) {
+      rr(x, 26, b[0] + 22, 132, 12, 6); x.fillStyle = tint(T.wood, n, 0.3); x.fill(); ink(x, 2.5);            // frame
+      rr(x, 30, b[0] + 4, 124, 22, 10); x.fillStyle = tint(T.card, n); x.fill(); ink(x, 2.5);                 // mattress
+      x.beginPath(); x.moveTo(64, b[0] + 2); x.bezierCurveTo(96, b[0] - 6, 128, b[0] + 2, 154, b[0] + 4); x.lineTo(154, b[0] + 26); x.lineTo(64, b[0] + 26); x.closePath();
+      x.fillStyle = tint(T.quilt, n); x.fill(); ink(x, 2.5);                                                  // quilt
+      x.beginPath(); for (var q = 76; q < 150; q += 18) { x.moveTo(q, b[0] + 4); x.lineTo(q + 4, b[0] + 24); } x.strokeStyle = tint(T.pink, n); x.lineWidth = 2; x.stroke();
+      x.beginPath(); x.ellipse(46, b[0] + 6, 14, 8, -0.1, 0, 6.2832); x.fillStyle = tint(T.card, n, 0.2); x.fill(); ink(x, 2); // pillow
+      // the reading lamp above each bunk: open with a flame after dark, a closed shutter by day (shape, not colour alone)
+      var lx = 74, ly = b[0] - 18;
+      x.beginPath(); x.moveTo(lx, ly - 10); x.lineTo(lx, ly - 4); ink(x, 2);
+      rr(x, lx - 7, ly - 4, 14, 14, 6); x.fillStyle = on ? '#' + T.lamp : tint(T.brass, n, 0.3); x.fill(); ink(x, 2);
+      if (on) { x.beginPath(); x.moveTo(lx, ly - 1); x.quadraticCurveTo(lx + 4, ly + 4, lx, ly + 7); x.quadraticCurveTo(lx - 4, ly + 4, lx, ly - 1); x.fillStyle = mix(T.brass, T.quilt, 0.3); x.fill(); }
+      else { x.beginPath(); x.moveTo(lx - 5, ly + 1); x.lineTo(lx + 5, ly + 1); x.moveTo(lx - 5, ly + 5); x.lineTo(lx + 5, ly + 5); ink(x, 1.5); }
+    });
+    // ladder
+    x.beginPath(); x.moveTo(118, 196); x.lineTo(124, 330); x.moveTo(138, 196); x.lineTo(144, 330);
+    for (var r = 214; r < 330; r += 24) { x.moveTo(119 + (r - 196) * 0.045, r); x.lineTo(139 + (r - 196) * 0.045, r); } ink(x, 3);
+  }
+  function balance(x, n) {
+    // round table on one foot
+    x.beginPath(); x.moveTo(214, 268); x.lineTo(210, 300); x.lineTo(232, 300); x.lineTo(228, 268); x.closePath(); x.fillStyle = tint(T.wood, n, 0.3); x.fill(); ink(x, 2.5);
+    x.beginPath(); x.ellipse(221, 302, 22, 6, 0, 0, 6.2832); x.fillStyle = tint(T.wood, n, 0.3); x.fill(); ink(x, 2.5);
+    x.beginPath(); x.ellipse(221, 266, 44, 11, 0, 0, 6.2832); x.fillStyle = tint(mix(T.wood, T.card, 0.35), n, 0.3); x.fill(); ink(x, 2.5);
+    // the brass balance: post, beam, two pans; a pearl in one, a measure in the other, level because both weigh the same
+    var B = tint(T.brass, n, 0.3);
+    rr(x, 217, 216, 8, 46, 4); x.fillStyle = B; x.fill(); ink(x, 2);
+    x.beginPath(); x.ellipse(221, 262, 16, 4, 0, 0, 6.2832); x.fillStyle = B; x.fill(); ink(x, 2);
+    rr(x, 184, 212, 74, 7, 3.5); x.fillStyle = B; x.fill(); ink(x, 2);
+    x.beginPath(); x.arc(221, 212, 6, 0, 6.2832); x.fillStyle = '#' + T.card; x.fill(); ink(x, 2);
+    [190, 252].forEach(function (px, i) {
+      x.beginPath(); x.moveTo(px, 219); x.lineTo(px - 11, 240); x.moveTo(px, 219); x.lineTo(px + 11, 240); ink(x, 1.5);
+      x.beginPath(); x.moveTo(px - 15, 240); x.quadraticCurveTo(px, 254, px + 15, 240); x.closePath(); x.fillStyle = B; x.fill(); ink(x, 2);
+      if (i === 0) { x.beginPath(); x.arc(px, 236, 5, 0, 6.2832); x.fillStyle = tint(T.card, n, 0.2); x.fill(); ink(x, 1.5); }
+      else { rr(x, px - 6, 230, 12, 10, 3); x.fillStyle = tint(T.teal, n, 0.2); x.fill(); ink(x, 1.5); }
+    });
+  }
+  function lantern(x, n) {
+    // bracket on the wall by the door, a short chain, the welcome lantern (its light is drawn live)
+    x.beginPath(); x.moveTo(384, 140); x.lineTo(366, 140); x.lineTo(366, 150); ink(x, 3);
+    x.beginPath(); x.arc(366, 153, 3, 0, 6.2832); ink(x, 2);
+    x.beginPath(); x.moveTo(354, 162); x.quadraticCurveTo(366, 150, 378, 162); x.closePath(); x.fillStyle = tint(T.brass, n, 0.3); x.fill(); ink(x, 2.5);
+    rr(x, 355, 162, 22, 28, 7); x.fillStyle = mix(T.lamp, T.card, 0.2); x.fill(); ink(x, 2.5);
+    x.beginPath(); x.moveTo(366, 162); x.lineTo(366, 190); x.moveTo(355, 176); x.lineTo(377, 176); x.strokeStyle = tint(T.brass, n, 0.3); x.lineWidth = 2; x.stroke();
+    rr(x, 356, 190, 20, 6, 3); x.fillStyle = tint(T.brass, n, 0.3); x.fill(); ink(x, 2);
+  }
+  function build(bw, bh, n) {
+    base.width = bw; base.height = bh; bg.setTransform(bw / W, 0, 0, bh / H, 0, 0); room(bg, n);
+    if (S.look.grade) { grade(bg, n); } // baked once per state: no full-screen pass per frame
+  }
+  // colour grade on the room: warm by day, cool and lifted by night, a wide soft vignette
+  function grade(x, n) {
+    x.globalCompositeOperation = 'soft-light'; x.fillStyle = rgba(n > 0.5 ? T.sea : T.lamp, 0.18 + 0.1 * n); x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'multiply'; x.fillStyle = rgba(T.night, 0.3 * n); x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'screen'; x.fillStyle = rgba(T.night, 0.08 + 0.08 * n); x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'source-over';
+    var v = x.createRadialGradient(240, 190, 120, 240, 190, 330); v.addColorStop(0, rgba(T.ink, 0)); v.addColorStop(1, rgba(T.ink, 0.32 + 0.12 * n));
+    x.fillStyle = v; x.fillRect(0, 0, W, H);
+  }
+
+  // ---- live layers ----------------------------------------------------------------------------------------------
+  // Motes: one pool in flat typed arrays, swap-removed on death; no allocation while it plays.
+  var CAP = 140, M = { n: 0, x: new Float32Array(CAP), y: new Float32Array(CAP), vx: new Float32Array(CAP), vy: new Float32Array(CAP),
+    life: new Float32Array(CAP), max: new Float32Array(CAP), size: new Float32Array(CAP), kind: new Uint8Array(CAP) };
+  var DUST = 0, BUBBLE = 1, EMBER = 2, rnd = seeded(7), acc = [0, 0, 0];
+  function spawn(k, x, y, vx, vy, life, size) {
+    if (M.n >= CAP) { return; } var i = M.n++;
+    M.kind[i] = k; M.x[i] = x; M.y[i] = y; M.vx[i] = vx; M.vy[i] = vy; M.life[i] = M.max[i] = life; M.size[i] = size;
+  }
+  function kill(i) { var j = --M.n; if (i === j) { return; }
+    M.kind[i] = M.kind[j]; M.x[i] = M.x[j]; M.y[i] = M.y[j]; M.vx[i] = M.vx[j]; M.vy[i] = M.vy[j]; M.life[i] = M.life[j]; M.max[i] = M.max[j]; M.size[i] = M.size[j]; }
+  function shaftX(y) { var f = (y - 24) / 276; return [188 - 58 * f, 292 + 58 * f]; }
+  function emit(dt, n) {
+    var rates = [S.look.light ? 0.09 : 0.3, 0.45, lampOn(n) ? 0.22 : 1e9]; // seconds between spawns, per kind
+    for (var k = 0; k < 3; k++) { acc[k] += dt; while (acc[k] > rates[k]) { acc[k] -= rates[k];
+      if (k === DUST) { var yy = 60 + rnd() * 240, s = shaftX(yy); spawn(DUST, s[0] + rnd() * (s[1] - s[0]), yy, (rnd() - 0.5) * 3, -2 - rnd() * 4, 4 + rnd() * 4, 0.8 + rnd() * 1.1); }
+      else if (k === BUBBLE) { spawn(BUBBLE, 274 + rnd() * 60, 238, (rnd() - 0.5) * 2, -12 - rnd() * 10, 4 + rnd() * 3, 1.4 + rnd() * 2.2); }
+      else { var src = rnd() < 0.5 ? [366, 176] : [74, rnd() < 0.5 ? 152 : 238]; spawn(EMBER, src[0] + (rnd() - 0.5) * 30, src[1] + (rnd() - 0.5) * 16, (rnd() - 0.5) * 4, -3 - rnd() * 3, 3 + rnd() * 3, 1.2 + rnd()); }
+    } }
+  }
+  function step(dt) {
+    for (var i = M.n - 1; i >= 0; i--) {
+      M.life[i] -= dt; if (M.life[i] <= 0 || M.y[i] < (M.kind[i] === BUBBLE ? 124 : 26)) { kill(i); continue; }
+      M.vx[i] += (rnd() - 0.5) * 6 * dt; M.vx[i] *= 1 - 0.6 * dt; M.x[i] += M.vx[i] * dt; M.y[i] += M.vy[i] * dt;
+    }
+  }
+  function seedStill(n) { // still mode: the same motes, laid out once by a fixed seed, so the frame is a picture
+    M.n = 0; rnd = seeded(7); acc = [0, 0, 0]; for (var s = 0; s < 80; s++) { emit(0.1, n); step(0.1); }
+  }
+  function motes(x, n, light) {
+    var i, a, f;
+    // bubbles rise in the open door, inside the sea
+    x.save(); x.beginPath(); x.moveTo(268, 236); x.lineTo(268, 158); x.arc(304, 158, 36, Math.PI, 0); x.lineTo(340, 236); x.closePath(); x.clip();
+    x.strokeStyle = rgba(T.card, 0.8); x.lineWidth = 1.2;
+    for (i = 0; i < M.n; i++) { if (M.kind[i] !== BUBBLE) { continue; } x.beginPath(); x.arc(M.x[i], M.y[i], M.size[i], 0, 6.2832); x.stroke(); }
+    x.restore();
+    for (i = 0; i < M.n; i++) {
+      if (M.kind[i] !== DUST) { continue; }
+      f = M.life[i] / M.max[i]; a = Math.min(1, f * 3, (1 - f) * 4);
+      var s = shaftX(M.y[i]), inside = M.x[i] > s[0] && M.x[i] < s[1] && light;
+      x.fillStyle = rgba(T.card, a * (inside ? 0.85 : 0.22) * (1 - 0.5 * n)); x.fillRect(M.x[i] - M.size[i] / 2, M.y[i] - M.size[i] / 2, M.size[i], M.size[i]);
+    }
+    x.globalCompositeOperation = 'lighter';
+    for (i = 0; i < M.n; i++) {
+      if (M.kind[i] !== EMBER) { continue; }
+      f = M.life[i] / M.max[i]; a = Math.min(1, f * 3, (1 - f) * 4); var r = M.size[i] * 4;
+      x.globalAlpha = a * 0.7; x.drawImage(HALO, M.x[i] - r, M.y[i] - r, r * 2, r * 2);
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  }
+  // Rings on the floor: a short list; pressing an option throws one from its piece.
+  var RINGS = [], RING_LIFE = 2.6;
+  function ring(i) { var p = PIECES[i].floor; RINGS.push({ x: p[0], y: p[1], age: 0 }); if (RINGS.length > 8) { RINGS.shift(); } }
+  function rings(x, dt) {
+    for (var i = RINGS.length - 1; i >= 0; i--) {
+      var R = RINGS[i]; R.age += dt; if (R.age > RING_LIFE) { RINGS.splice(i, 1); continue; }
+      var f = R.age / RING_LIFE, r = 10 + 90 * Math.sqrt(f), a = (1 - f) * (1 - f);
+      x.beginPath(); x.ellipse(R.x, R.y, r, r * 0.27, 0, 0, 6.2832); x.strokeStyle = rgba(T.lamp, 0.9 * a); x.lineWidth = 3.5; x.stroke();
+      x.beginPath(); x.ellipse(R.x, R.y, r * 0.8, r * 0.8 * 0.27, 0, 0, 6.2832); x.strokeStyle = rgba(T.card, 0.6 * a); x.lineWidth = 1.5; x.stroke();
+    }
+  }
+  function stillRing(x) { // still mode: the pressed piece keeps one quiet ring, drawn once
+    if (S.pinned < 0) { return; } var p = PIECES[S.pinned].floor;
+    x.beginPath(); x.ellipse(p[0], p[1], 54, 14.5, 0, 0, 6.2832); x.strokeStyle = rgba(T.lamp, 0.85); x.lineWidth = 3.5; x.stroke();
+  }
+
+  function frame(t, dt) {
+    var n = nightOf(S.time), bw = cv.width, bh = cv.height, key = [bw, bh, Math.round(n * 20), S.lit, S.look.grade].join(':');
+    if (key !== built) { build(bw, bh, n); built = key; }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(base, 0, 0);
+    g.setTransform(bw / W, 0, 0, bh / H, 0, 0);
+    var still = S.still, light = S.look.light, glow = S.look.glow;
+    // the sea seen through the skylight and through the door: its surface moves
+    var seaTop = mix(T.sea, T.teal, 0.25 + 0.6 * n), seaLow = mix(T.teal, T.deep, 0.3 + 0.7 * n);
+    g.save(); g.beginPath(); g.ellipse(240, 20, 54, 10, 0, 0, 6.2832); g.clip();
+    g.fillStyle = seaTop; g.fillRect(180, 8, 120, 26);
+    var sh = still ? 0 : t * 0.6; g.strokeStyle = rgba(T.card, 0.7 - 0.4 * n); g.lineWidth = 1.5;
+    for (var w = 0; w < 3; w++) { g.beginPath(); for (var xx = 184; xx <= 296; xx += 4) { var yy = 14 + w * 5 + Math.sin(xx * 0.09 + sh + w * 2) * 1.6; if (xx === 184) { g.moveTo(xx, yy); } else { g.lineTo(xx, yy); } } g.stroke(); }
+    g.restore();
+    g.beginPath(); g.ellipse(240, 20, 56, 11, 0, 0, 6.2832); g.lineWidth = 4; g.strokeStyle = mix(T.brass, T.night, n * 0.3); g.stroke();
+    g.beginPath(); g.ellipse(240, 20, 59, 13, 0, 0, 6.2832); g.lineWidth = 2; g.strokeStyle = '#' + T.ink; g.stroke();
+    g.save(); g.beginPath(); g.moveTo(268, 236); g.lineTo(268, 158); g.arc(304, 158, 36, Math.PI, 0); g.lineTo(340, 236); g.closePath(); g.clip();
+    var dg = g.createLinearGradient(0, 122, 0, 236); dg.addColorStop(0, seaTop); dg.addColorStop(1, seaLow); g.fillStyle = dg; g.fillRect(268, 120, 72, 118);
+    g.fillStyle = mix(T.teal, T.deep, 0.5 + 0.5 * n); // kelp beyond the door, swaying slowly
+    [282, 300, 326].forEach(function (kx, i) { var sw = still ? 0 : Math.sin(t * 0.5 + i * 1.7) * 3; g.beginPath(); g.moveTo(kx - 4, 236);
+      g.quadraticCurveTo(kx - 8 + sw, 210, kx + sw, 186 + i * 6); g.quadraticCurveTo(kx + 6 + sw, 210, kx + 4, 236); g.closePath(); g.fill(); });
+    g.restore();
+    // light from the sea: a shaft from the skylight to the floor, and the caustic net it lays on the floor and rug
+    if (light) {
+      var k = 1 - 0.55 * n, sg = g.createLinearGradient(0, 24, 0, 300);
+      sg.addColorStop(0, rgba(n > 0.5 ? T.sea : T.card, 0.34 * k)); sg.addColorStop(1, rgba(n > 0.5 ? T.sea : T.card, 0.04));
+      g.beginPath(); g.moveTo(188, 24); g.lineTo(292, 24); g.lineTo(350, 300); g.lineTo(130, 300); g.closePath(); g.fillStyle = sg; g.fill();
+      g.save(); g.beginPath(); g.ellipse(240, 300, 118, 30, 0, 0, 6.2832); g.clip();
+      var o1 = still ? 0 : t * 7, o2 = still ? 40 : -t * 5;
+      g.globalAlpha = 0.42 * k; g.fillStyle = netPat;
+      g.translate(0, 270); g.scale(1, 0.3); g.translate(o1, o1 * 0.4); g.fillRect(100 - o1, -40 - o1 * 0.4, 300, 260);
+      g.translate(-o1 + o2, -o1 * 0.4 + o2 * 0.7); g.globalAlpha = 0.28 * k; g.fillRect(100 - o2, -40 - o2 * 0.7, 300, 260);
+      g.restore(); g.globalAlpha = 1;
+    }
+    // the fogged porthole on the right wall: the fog drifts, and something always waits inside it
+    g.save(); g.beginPath(); g.ellipse(432, 150, 22, 34, 0, 0, 6.2832); g.clip();
+    g.fillStyle = mix(T.sea, T.deep, 0.2 + 0.7 * n); g.fillRect(408, 114, 48, 72);
+    var drift = still ? 0 : t * 4;
+    g.fillStyle = rgba(T.lamp, 0.85); g.beginPath(); g.arc(436 + Math.sin(t * 0.3) * (still ? 0 : 3), 136, 2.4, 0, 6.2832); g.fill(); // a fish's own small lamp
+    g.beginPath(); g.ellipse(432 + (still ? 0 : Math.sin(t * 0.3) * 3), 150, 9, 6, 0, 0, 6.2832); g.fillStyle = rgba(T.deep, 0.55); g.fill();
+    for (var b2 = 0; b2 < 6; b2++) { var fx = 406 + ((b2 * 17 + drift) % 64), fy = 124 + (b2 * 23) % 56;
+      g.beginPath(); g.arc(fx, fy, 11 + (b2 % 3) * 4, 0, 6.2832); g.fillStyle = rgba(T.card, 0.34 - 0.12 * n); g.fill(); }
+    g.restore();
+    g.beginPath(); g.ellipse(432, 150, 23, 35, 0, 0, 6.2832); g.lineWidth = 6; g.strokeStyle = mix(T.brass, T.night, n * 0.3); g.stroke();
+    g.beginPath(); g.ellipse(432, 150, 27, 39, 0, 0, 6.2832); g.lineWidth = 2; g.strokeStyle = '#' + T.ink; g.stroke();
+    g.beginPath(); g.ellipse(432, 150, 19.5, 31.5, 0, 0, 6.2832); g.lineWidth = 1.5; g.stroke();
+    [[432, 113], [432, 187], [407, 150], [457, 150]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 2, 0, 6.2832); g.fillStyle = '#' + T.ink; g.fill(); });
+    if (S.look.rings) { if (still) { stillRing(g); } else { rings(g, dt); } }
+    if (S.look.motes) { motes(g, n, light); }
+    // lamp glow: only the lamps glow (the welcome lantern always; the bunk lamps after dark), so the rest stays crisp
+    if (glow) {
+      var br = still ? 1 : 0.93 + 0.07 * Math.sin(t * 1.25), lamps = [[366, 176, 52 + 18 * n]];
+      if (lampOn(nightOf(S.time))) { lamps.push([74, 155, 30], [74, 241, 30]); }
+      if (S.lit >= 0) { var p = PIECES[S.lit].tag; lamps.push([p[0], p[1], 30]); }
+      g.globalCompositeOperation = 'lighter';
+      lamps.forEach(function (l) { g.globalAlpha = (0.42 + 0.4 * n) * br; g.drawImage(HALO, l[0] - l[2], l[1] - l[2], l[2] * 2, l[2] * 2); });
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  // ---- size, loop and quality governor ----------------------------------------------------------------------------
+  function fit() {
+    var r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var bw = Math.max(240, Math.round(r.width * dpr * S.rs)), bh = Math.round(bw * 3 / 4);
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; built = ''; }
+  }
+  var last = 0, raf = 0, clock = 0, cost = [], gaps = [], lastStep = 0, frames = 0;
+  function tick(now) {
+    raf = 0; if (S.still || document.hidden) { return; }
+    var dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 30;
+    if (dt < 1 / 33) { raf = requestAnimationFrame(tick); return; } // a calm room needs 30 frames a second, not 120
+    if (last) { gaps.push(now - last); } last = now; clock += dt;
+    var n = nightOf(S.time), t0 = performance.now();
+    if (S.look.motes) { emit(dt, n); step(dt); }
+    frame(clock, dt); frames++;
+    cost.push(performance.now() - t0);
+    if (now - lastStep > 1000) { // one step a second at most, so the picture never visibly breathes
+      var sum = function (a) { return a.reduce(function (p, q) { return p + q; }, 0) / Math.max(1, a.length); };
+      var avg = sum(cost), gap = sum(gaps); cost = []; gaps = []; lastStep = now;
+      // slower than 24 a second delivered, or a heavy script: one step down; comfortably fast: one step back up
+      if ((gap > 42 || avg > 9) && S.rs > 0.5) { S.rs = Math.max(0.5, S.rs - 0.125); fit(); }
+      else if (gap < 36 && avg < 3 && S.rs < 1) { S.rs = Math.min(1, S.rs + 0.125); fit(); }
+      meter(avg, gap ? 1000 / gap : 0);
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function meter(avg, fps) {
+    document.getElementById('meter').textContent = (S.still ? 'Still: drawn once per change' : 'Frame: ' + avg.toFixed(1) + ' ms of script, ' + Math.round(fps) + ' a second delivered') +
+      ' · scale ' + Math.round(S.rs * 100) + '% · ' + cv.width + '×' + cv.height + ' px · motes ' + M.n;
+  }
+  function run() {
+    fit();
+    if (S.still) { if (raf) { cancelAnimationFrame(raf); raf = 0; } seedStill(nightOf(S.time)); var t0 = performance.now(); frame(0, 0); meter(performance.now() - t0); return; }
+    if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
+  }
+
+  // ---- words: the caption is the picture's text; the status says what a press did -----------------------------------
+  function caption() {
+    var n = nightOf(S.time), w = word(n), on = lampOn(n), parts = [
+      'The Hostel room at ' + w + (S.time === 'live' ? ' (this device’s clock)' : '') + '.',
+      '1: bunks on the left, their reading lamps ' + (on ? 'lit' : 'shuttered') + '. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog.',
+      S.look.light ? 'Light falls from the sea through the skylight and lays a moving net on the floor.' : 'The light from the sea is off.'
+    ];
+    if (S.lit >= 0) { parts.push('Lit now: ' + (S.lit + 1) + ', ' + OPTIONS[S.lit].thing + ', for “' + OPTIONS[S.lit].label + '”.'); }
+    document.getElementById('cap').textContent = parts.join(' ');
+  }
+  function light(i) { if (S.lit === i) { return; } S.lit = i; caption(); if (S.still || !raf) { run(); } }
+
+  var ul = document.getElementById('opts');
+  OPTIONS.forEach(function (o, i) {
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.id = 'opt-' + o.id; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span class="num" aria-hidden="true">' + (i + 1) + '</span><span><span class="lab"></span><span class="what"></span></span><span class="mark" aria-hidden="true">◆ lit</span>';
+    b.querySelector('.lab').textContent = o.label; b.querySelector('.what').textContent = (i + 1) + ' in the room: ' + o.thing;
+    b.addEventListener('focus', function () { light(i); });
+    b.addEventListener('mouseenter', function () { light(i); });
+    b.addEventListener('mouseleave', function () { light(S.pinned); });
+    b.addEventListener('blur', function () { light(S.pinned); });
+    b.addEventListener('click', function () {
+      S.pinned = S.pinned === i ? -1 : i;
+      [].forEach.call(ul.querySelectorAll('button'), function (x, j) { x.setAttribute('aria-pressed', String(j === S.pinned)); });
+      light(i); if (S.pinned >= 0 && !S.still) { ring(i); }
+      document.getElementById('status').textContent = S.pinned < 0 ? 'Nothing lit. ' + o.thing.charAt(0).toUpperCase() + o.thing.slice(1) + ' went back to its place.' :
+        (i + 1) + ', ' + o.thing + ', is lit for “' + o.label + '”. In the game this button opens ' + o.piece + ' (mission ' + o.missions.join(', ') + '). This mockup is not wired to the game.';
+      if (S.still) { run(); }
+    });
+    li.appendChild(b); ul.appendChild(li);
+  });
+  [].forEach.call(document.querySelectorAll('input[name=time]'), function (r) { r.addEventListener('change', function () { S.time = r.value; caption(); run(); if (S.still) { return; } built = ''; }); });
+  [].forEach.call(document.querySelectorAll('#look input'), function (c) { c.addEventListener('change', function () { S.look[c.name] = c.checked; if (!c.checked && c.name === 'motes') { M.n = 0; } if (!c.checked && c.name === 'rings') { RINGS.length = 0; } caption(); run(); }); });
+  var st = document.getElementById('still'); st.checked = S.still;
+  st.addEventListener('change', function () { S.still = st.checked; RINGS.length = 0; if (!S.still) { M.n = 0; } run(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { run(); } });
+  if (window.ResizeObserver) { new ResizeObserver(function () { fit(); if (S.still) { frame(0, 0); } }).observe(cv); } else { window.addEventListener('resize', run); }
+  setInterval(function () { if (S.time === 'live') { caption(); if (S.still) { run(); } } }, 60000); // Live follows the clock, once a minute
+  caption(); run();
+  window.HostelRoom = { state: S, motes: function () { return M.n; }, frames: function () { return frames; }, rings: function () { return RINGS.length; }, nightOf: nightOf, OPTIONS: OPTIONS, PIECES: PIECES };
+})();
+</script>
+</body>
+</html>
