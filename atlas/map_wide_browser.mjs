@@ -163,7 +163,8 @@ async function main() {
     chatLiveBtn.click();
     const chatClosed = voices.hidden;
     // 9. Bar below map.
-    const barBelowMap = document.getElementById('gamepad').getBoundingClientRect().top >= stage.getBoundingClientRect().bottom - 1; // the same frame: the pad changes height while a panel is open
+    const pad = document.getElementById('gamepad').getBoundingClientRect(), sb = stage.getBoundingClientRect();
+    const barOnMapEdge = pad.top >= sb.top + sb.height / 2 && pad.bottom <= sb.bottom + 1; // the clear pad floats on the map's lower edge (Sovereign 2026-12-05), never below it
     // 10. No invisible targets on stage.
     const noInvisibleTargets = !stage.querySelector(':scope > #map-proxies, :scope > .hitl-mark');
     // 11. Single map canvas (#surface) — other overlay canvases (invocation, fog) are allowed.
@@ -173,7 +174,7 @@ async function main() {
     const noOffscreen = vRect2.bottom <= innerHeight && vRect2.right <= innerWidth;
     return { panelOnMap, initiallyClosed, welcomeOpen, welcomeVoicesVisible, otherVoicesHidden, overlapsMap,
       welcomeClosed, chatOpen, chatVoicesVisible, chatOtherHidden, composerVisible, composerFocused,
-      chatPressed, chatClosed, barBelowMap, noInvisibleTargets, singleMap, noOffscreen };
+      chatPressed, chatClosed, barOnMapEdge, noInvisibleTargets, singleMap, noOffscreen };
   })()`);
   medidas.terminal = terminal;
   const terminalChecks = {
@@ -191,7 +192,7 @@ async function main() {
     composerFocused: 'composer not focused when Chat Live open',
     chatPressed: 'Chat Live button aria-pressed not true when open',
     chatClosed: 'Chat Live click does not close panel',
-    barBelowMap: 'lower bar not below map',
+    barOnMapEdge: 'lower bar not on the map\'s lower edge',
     noInvisibleTargets: 'invisible targets on stage',
     singleMap: 'map canvas #surface missing',
     noOffscreen: 'voices panel offscreen or overlapping viewport'
