@@ -23,6 +23,16 @@
     var at = function (x, y) { var u = (x - 40) * k, v = (y - 300) * k * sq; return { x: cx + d.x * u - d.y * v, y: cy + d.y * u + d.x * v }; };
     return { wide: ax >= ay, k: k, at: at, d: d, crab: crab };
   }
+  // onMap(cx, cy, hx, hy, step) → the field laid on the map itself (Sovereign 2026-12-06: the camera stays free and the
+  // waves keep their size against the map): from the crab (cx, cy) to its contested house (hx, hy), in canvas pixels of
+  // the current view, three to four hex steps long (a far house: its squad comes out toward it). The scale k follows the map's zoom, so a pinch or a pan moves
+  // and scales the fight with the floor. Pure; tested in wave_field_cases.
+  function onMap(cx, cy, hx, hy, step) {
+    var dx = hx - cx, dy = hy - cy, n = Math.sqrt(dx * dx + dy * dy), d = n > 1e-6 ? { x: dx / n, y: dy / n } : { x: 1, y: 0 };
+    var L = Math.min(Math.max(n, 3 * step), 4 * step), k = L / 920, sq = 0.62 + 0.28 * Math.abs(d.y);
+    var at = function (x, y) { var u = (x - 40) * k, v = (y - 300) * k * sq; return { x: cx + d.x * u - d.y * v, y: cy + d.y * u + d.x * v }; };
+    return { wide: Math.abs(d.x) >= Math.abs(d.y), k: k, at: at, d: d, crab: { x: cx, y: cy }, R: Math.max(1, 0.22 * step) };
+  }
   // aim(op, x, y) → the screen unit vector from the crab (x, y) to the contested hex named by op.lugar ('…:q,r'), or null.
   function aim(op, x, y) {
     var m = /:(-?\d+),(-?\d+)$/.exec(String(op.lugar || '')), MP = root.AtlasMapPainter, V = m && MP && MP.view && MP.view(); if (!V) { return null; }
@@ -45,20 +55,32 @@
     var c = C.coreografia(log, T, op.semilla, combate.gana);
     c.hits = log.length; var all = T[0].concat(T[1]), n0 = T[0].length, dead = {}, vt = 0, vel = 1, last = null, raf = 0, vivo = true, done = false, told = -1, quieto = !!op.quieto;
     c.momentos.forEach(function (m) { if (m.tipo === 'cae') { dead[m.lado ? n0 + m.i : m.i] = m.t; } });
-    var END = c.fin + 1600, shift = null, dir, dpr = Math.min(2, root.devicePixelRatio || 1);
+    var END = c.fin + 1600, shift = null, dpr = Math.min(2, root.devicePixelRatio || 1);
     cv.style.display = 'none'; surf.dataset.field = '1'; var box = cv.parentNode; if (box && box.classList) { box.classList.add('field'); } // the card shrinks to a HUD
     function view() { var v = root.AtlasOpenworldView && root.AtlasOpenworldView(); return v && v.redraw ? v : null; }
     function H() { var MP = root.AtlasMapPainter, V = MP && MP.view && MP.view(); return V && V.H; }
     function col(Hc, key) { return Hc.css(Hc.rgbOf(key)); }
-    // the camera: once crab_stage has zoomed on the crab, slide the map so the crab stands at the near end of the field
+    // the field on the floor, read again on every frame from the map's own view: pan, pinch and turn carry the fight with
+    // the map (Sovereign 2026-12-06). The camera is the visitor's: one gentle framing at the start, only when the crab or
+    // its house is out of sight, and it stops the moment the visitor moves the map.
     function camera(W, Hh) {
       var x = Number(surf.dataset.youx), y = Number(surf.dataset.youy); if (!surf.dataset.youx || !isFinite(x)) { return null; }
-      if (dir === undefined) { dir = aim(op, x, y); }
-      var P = place(W, Hh, x, y, dir);
-      if (!shift && !surf.dataset.look) { shift = { x0: Number(surf.dataset.panx) || 0, y0: Number(surf.dataset.pany) || 0, dx: Math.round(P.crab.x - x), dy: Math.round(P.crab.y - y), t: vt }; }
-      if (shift && (shift.dx || shift.dy)) {
-        var p = quieto ? 1 : Math.min(1, (vt - shift.t) / 700), e = 1 - Math.pow(1 - p, 3);
-        surf.dataset.panx = String(Math.round(shift.x0 + shift.dx * e)); surf.dataset.pany = String(Math.round(shift.y0 + shift.dy * e)); // a wider look than the crab's close-up: the whole fight in frame
+      var MP = root.AtlasMapPainter, V = MP && MP.view && MP.view(), m = /:(-?\d+),(-?\d+)$/.exec(String(op.lugar || '')); if (!V) { return null; }
+      var tp = function (q, r) { var h = V.P(q, r), p = V.turn(h.x, h.y); return { x: V.G.cx + p.x * V.G.k, y: V.G.cy + p.y * V.G.k }; };
+      var o = tp(0, 0), e1 = tp(1, 0), step = Math.max(4, Math.hypot(e1.x - o.x, e1.y - o.y)), house = m ? tp(+m[1], +m[2]) : { x: x + 3 * step, y: y };
+      var P = onMap(x, y, house.x, house.y, step); P.npc = Math.max(V.G.k, 0.5);
+      if (!shift && vt >= 600) { // after crab_stage's zoom (520 ms), so the framing reads the view the visitor will see
+        var out = function (q) { return q.x < W * 0.08 || q.x > W * 0.92 || q.y < Hh * 0.14 || q.y > Hh * 0.72; }, end = P.at(960, 300);
+        var bw = Math.abs(end.x - x) + 4 * P.R, bh = Math.abs(end.y - y) + 4 * P.R, z0 = Number(surf.dataset.zoom) || 1;
+        shift = out(P.crab) || out(end) ? { t: vt, z0: z0, z1: Math.max(1, Math.min(z0, z0 * Math.min(W * 0.84 / bw, Hh * 0.5 / bh))), last: null } : { off: true };
+      }
+      if (shift && !shift.off) { // one framing: zoom out only if the field does not fit, and bring its middle to the centre
+        var now = [surf.dataset.panx || '0', surf.dataset.pany || '0', surf.dataset.zoom || '1'].join(',');
+        if (shift.last && now !== shift.last) { shift.off = true; } else { // the visitor took the camera: it is theirs from here
+          var p = quieto ? 1 : Math.min(1, (vt - shift.t) / 700), e = 1 - Math.pow(1 - p, 3), mid = P.at(500, 300), f = quieto || p >= 1 ? 1 : 0.3;
+          var px = String(Math.round((Number(surf.dataset.panx) || 0) + (W / 2 - mid.x) * f)), py = String(Math.round((Number(surf.dataset.pany) || 0) + (Hh * 0.42 - mid.y) * f)), pz = String(shift.z0 + (shift.z1 - shift.z0) * e);
+          surf.dataset.panx = px; surf.dataset.pany = py; surf.dataset.zoom = pz; shift.last = [px, py, pz].join(','); if (p >= 1) { shift.off = true; }
+        }
       }
       return P;
     }
@@ -66,14 +88,14 @@
       var Hc = H(), O = root.AtlasOnda; if (!Hc || !O) { return; }
       var g = surf.getContext('2d'), W = surf.width, Hh = surf.height, P = camera(W, Hh); if (!P) { return; }
       var T0 = Hc.T, gold = col(Hc, T0.FRONT_DOOR['PROPUESTA.base']), violet = col(Hc, T0.FRONT_DOOR['FIRMADO.base']), paper = col(Hc, T0.NEUTRAL.paper), ink = col(Hc, T0.NEUTRAL.ink);
-      var k = P.k, R = Math.max(14 * dpr, Math.min(46 * k, Math.min(W, Hh) * 0.075)), march = c.fin - c.hits * c.ev, born = Math.min(1, vt / march);
+      var k = P.k, R = P.R, march = c.fin - c.hits * c.ev, born = Math.min(1, vt / march);
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
       // the battle stones of this fight (the choreography's obstacles): low Acho mounds on the floor
       c.mapa.rocas.forEach(function (r) { var p = P.at(r.x, r.y), a = r.r * k * 0.8, b = a * (P.wide ? 0.55 : 0.7); g.beginPath(); g.ellipse(p.x, p.y, a, b, 0, 0, TAU); g.globalAlpha = 0.16; g.fillStyle = ink; g.fill(); g.globalAlpha = 0.4; g.lineWidth = 1.5 * dpr; g.setLineDash([4 * dpr, 4 * dpr]); g.strokeStyle = ink; g.stroke(); g.setLineDash([]); });
       g.globalAlpha = 1;
       // the guardian at its base, and a breathing ring where the fight is: the contested ground
       var gb = P.at(c.mapa.bases[0].x + 40, c.mapa.bases[0].y);
-      if (root.AtlasMapFog && root.AtlasMapFog.npc) { root.AtlasMapFog.npc(g, gb.x, gb.y + Math.sin(vt * 0.004) * 3 * dpr, Math.min(R / 8, 2.2 * dpr), Hc); }
+      if (root.AtlasMapFog && root.AtlasMapFog.npc) { root.AtlasMapFog.npc(g, gb.x, gb.y + Math.sin(vt * 0.004) * 3 * dpr, P.npc, Hc); }
       // shots: a bolt crossing from hitter to target in the hitter's colour, a burst where it lands
       c.tiros.forEach(function (s) {
         var a = P.at(s.x0, s.y0), b = P.at(s.x1, s.y1), hue = s.lado ? gold : violet;
@@ -138,7 +160,7 @@
       para: function () { vivo = false; root.cancelAnimationFrame(raf); surf.removeEventListener('visitor:draw', paint); delete surf.dataset.field; var v = view(); if (v) { v.redraw(); } }
     };
   }
-  var api = { place: place, pose: pose, landed: landed, scene: scene };
+  var api = { place: place, onMap: onMap, pose: pose, landed: landed, scene: scene };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasWaveField = api;
 })(typeof window !== 'undefined' ? window : globalThis);

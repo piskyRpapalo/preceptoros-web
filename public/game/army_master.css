@@ -130,3 +130,11 @@ html.am #stage > #gestation#gestation { display: none !important; } /* no floati
   #voices[data-active-category=Army] #visitor-play.board .call .odds-all .odds { line-height: 1.2; }
   #voices[data-active-category=Army] #visitor-play.board .deck > #visitor-voice-star { grid-column: auto; }
 }
+
+/* Summon's numbers stay put (Sovereign 2026-12-06): on Summon the gestation comes after the call, so starting an egg
+   never pushes the purse and the summon buttons down; the visit's line keeps one line (the panel title already says
+   Army › Summon, the visit's name is read by screen readers only). */
+#voices[data-active-category=Army][data-am-tab=summon] > li.voice:not(:has(> #ap-workshop)) { display: flex; flex-direction: column; }
+#voices[data-active-category=Army][data-am-tab=summon] > li.voice > #am-gest { order: 2; margin: 8px 0 0; }
+#voices[data-active-category=Army][data-am-tab=summon] > li.voice > :is(#am-note, #am-desc) { order: 3; }
+#voices[data-active-category=Army][data-am-tab=summon] #visitor-play.board > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }

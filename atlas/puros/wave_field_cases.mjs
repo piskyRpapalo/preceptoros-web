@@ -73,6 +73,25 @@ test('the field points at the contested building, in every direction, and stays 
   });
 });
 
+test('on the map: the field runs from the crab to its house and scales with the map, never with the screen', () => {
+  for (let a = 0; a < 360; a += 30) {
+    const d = { x: Math.cos(a * Math.PI / 180), y: Math.sin(a * Math.PI / 180) }, step = 60, cx = 300, cy = 500;
+    const far = F.onMap(cx, cy, cx + d.x * 3.5 * step, cy + d.y * 3.5 * step, step);
+    const crab = far.at(40, 300), house = far.at(960, 300);
+    assert.ok(Math.hypot(crab.x - cx, crab.y - cy) < 1e-6, 'the crab\'s end stands on the crab');
+    assert.ok(Math.hypot(house.x - (cx + d.x * 3.5 * step), house.y - (cy + d.y * 3.5 * step)) < 1e-6, a + '°: the guardian\'s end stands on its house');
+    const away = F.onMap(cx, cy, cx + d.x * 8 * step, cy + d.y * 8 * step, step).at(960, 300);
+    assert.ok(Math.abs(Math.hypot(away.x - cx, away.y - cy) - 4 * step) < 1e-6 && ((away.x - cx) * d.x + (away.y - cy) * d.y) > 0, a + '°: a far house: four steps toward it');
+    // zoom ×2 (the map's step and the house's distance double): every point of the field doubles around the crab, the waves too
+    const z = F.onMap(cx, cy, cx + d.x * 7 * step, cy + d.y * 7 * step, 2 * step), p1 = far.at(500, 120), p2 = z.at(500, 120);
+    assert.ok(Math.abs((p2.x - cx) - 2 * (p1.x - cx)) < 1e-6 && Math.abs((p2.y - cy) - 2 * (p1.y - cy)) < 1e-6, a + '°: the field does not scale with the map');
+    assert.equal(z.R, 2 * far.R);
+  }
+  const near = F.onMap(0, 0, 10, 0, 60), m = near.at(960, 300);
+  assert.ok(Math.abs(m.x - 180) < 1e-6, 'a house next door still gets a field of three hex steps: ' + m.x);
+  assert.equal(F.onMap(0, 0, 190, 0, 60).R, F.onMap(0, 0, 230, 0, 60).R, 'sabotage guard: a wave\'s size depends on the map step, not on the field length');
+});
+
 test('sabotage: a field that lets the picture decide life is caught', () => {
   const f = fights[0], bad = { ...f.c, frames: f.c.frames.map((fr) => fr.map((v, i) => (i % 3 === 2 ? 99 : v))) };
   assert.notEqual(F.pose(bad, 0, bad.total).vida, F.pose(f.c, 0, f.c.total).vida);
