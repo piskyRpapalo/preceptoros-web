@@ -187,7 +187,7 @@
       try { audio = audio || (Ctx ? new Ctx() : null); } catch (e) { audio = null; }
       var got = await Promise.all([load('/game/crab_presence_client.js', 'AtlasCrabPresenceClient'), load('/game/crab_presence_acho.js', 'AtlasCrabPresenceAcho'), load('/game/acho_sonify.js', 'AtlasSonifyAcho'), load('/game/acho_math.js', 'AtlasAchoMath')]);
       if (ticket !== generation || (remote && !account)) { return; }
-      if (got[3]) { got.push(await load('/game/acho_score.js', 'AtlasAchoScore'), await load('/game/coop_beacon.js', 'AtlasCoopBeacon')); }
+      if (got[3]) { got.push(await load('/game/acho_score.js', 'AtlasAchoScore'), await load('/game/shared_world.js', 'AtlasSharedWorld'), await load('/game/coop_beacon.js', 'AtlasCoopBeacon')); }
       if (ticket !== generation || (remote && !account)) { return; }
       if (!got[0] || !got[1]) { stop('piece_not_loaded'); return; }
       w = walker();

@@ -246,7 +246,8 @@ test('A asks, B says yes, the authority lights the beacon ONCE and both read the
   assert.ok(enc.encode(JSON.stringify(va)).length < 1024);
   assert.equal(JSON.stringify(va).includes(w.a.key), false);
   // The crabs did not move, earned nothing and hold nothing: the state has no copper, no land, no grant.
-  assert.deepEqual(Object.keys(w.state).sort(), ['asks', 'events', 'lit', 'n', 'near', 'visits']);
+  assert.deepEqual(Object.keys(w.state).sort(), ['asks', 'events', 'lit', 'n', 'near', 'visits', 'world']); // WORLD-01 adds the shared map
+  assert.ok(!/[0-9a-f]{64}/.test(JSON.stringify(w.state.world)), 'the world holds a visitor key');
   assert.deepEqual(va.crabs.map((c) => [c.q, c.r]).sort(), [[-1, 0], [-2, 2]].sort());
 });
 test('sabotage: the beacon cannot be cheated', async () => {

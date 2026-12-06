@@ -6,6 +6,8 @@
 //   client.ask(id)     → signs one atlas.coop/1: asks that crab to light the beacon together
 //   client.yes(ask)    → signs one atlas.coop_si/1: says yes to an ask made to this crab
 //   client.look(around)→ the authority's view around a cell, as any other visitor may draw it
+//   client.deed(a, con) → signs one atlas.obra/1: a deed where the authority holds this crab (farol, piedra, reclamo, ayuda)
+//   client.world(radius)→ the shared map around this crab: lanterns, stones, claims and the hexes walked (WORLD-01)
 // The chain advances only when the authority accepts, so a refusal changes nothing. No clock, no randomness, no storage.
 (function (root) {
   'use strict';
@@ -47,6 +49,8 @@
       yes: function (ask) { return sign({ esquema: 'atlas.coop_si/1', peticion: ask, seq: 0, prev: '', clave_publica: key }); },
       step: function (dir) { return sign({ esquema: 'atlas.paso/1', dir: dir, seq: 0, prev: '', clave_publica: key }); },
       beat: function () { return sign({ esquema: 'atlas.presente/1', seq: 0, prev: '', clave_publica: key }); },
+      deed: function (accion, con) { return sign({ esquema: 'atlas.obra/1', accion: accion, con: con || '', seq: 0, prev: '', clave_publica: key }); },
+      world: function (radius) { return send('/world', { radius: radius, as: opened.id }); },
       resend: function () { return last ? send('/step', last) : Promise.resolve({ ok: false, cause: 'nothing_sent_yet' }); },
       forge: function (change) { return last ? send('/step', change(JSON.parse(JSON.stringify(last)))) : Promise.resolve({ ok: false, cause: 'nothing_sent_yet' }); },
       look: function (around) { return send('/view', around ? { q: around.q, r: around.r, radius: around.radius, as: opened.id } : null); } };

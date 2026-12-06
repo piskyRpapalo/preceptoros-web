@@ -65,7 +65,7 @@ export function authority({ law, cells = floor(), sabotage = '', tick_ms = 0, ho
       state = r.state;
       if (body.record.esquema === P.SCHEMA) { const id = state.visits[body.record.clave_publica].id; pending[id] = { id, at: r.at, t: performance.now(), dir: body.record.dir }; }
       const out = { ok: true, at: r.at };
-      if (r.ask) { out.ask = r.ask; } if (r.event) { out.event = r.event; lit.push({ id: r.event.id, t: performance.now(), served: {} }); } if (r.met) { out.met = r.met; }
+      if (r.deed) { out.deed = r.deed; } if (r.ask) { out.ask = r.ask; } if (r.event) { out.event = r.event; lit.push({ id: r.event.id, t: performance.now(), served: {} }); } if (r.met) { out.met = r.met; }
       return out;
     }
     if (path === '/view') {
@@ -75,6 +75,13 @@ export function authority({ law, cells = floor(), sabotage = '', tick_ms = 0, ho
       if (as && v.lit) { const L = lit.find((x) => x.id === v.lit); if (L && L.served[as] === undefined) { L.served[as] = Math.round((performance.now() - L.t) * 10) / 10; } }
       if (as) { v.crabs.forEach((c) => { const p = pending[c.id]; if (p && c.id !== as && c.q === p.at.q && c.r === p.at.r) { seen.push({ mover: c.id, by: as, dir: p.dir, at: p.at, ms: Math.round((performance.now() - p.t) * 10) / 10 }); delete pending[c.id]; } }); }
       return v;
+    }
+    if (path === '/world') { // WORLD-01: the shared map around a crab of this world, as any visitor may draw it
+      counts.world = (counts.world || 0) + 1; state = P.forget(state, tick, law);
+      const from = body && Object.values(state.visits).find((v) => v.id === body.as);
+      if (!body || !Number.isSafeInteger(body.radius) || body.radius < 0 || body.radius > 24) { return { ok: false, cause: 'visit_malformed' }; }
+      if (!from) { return { ok: false, cause: 'visit_unknown' }; }
+      return P.world(state, tick, law, { q: from.q, r: from.r, radius: body.radius });
     }
     return { ok: false, cause: 'route_unknown' };
   }

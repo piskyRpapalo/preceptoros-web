@@ -193,7 +193,9 @@
     }, true);
   }
   function guideAt(px, py) { var h = guideHit; return !!(h && px >= h.x0 && px <= h.x1 && py >= h.y0 && py <= h.y1); }
-  var api = { guideAt: guideAt, nearest: nearest, toward: toward, go: go, walking: function () { return !!going; }, clear: clear, hidden: hidden, won: won, npc: npc, tell: tell, draw: draw, spot: spot, askAt: askAt, profile: profile, CABIN: CABIN, OWN: OWN, STEP: STEP };
+  // share(q, r): a hex another crab walked, from the authority's shared map (shared_world.js, WORLD-01): the fog lifts there too.
+  function share(q, r) { if (Number.isSafeInteger(q) && Number.isSafeInteger(r)) { add(q, r, STEP); } }
+  var api = { share: share, guideAt: guideAt, nearest: nearest, toward: toward, go: go, walking: function () { return !!going; }, clear: clear, hidden: hidden, won: won, npc: npc, tell: tell, draw: draw, spot: spot, askAt: askAt, profile: profile, CABIN: CABIN, OWN: OWN, STEP: STEP };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasMapFog = api;
 })(typeof window !== 'undefined' ? window : globalThis);

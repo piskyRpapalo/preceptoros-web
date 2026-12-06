@@ -69,7 +69,7 @@
       else if (toMe) { say('Crab ' + short(toMe.from) + ' asks you to light the beacon together.'); }
       else if (mine) { say('You asked crab ' + short(mine.to) + ' · waiting for their yes.'); }
       else { say('Beacon · ' + where + (target ? '' : ' · it takes two crabs')); }
-      show(fx || isLit || !askB.hidden || !yesB.hidden || !!mine); // owner 2026-12-02: no idle message on the map; it appears with something to do
+      show(fx || isLit || !askB.hidden || !yesB.hidden || !!mine || !!(world && world.state().deeds.length)); // owner 2026-12-02: no idle message on the map; it appears with something to do (WORLD-01: the deeds are something to do)
     }
     // see(view, others, pos): the authority's view, already read by the presence line. Nothing is inferred beyond it.
     function see(view, others, pos) {
@@ -82,6 +82,7 @@
       var open = mine || toMe;
       if (!lit && open && (!req || req.score.id !== open.id)) { fx = null; req = play(S.asked(open, 'authority', beacon), false); run(); }
       if (!open && req) { req = null; o.redraw(); }
+      if (world) { world.see(view, others, pos); }
       draw();
     }
     function tag(g, t, x, y, dpr, H) {
@@ -94,6 +95,7 @@
     }
     // paint(g, V, dpr): projection only, called last by the shared-crabs layer so the fog never covers it.
     function paint(g, V, dpr) {
+      if (world) { world.paint(g, V, dpr); }
       var k = V.G.k, cell = V.world.cells.at[beacon.q + ',' + beacon.r], h0 = V.P(beacon.q, beacon.r), h1 = V.P(beacon.q + 1, beacon.r), p = V.turn(h0.x, h0.y), p1 = V.turn(h1.x, h1.y);
       var x = V.G.cx + p.x * k, y = V.G.cy + p.y * k - (cell ? V.height(cell) * V.HSTEP : 0) * k, u = Math.max(8 * dpr, Math.hypot(p1.x - p.x, p1.y - p.y) * k), ly = y - 1.1 * u;
       var L = sample(lit), X = sample(fx), R = sample(req), H = V.H, cyan = H.rgbOf(H.T.NEUTRAL.cyan), paper = H.rgbOf(H.T.NEUTRAL.paper), ink = H.css(H.rgbOf(H.T.NEUTRAL.ink));
@@ -116,8 +118,10 @@
       g.restore();
       o.surface.dataset.beacon = JSON.stringify({ id: L ? lit.score.id : null, lit: !!L, words: words, lamp: L ? L.lamp : 0, moving: !!(L && !L.done), x: Math.round(x), y: Math.round(y), light: [Math.round(x), Math.round(ly)], tag: at, cell: [beacon.q, beacon.r] });
     }
-    function stop() { if (frame) { win.cancelAnimationFrame(frame); frame = 0; } lit = fx = req = null; if (bar.parentNode) { bar.parentNode.removeChild(bar); } delete o.surface.dataset.beacon; }
-    return { see: see, paint: paint, stop: stop, state: function () { return { lit: lit ? lit.score.id : null, refusals: refusals, log: log.slice(), ask: !askB.hidden, yes: !yesB.hidden, text: text.textContent }; } };
+    function stop() { if (world) { world.stop(); } if (frame) { win.cancelAnimationFrame(frame); frame = 0; } lit = fx = req = null; if (bar.parentNode) { bar.parentNode.removeChild(bar); } delete o.surface.dataset.beacon; }
+    // The shared map (shared_world.js, WORLD-01) lives in this same bar: one place for what two crabs can do.
+    var world = root.AtlasSharedWorld ? root.AtlasSharedWorld.mount({ doc: doc, win: win, client: me, surface: o.surface, bar: bar, audio: o.audio, redraw: function () { o.redraw(); draw(); } }) : null;
+    return { see: see, paint: paint, stop: stop, world: world, state: function () { return { lit: lit ? lit.score.id : null, refusals: refusals, log: log.slice(), ask: !askB.hidden, yes: !yesB.hidden, text: text.textContent, world: world ? world.state() : null }; } };
   }
   var api = { mount: mount, short: short };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
