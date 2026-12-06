@@ -34,9 +34,11 @@
   // seal(key) → true when this building's seal is new in this visit.
   function seal(key) { if (!key || seals[key]) { return false; } seals[key] = 1; return true; }
   function reset() { seals = {}; }
+  // keys() → the houses sealed in this visit, in the order they were won (the story names the last guardian: silent_tide.js).
+  function keys() { return Object.keys(seals); }
   // sight() → extra hexes of sight per step, read by map_fog_layer.js.
   function sight() { return count() >= 1 ? SONAR : 0; }
-  var api = { hash: hash, challengeOf: challengeOf, met: met, abilities: abilities, line: line, count: count, seal: seal, reset: reset, sight: sight };
+  var api = { hash: hash, challengeOf: challengeOf, met: met, abilities: abilities, line: line, count: count, seal: seal, reset: reset, keys: keys, sight: sight };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasGuardianChallenges = api;
 })(typeof window !== 'undefined' ? window : globalThis);

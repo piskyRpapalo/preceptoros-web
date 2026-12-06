@@ -116,7 +116,7 @@
   }
 
   // 3.5D · one bitmap per (chunk, zoom bucket, angle, dpr), day + night; a frame only blits, plus crests and haze.
-  var cache = { scope: '', map: {}, bakes: 0, hits: 0 }, LIMIT_BMP = 14, LIT_LO = 0.84;
+  var cache = { scope: '', map: {}, bakes: 0, hits: 0, gen: 0 }, LIMIT_BMP = 14, LIT_LO = 0.84;
   function groupsOf(world) {
     if (world.groups) { return world.groups; }
     var by = {}, open = [], edge = [];
@@ -299,8 +299,8 @@
 
   function view() { return lastG && world ? { G: lastG, world: world, P: P, turn: turnOf(lastG), HSTEP: HSTEP, height: height, H: H() } : null; }
   var api = { view: view, markAt: function (px, py) { var v = view(); return LM && v ? LM.markAt(v.world, v.G, px, py, v) : null; }, frameOf: frameOf, cellsOf: cellsOf, orderAt: orderAt, floor: floor, floorBaked: floorBaked, hazeAt: hazeAt, bands: bands, start: start, draw: draw,
-    cacheStats: function () { return { mode: lastMode, bakes: cache.bakes, hits: cache.hits, size: Object.keys(cache.map).length, scope: cache.scope }; },
-    resetCache: function () { cache = { scope: '', map: {}, bakes: 0, hits: 0 }; }, setLive: function (on) { forceLive = on === true; }, setBake: function (on) { forceBake = on === true; },
+    cacheStats: function () { return { mode: lastMode, bakes: cache.bakes, hits: cache.hits, size: Object.keys(cache.map).length, scope: cache.scope, gen: cache.gen }; },
+    resetCache: function () { cache = { scope: '', map: {}, bakes: 0, hits: 0, gen: cache.gen + 1 }; }, setLive: function (on) { forceLive = on === true; }, setBake: function (on) { forceBake = on === true; },
     color: { rgbOf: rgbOf, mix: mix, shade: shade, css: css },
     world: function () { return world; }, describe: function () { return said; }, HSTEP: HSTEP };
   if (common) { module.exports = api; } else { root.AtlasMapPainter = api; }

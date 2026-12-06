@@ -138,3 +138,9 @@ html.am #stage > #gestation#gestation { display: none !important; } /* no floati
 #voices[data-active-category=Army][data-am-tab=summon] > li.voice > #am-gest { order: 2; margin: 8px 0 0; }
 #voices[data-active-category=Army][data-am-tab=summon] > li.voice > :is(#am-note, #am-desc) { order: 3; }
 #voices[data-active-category=Army][data-am-tab=summon] #visitor-play.board > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+
+/* The egg pill (army_master.js): pinned to the panel's foot on Summon while the gestation is out of sight. */
+#voices .am-pill { position: sticky; bottom: 8px; z-index: 3; order: 4; align-self: center; display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 8px auto 0; padding: 4px 14px 4px 6px; border-radius: 999px; border: 2px solid var(--bh-line); background: var(--bh-paper); color: var(--bh-ink); font: 800 .88rem/1.2 ui-rounded, system-ui, sans-serif; box-shadow: 0 4px 12px color-mix(in srgb, var(--bh-ink) 35%, transparent); }
+#voices .am-pill svg { width: 28px; height: 28px; flex: none; }
+#voices .am-pill path { fill: var(--bh-paper); stroke: var(--bh-line); stroke-width: 1.6; }
+#voices .am-pill[hidden], #voices:not([data-am-tab=summon]) .am-pill { display: none; }

@@ -27,7 +27,7 @@ test('the first note is the Sonar the rules already teach: the story claims no a
 
 test('every guardian house has a family; a house key always names the same guardian', () => {
   for (const id of ['tower', 'doctor', 'customs', 'workshop', 'agora', 'coliseum', 'choir', 'hostel', 'visitor-house']) {
-    const a = T.guardian(id, 'b:' + id + ':3,-2'); assert.ok(a && a.name && a.quirk, id);
+    const a = T.guardian(id, 'b:' + id + ':3,-2'); assert.ok(a && a.name && a.quirk && /note/.test(a.yields), id + ': a name, a quirk and the words it yields its note with');
     assert.deepEqual(a, T.guardian(id, 'b:' + id + ':3,-2'));
   }
   assert.equal(T.guardian('lighthouse', 'b:lighthouse:0,0'), null);

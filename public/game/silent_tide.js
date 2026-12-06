@@ -29,15 +29,15 @@
   // The guardians by house, one family each; a house's own guardian takes a family member by its key (the same for
   // every visitor). Names and quirks are story only: the challenge and the fight stay guardian_challenges.js' rules.
   var KIN = {
-    tower: ['Lamplighter Wick', 'polishes the dark lantern every hour, just in case'],
-    doctor: ['Doctor Pinchwell', 'takes your pulse before the duel, and again after'],
-    customs: ['Clerk Barnacle', 'stamps everything twice, even you'],
-    workshop: ['Smith Coppertoe', 'hums off-key while hammering; the wrong note is the one he lost'],
-    agora: ['Speaker Dulse', 'answers every question with a better question'],
-    coliseum: ['Captain Ringtail', 'salutes before every round, and after losing one'],
-    choir: ['Madame Conch', 'hears a wrong note from three hexes away'],
-    hostel: ['Innkeeper Mossback', 'never wakes a sleeping guest, so fights in slippers'],
-    'visitor-house': ['Granny Kelp', 'knits nets out of fog; the fog around her cottage is hers']
+    tower: ['Lamplighter Wick', 'polishes the dark lantern every hour, just in case', 'The lantern is still dark, but you carry a spark. Take the note.'],
+    doctor: ['Doctor Pinchwell', 'takes your pulse before the duel, and again after', 'Pulse steady, claws steady. The note is yours, doctor\'s orders.'],
+    customs: ['Clerk Barnacle', 'stamps everything twice, even you', 'Stamped. Stamped again. The note may pass.'],
+    workshop: ['Smith Coppertoe', 'hums off-key while hammering; the wrong note is the one he lost', 'There it is, the note I lost! Ring it louder than I ever could.'],
+    agora: ['Speaker Dulse', 'answers every question with a better question', 'If I give you the note, will you ask me a better question? Take it.'],
+    coliseum: ['Captain Ringtail', 'salutes before every round, and after losing one', 'Salute! A clean fight. The note marches with you.'],
+    choir: ['Madame Conch', 'hears a wrong note from three hexes away', 'Fine. Take the note. It was a little flat anyway.'],
+    hostel: ['Innkeeper Mossback', 'never wakes a sleeping guest, so fights in slippers', 'Shh, the guests are asleep. Here is the note, quietly.'],
+    'visitor-house': ['Granny Kelp', 'knits nets out of fog; the fog around her cottage is hers', 'My fog is thinner now, dear. Keep the note warm.']
   };
   var OF = ['', ' the Younger', ' of the North Reef', ' of the Kelp Rows', ' the Second', ' of the Low Tide', ' the Quiet', ' of the Far Shoals'];
   function hash(key) { var h = 2166136261; key = String(key || ''); for (var i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
@@ -46,7 +46,7 @@
   // Pure: toNext(seals) → the seals still missing to hear the next act, or 0 after the last one.
   function toNext(n) { var a = actOf(n), nx = ACTS[a + 1]; return nx ? nx.at - n : 0; }
   // Pure: guardian(id, key) → { name, quirk } for the guardian of that house, or null for a house with no family.
-  function guardian(id, key) { var k = KIN[id]; return k ? { name: k[0] + OF[hash(key) % OF.length], quirk: k[1] } : null; }
+  function guardian(id, key) { var k = KIN[id]; return k ? { name: k[0] + OF[hash(key) % OF.length], quirk: k[1], yields: k[2] } : null; }
   // Pure: lights(seals) → which Capital houses the story lights on the map.
   function lights(n) { return { lab: n >= 3, babel: n >= 5 }; }
   // Pure: state(seals) → the one line every channel says (talk, #tide-state, data-tide).
@@ -93,7 +93,11 @@
     var n = seals(), a = actOf(n), was = actOf(last), sf = doc.getElementById('surface');
     if (sf) { sf.dataset.tide = 'act' + a; }
     if (said) { said.textContent = state(n); }
-    if (a > was) { remember(a); talk(ACTS[a].name + ' · ' + ACTS[a].lines[0], TITLE); }
+    // A seal won: the guardian of the house in hand gives up its note in its own words, and a new act follows in the same line.
+    var GC = root.AtlasGuardianChallenges, won = n > last && GC && GC.keys ? GC.keys()[n - 1] : '', id = /^b:(.+):-?\d+,-?\d+$/.exec(won || ''), who = id && guardian(id[1], won);
+    if (a > was) { remember(a); }
+    if (who) { talk('«' + who.yields + '»' + (a > was ? ' · ' + ACTS[a].name + ' · ' + ACTS[a].lines[0] : ''), who.name); }
+    else if (a > was) { talk(ACTS[a].name + ' · ' + ACTS[a].lines[0], TITLE); }
     else if (n === 0 && last > 0) { talk('The Undertow takes the notes back to the deep: every visit is a new tide.', 'The Undertow'); }
     last = n; if (box && !box.closest('[hidden]')) { fill(); }
   }
