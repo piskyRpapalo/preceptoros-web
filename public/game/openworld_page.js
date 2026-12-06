@@ -21,7 +21,7 @@
   // IC7-S4 (D11): the looks of the fixture's nodes; Doggee is the flat look. The live state carries its own looks.
   var FIXTURE_LOOKS = { 'doggee-a': 'flat', 'doggee-b': 'flat' }, colony_looks = {}, colony_seals = {}, colony_pending = {}, colony_mana = {};
   var frases_el = doc.getElementById('frases');
-  // TA-4 (D13-D16): the terminal, the anchor and the joystick live in colony_controls.js; the page passes its state in.
+  // TA-4: terminal, anchor and joystick live in colony_controls.js; the page passes its state in.
   var CC = raiz.AtlasColonyControls;
   var CCT = CC ? CC.attach({ doc: doc, win: raiz, capitalOnly: capitalOnly, colony: function () { return colonia; }, looks: function () { return colony_looks; }, seals: function () { return colony_seals; }, redraw: function () { draw(); renderFrases(); }, stepped: function () { var vb = doc.getElementById('visitor-play'); if (vb) { vb.dispatchEvent(new CustomEvent('visitor:advance')); } }, walk: function () { walkLoop(); }, entered: function (node) { var W = raiz.AtlasInvocacionViva; if (W) { W.tunnel(function () { enterBuilding(node); }); } else { enterBuilding(node); } } }) : null;
   // P5a: the view hitl_walkers.js reads on every visitor:draw (the «?» and the walkers).
@@ -33,7 +33,7 @@
     if (v !== viewSeen) { viewSeen = v; draw(); }
   }
   if (ZOOM) { surface.style.touchAction = 'none'; }
-  // A11Y: zoom and turn without floating buttons. The two map joysticks (map_view_joystick.js) and the keys + - 0 Q E drive them; the view is spoken by aria-live.
+  // A11Y: zoom and turn by the map joysticks (map_view_joystick.js) and the keys + - 0 Q E; aria-live speaks the view.
   if (ZOOM) {
     var zoomSay = doc.createElement('p');
     zoomSay.id = 'zoom-state'; zoomSay.setAttribute('aria-live', 'polite');
@@ -65,9 +65,9 @@
     if (!surface || !B || !P || !raiz.AtlasAchoLetters) { return; }
     var position = CCT && CCT.walker(), location = doc.getElementById('map-h');
     if (location) { raiz.AtlasPlaceName.mark(location, position); }
-    var width = surface.clientWidth || 320, height = surface.clientHeight || 200;
-    var dpr = Math.min(2, raiz.devicePixelRatio || 1);
-    surface.width = Math.round(width * dpr); surface.height = Math.round(height * dpr);
+    var z = raiz.AtlasSurfaceCss || { w: surface.clientWidth || 320, h: surface.clientHeight || 200 }, width = z.w, height = z.h; // map_zoom.js
+    var dpr = Math.min(2, raiz.devicePixelRatio || 1), pw = Math.round(width * dpr), ph = Math.round(height * dpr), g0 = surface.width === pw && surface.height === ph && surface.getContext('2d');
+    if (g0 && g0.reset) { g0.reset(); } else { surface.width = pw; surface.height = ph; } // same size: reset
     if (colonia && CP && alone) { // 2026-11-09: the world is the map; a LIVE colony never hides the crab
       try { CP.draw(surface, colonia, entrada.t, quieto, colony_looks, colony_seals, CCT ? CCT.walker() : null, colony_mana, true); visitorLayer(); return; }
       catch (e) { colonia_error = e.message || 'the colony is refused'; }
@@ -144,7 +144,7 @@
       nodes: nodes.filter(function (n) { return n && (n.id === 'hexelion' || n.id === 'second'); })
     };
     if (!entrada.nodes.some(function (n) { return n.id === selected; })) { selected = ''; }
-    // IC7-S3 (D7): the colony comes only from openworld_state.js; a node is drawn only when it is alive and sealed LIVE.
+    // IC7-S3: the colony comes only from openworld_state.js; a node is drawn only alive and sealed LIVE.
     if (colonia_fuente !== 'fixture') try {
       colonia_error = '';
       var estado = raiz.AtlasOpenworldState.leer(data);
@@ -186,11 +186,10 @@
     var r = surface.getBoundingClientRect();
     var px = (e.clientX - r.left) * (surface.width / r.width), py = (e.clientY - r.top) * (surface.height / r.height);
     var id = null; // Legacy node illustrations are not visible on the floor-only surface.
-    // Tap-to-step (compact terminal, 2026-11-02, the pad retired): a tap off any node, with free walk on, steps the crab
+    // Tap-to-step (2026-11-02): a tap off any node, with free walk on, steps the crab
     // one cell toward the tap: the nearest of the six hex directions by screen angle, same names as the arrow keys.
     if (!id && CCT.step && surface.dataset.youx) {
-      // The tap vector goes back to the ground through the exact inverse camera (tilt included), and the step is the
-      // neighbour nearest that direction: the step lands on the cell under the finger (BEAUTY03, map_chunks.dirOf).
+      // The tap goes back to the ground by the exact inverse camera; the step lands under the finger (BEAUTY03, map_chunks.dirOf).
       var MC = raiz.AtlasMapChunks, dir = MC && MC.dirOf(px - Number(surface.dataset.youx), py - Number(surface.dataset.youy), Number(surface.dataset.angle) || 0, CP.SQUASH || 1, surface.dataset.tilt);
       if (CCT.step(dir)) { draw(); renderFrases(); return; }
     }
@@ -198,7 +197,7 @@
     if (CCT.walkTo(id)) { walkLoop(); }
   });
 
-  // 3.5D: hover (pointer) or keyboard focus on the map marks one node «hot»; its building breathes higher. Render only.
+  // 3.5D: hover or keyboard focus marks one node «hot»; its building breathes higher. Render only.
   function setHot(id) { id = id || ''; if ((surface.dataset.hot || '') !== id) { surface.dataset.hot = id; draw(); } }
   if (surface) {
     surface.addEventListener('pointermove', function (e) {
@@ -213,7 +212,7 @@
   // The cycle: a fixed step of t per second, unless reduced motion is on. The palette is a function of t alone.
   function cycle() { if (quieto) { return; } entrada.t += 1; draw(); renderFrases(); }
 
-  // The sound is the selected frame's own (docs/acho-language.md, sound and h). An AudioContext is made only on the click.
+  // The sound is the selected frame's own (docs/acho-language.md); an AudioContext only on the click.
   var listen = doc.getElementById('listen'), listenState = doc.getElementById('listen-state');
   // The sound module is on demand: it loads on the first click, never on page load.
   function loadSound(then) {
@@ -280,7 +279,7 @@
     var sc = doc.createElement('script'); sc.src = '/game/building_chat.js'; sc.onload = go; sc.onerror = function () { line('', 'NO_DATA · not_loaded'); }; doc.head.appendChild(sc);
   }
   render();
-  // P4: the baked floor loads by neighbourhood; its text equivalent goes to #floor-state, then the map redraws on it.
+  // P4: the baked floor loads by neighbourhood; its text goes to #floor-state, then the map redraws.
   if (raiz.AtlasMapPainter) { raiz.AtlasMapPainter.start(function (s, d) { doc.getElementById('floor-state').textContent = s; doc.getElementById('floor-tech').textContent = d; draw(); }); }
   raiz.addEventListener('resize', draw);
   if (!quieto) { raiz.setInterval(cycle, 1000); }

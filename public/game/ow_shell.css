@@ -146,7 +146,7 @@ html.bh.sh :is(#map-communication,#gamepad) .ag-halo{display:none!important}
    not a box among the others; the building's name is the panel's main title, centred between Back and Close. */
 html.bh.sh:not([data-acho=light]) #building-sheet{isolation:isolate}
 html.bh.sh:not([data-acho=light]) #building-sheet .bs-scene{position:absolute!important;inset:0 0 auto 0;height:100%!important;margin:0!important;border:0!important;border-radius:14px!important;opacity:.24;z-index:-1;pointer-events:none}
-html.bh.sh:not([data-acho=light]) #building-sheet :is(.bs-skin,.bs-live>*,#bs-goal,#bs-preview){border:1px solid var(--hf-f)!important;border-radius:10px!important;background:rgba(5,8,18,.62)!important;color:var(--hf-p)!important;box-shadow:none!important;padding:8px 10px!important}
+html.bh.sh:not([data-acho=light]) #building-sheet :is(.bs-skin,.bs-live>*,#bs-goal,#bs-guardian,#bs-preview){border:1px solid var(--hf-f)!important;border-radius:10px!important;background:rgba(5,8,18,.62)!important;color:var(--hf-p)!important;box-shadow:none!important;padding:8px 10px!important}
 html.bh.sh:not([data-acho=light]) #building-sheet .bs-bar{display:flex;align-items:center;gap:8px}
 html.bh.sh:not([data-acho=light]) #building-sheet .bs-bar h2{flex:1 1 auto;margin:0;text-align:center;font:700 .95rem/1.2 system-ui,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;color:var(--hf-p)!important}
 html.bh.sh:not([data-acho=light]) #building-sheet #bs-challenge{margin-top:8px!important}
@@ -157,3 +157,14 @@ html.bh.sh:not([data-acho=light]) #map>#stage{flex:1 1 auto}
 html.bh.sh:not([data-acho=light]) #map>#gamepad{position:absolute!important;left:8px!important;right:8px!important;bottom:max(8px,env(safe-area-inset-bottom,0px))!important;margin:0 auto!important;z-index:5;background:transparent!important;border-color:transparent!important;box-shadow:none!important;pointer-events:none}
 html.bh.sh:not([data-acho=light]) #map>#gamepad>*{pointer-events:auto}
 html.bh.sh:not([data-acho=light]) #map>#gamepad :is(#view-joystick,#character-joystick)::after{text-shadow:0 1px 2px rgb(3,12,22),0 0 6px rgb(3,12,22)}
+
+/* The Silent Tide (silent_tide.js, 2026-12-06): the chapter in Lore, an act not reached yet dimmed but readable. */
+html.bh.sh #tide-lore h3{margin:0;font:900 1.15rem/1.2 ui-rounded,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+html.bh.sh #tide-lore .tide-ch{margin:2px 0 8px;opacity:.86;font-weight:700}
+html.bh.sh #tide-lore .tide-act{margin:8px 0;padding:8px 10px;border:1px solid rgb(0,210,255,.35);border-radius:12px}
+html.bh.sh #tide-lore .tide-act h4{margin:0 0 4px;font:800 1rem/1.25 ui-rounded,system-ui,sans-serif}
+html.bh.sh #tide-lore .tide-act[data-open=false]{opacity:.78;border-style:dashed}
+html.bh.sh #tide-lore .tide-under{font-style:italic;color:rgb(170,232,238)}
+html.bh.sh #tide-lore #tide-watch{width:100%;min-height:44px;margin-top:6px}
+/* The duel's controls sit above the clear pad (2026-12-06): the pad floats on the map's lower edge, the replay row over it. */
+html.bh.sh #stage > dialog.on-map.duel{bottom:calc(max(8px,env(safe-area-inset-bottom,0px)) + 92px)!important}

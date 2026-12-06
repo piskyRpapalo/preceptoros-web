@@ -78,6 +78,7 @@ jobs:
             node --test atlas/puros/capital_walk_cases.mjs
             node --test atlas/puros/capital_art_cases.mjs
             node --test atlas/puros/guardian_challenges_cases.mjs
+            node --test atlas/puros/silent_tide_cases.mjs
             node --test atlas/puros/reef_edge_cases.mjs
             node --test atlas/puros/interior_scene_cases.mjs
             node --test atlas/puros/node_page_cases.mjs

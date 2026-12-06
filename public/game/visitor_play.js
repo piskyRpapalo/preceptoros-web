@@ -109,7 +109,7 @@
     var hint = doc.createElement('p'); hint.id = 'visitor-step'; hint.className = 'walk-hint'; hint.textContent = 'Walk your crab: every hex is one step.'; controls.append(hint);
     Object.keys(root.AtlasGacha.TCS).forEach(function (tc) {
       var cost = root.AtlasGacha.TCS[tc].coste, odds = root.AtlasGacha.odds(tc);
-      line(tc + ' · ' + cost.cobre + ' copper / ' + cost.luz + ' light · odds per thousand: ' + root.AtlasGacha.RAREZAS.map(function (r, i) { return r + ' ' + odds[i]; }).join(', '));
+      line(tc + ' · ' + cost.cobre + ' copper / ' + cost.luz + ' light · odds per thousand: ' + root.AtlasGacha.RAREZAS.map(function (r, i) { return (['Normal', 'Magic', 'Rare', 'Leviathan'][i] || r) + ' ' + odds[i]; }).join(', '));
       // Human labels (Doogee review, 2026-11-02): the place of the tier from the house's own patrol table, its cost, and what is
       // missing said in words when the button is off — never colour alone. The ids stay visitor-summon-tc1..4.
       var lack = [cost.cobre - s.copper > 0 ? (cost.cobre - s.copper) + ' more copper' : '', cost.luz - s.light > 0 ? (cost.luz - s.light) + ' more light' : ''].filter(Boolean);

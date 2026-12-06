@@ -141,6 +141,16 @@
   // G1: the full-screen map lives in its own file, asked for once the map tools exist (the page HTML stays at its ceiling).
   var d = raiz.document;
   if (d && d.getElementById && d.getElementById('surface')) {
+    // The map's CSS size for the painters (openworld_page.js, map_aura.js, map_chunks.js), read by a ResizeObserver where
+    // layout is clean, never on every frame where a read forces layout; a new size draws the map again.
+    var sf = d.getElementById('surface');
+    if (raiz.ResizeObserver) {
+      new raiz.ResizeObserver(function () {
+        var was = raiz.AtlasSurfaceCss, now = { w: sf.clientWidth || 320, h: sf.clientHeight || 200 }; raiz.AtlasSurfaceCss = now;
+        var ow = was && (was.w !== now.w || was.h !== now.h) && raiz.AtlasOpenworldView && raiz.AtlasOpenworldView();
+        if (ow && ow.redraw) { ow.redraw(); }
+      }).observe(sf);
+    }
     var ancho = function () {
       if (raiz.AtlasMapWide || !d.getElementById('zoom-controls')) { return; }
       var s = d.createElement('script'); s.src = '/game/map_wide.js'; d.head.appendChild(s);

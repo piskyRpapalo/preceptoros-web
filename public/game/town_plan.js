@@ -196,13 +196,14 @@
   }
   // soft(pts): each point of a closed outline moved to the mean of itself and its two neighbours on each side.
   function soft(pts) { var n = pts.length; return pts.map(function (p, i) { var x = 0, y = 0; for (var k = -2; k <= 2; k++) { var q = pts[(i + k + n) % n]; x += q[0]; y += q[1]; } return [x / 5, y / 5]; }); }
+  var EDGES = null; // the territory's outline never changes: computed once
   function wall(g, P, H, step) {
     var ink = H.css(H.rgbOf(H.T.NEUTRAL.ink)), m = function (a, b, c) { return [(a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3]; };
     var S = root.AtlasMapSea && root.AtlasMapSea.now(), reef = S && S.reef; // underwater: a reef edge, glow under a fine line (map_sea.js)
     g.save(); g.strokeStyle = reef ? H.css(reef) : ink; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
     // Lanternsea v2: one soft reef line, not a sawtooth. The hex-edge points, in turn around the centre, eased over their neighbours.
     var o = P(0, 0), pts = [];
-    edges(TERR).forEach(function (e) { var A = P(e[0][0], e[0][1]), B = P(e[1][0], e[1][1]); pts.push(m(A, B, P(e[2][0], e[2][1])), m(A, B, P(e[3][0], e[3][1]))); });
+    (EDGES || (EDGES = edges(TERR))).forEach(function (e) { var A = P(e[0][0], e[0][1]), B = P(e[1][0], e[1][1]); pts.push(m(A, B, P(e[2][0], e[2][1])), m(A, B, P(e[3][0], e[3][1]))); });
     pts.sort(function (a, b) { return Math.atan2(a[1] - o.y, a[0] - o.x) - Math.atan2(b[1] - o.y, b[0] - o.x); });
     pts = soft(soft(pts)); var n = pts.length, mid = function (i) { var a = pts[i % n], b = pts[(i + 1) % n]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
     var s0 = mid(0); g.moveTo(s0[0], s0[1]); for (var i = 1; i <= n; i++) { var c = pts[i % n], d = mid(i); g.quadraticCurveTo(c[0], c[1], d[0], d[1]); } g.closePath();
