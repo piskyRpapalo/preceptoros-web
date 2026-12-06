@@ -41,6 +41,12 @@ test('the short: five scenes in twenty seconds, a still frame inside each scene'
   assert.equal(S.sceneAt(0), 0); assert.equal(S.sceneAt(19999), 4); assert.equal(S.sceneAt(99999), 4);
 });
 
+test('the short is heard as well as seen: every scene has its sound, all inside the twenty seconds', () => {
+  const n = S.score();
+  assert.ok(n.every(([hz, t, len, g]) => hz > 20 && hz < 5000 && t >= 0 && t + len <= S.LEN / 1000 && g > 0 && g <= 0.25), 'a note out of range');
+  S.SCENES.forEach((sc, i) => { const a = i ? S.SCENES[i - 1].to / 1000 : 0; assert.ok(n.some(([, t]) => t >= a && t < sc.to / 1000), 'scene ' + i + ' is silent'); });
+});
+
 test('served in English, no clock in the story, no forbidden word (red when sabotaged)', () => {
   const law = (src) => {
     const bad = [];
