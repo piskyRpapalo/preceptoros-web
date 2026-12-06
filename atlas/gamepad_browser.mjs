@@ -1,7 +1,7 @@
 // Gamepad (Sovereign, 2026-11-07), proved in a real browser on /openworld/ at the mini app window (420×642) and at a
 // phone (360×740). Laws:
 // - two pieces only (owner 2026-12-02: the place line is for screen readers and ?debug=1 only): the map (the preceptor speaks from a bubble on it,
-//   commission «the crab alive» 2026-11-08) and one gamepad at the bottom; the map still takes at least half the window;
+//   commission «the crab alive» 2026-11-08) and one clear gamepad floating on its lower edge (Sovereign 2026-12-05); the map still takes at least half the window;
 // - the gamepad holds the pan stick (left), the account buttons (middle) and the character stick, off (right):
 //   NO_DATA with cause character_not_born, never a fake move;
 // - every control is at least 44 px and carries its Acho spectrum (a floor colour); no horizontal overflow;
@@ -86,9 +86,10 @@ async function main() {
     const m = JSON.parse(await ev(MEDIR)); medidas[n] = m;
     ok(m.pad, n + ': the gamepad is not on the page');
     if (!m.pad) { continue; }
-    ok(m.kids.join(',') === 'stage,gamepad', n + ': the map is not two pieces (map with the bubble, gamepad): ' + m.kids.join(','));
+    // Sovereign 2026-12-05: the gamepad is clear and floats on the map's lower edge, so the map is the one piece in the flow.
+    ok(m.kids.join(',') === 'stage', n + ': the map is not one piece under a floating gamepad: ' + m.kids.join(','));
     ok(m.topOnly && m.top.h <= 1 && m.top.w <= 1 && /\S/.test(m.place), n + ': owner 2026-12-02: the place line leaves the view but stays for screen readers: ' + JSON.stringify([m.topOnly, m.h1, m.place]));
-    ok(m.top.b <= m.stage.t && m.stage.b <= m.gp.t && m.gp.b <= m.alto, n + ': the pieces are not stacked top, map, gamepad inside the window');
+    ok(m.top.b <= m.stage.t && m.gp.t >= m.stage.t + m.stage.h / 2 && m.gp.b <= m.stage.b + 1 && m.gp.b <= m.alto, n + ': the gamepad does not float on the lower edge of the map inside the window');
     ok(m.stage.h >= m.alto * 0.5, n + ': the map does not take the space: ' + m.stage.h + ' of ' + m.alto);
     ok(m.order, n + ': the gamepad is not pan stick, buttons, character stick');
     // Human Experience (Mesa #62, 2026-11-30): seven words on top in the approved order, the last one the Players/Nodes
