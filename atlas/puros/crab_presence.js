@@ -26,7 +26,20 @@
   // when both stand within law.coop_radius of it, both are LIVE, and the yes arrives within law.coop_wait ticks.
   var ASK = 'atlas.coop/1', ASK_FIELDS = 'accion|clave_publica|con|esquema|prev|seq';
   var YES = 'atlas.coop_si/1', YES_FIELDS = 'clave_publica|esquema|peticion|prev|seq';
-  var SHAPES = {}; SHAPES[SCHEMA] = FIELDS; SHAPES[BEAT] = BEAT_FIELDS; SHAPES[ASK] = ASK_FIELDS; SHAPES[YES] = YES_FIELDS;
+  // WORLD-01 · the crabs change the map together (owner 2026-12-06: «que los cangrejos interactúen y modifiquen el mapa»).
+  //   atlas.obra/1 { accion, con }   a deed, always at the cell where the AUTHORITY holds the crab (never a cell it names):
+  //     farol    light a lantern there; it burns law.farol_ticks for every visitor, then goes out
+  //     piedra   lay a stone there, or add to the one already there (anyone may repair it), up to law.piedra_max;
+  //              a stone loses one point every law.piedra_wear ticks since its last repair, and is gone at zero
+  //     reclamo  claim that hex while the crab is here: one claim per crab, gone with the crab. No land, no copper
+  //     ayuda    help a LIVE crab within law.meet_radius (con = its id): that crab's next deed counts double while
+  //              law.help_window ticks last
+  //   and every hex an accepted step reaches is remembered (law.seen_max, oldest first out): the fog lifts there for all.
+  // A deed is signed on the same chain as steps; law.deed_gap ticks between two deeds of one crab; at most
+  // law.marks_max marks in the world. A law that does not name these keys has no shared world: deeds are refused.
+  var DEED = 'atlas.obra/1', DEED_FIELDS = 'accion|clave_publica|con|esquema|prev|seq', DEEDS = { farol: 1, piedra: 1, reclamo: 1, ayuda: 1 };
+  var WORLD_LAW = ['farol_ticks', 'piedra_max', 'piedra_wear', 'deed_gap', 'help_window', 'seen_max', 'marks_max'];
+  var SHAPES = {}; SHAPES[SCHEMA] = FIELDS; SHAPES[BEAT] = BEAT_FIELDS; SHAPES[ASK] = ASK_FIELDS; SHAPES[YES] = YES_FIELDS; SHAPES[DEED] = DEED_FIELDS;
   var CRAB = /^crab-[0-9a-f]{8}$/, ASKID = /^ask-[0-9a-f]{8}$/, KEPT = 3; // events kept for the views
   var KEY = /^[0-9a-f]{64}$/, SIG = /^ed25519:[0-9a-f]{128}$/;
 
@@ -37,13 +50,21 @@
   function lawOk(l) {
     return !!l && [l.stale_after, l.gone_after, l.max_visits].every(function (n) { return Number.isSafeInteger(n) && n > 0; }) && l.gone_after > l.stale_after &&
       (l.beat_gap === undefined || (Number.isSafeInteger(l.beat_gap) && l.beat_gap >= 0)) &&
-      ['meet_radius', 'coop_radius', 'coop_wait'].every(function (k) { return l[k] === undefined || (Number.isSafeInteger(l[k]) && l[k] >= 0); });
+      ['meet_radius', 'coop_radius', 'coop_wait'].concat(WORLD_LAW).every(function (k) { return l[k] === undefined || (Number.isSafeInteger(l[k]) && l[k] >= 0); });
   }
   function need(law) { if (!lawOk(law)) { throw new Error('crab_presence: law_not_signed'); } }
+  function worldLaw(law) { return WORLD_LAW.every(function (k) { return law[k] !== undefined; }) && law.piedra_wear > 0 && law.piedra_max > 0; }
 
-  function empty() { return { visits: {}, events: [], near: {}, asks: {}, lit: null, n: 0 }; }
+  function blank() { return { lamps: {}, stones: {}, claims: {}, seen: [], helped: {}, last: {} }; }
+  function empty() { return { visits: {}, events: [], near: {}, asks: {}, lit: null, n: 0, world: blank() }; }
+  function copyWorld(w) {
+    var out = blank(); if (!w) { return out; }
+    ['lamps', 'stones', 'claims'].forEach(function (k) { Object.keys(w[k] || {}).forEach(function (c) { out[k][c] = Object.assign({}, w[k][c]); }); });
+    out.seen = (w.seen || []).slice(); out.helped = Object.assign({}, w.helped); out.last = Object.assign({}, w.last);
+    return out;
+  }
   function copy(state) {
-    var out = { visits: {}, events: (state.events || []).slice(), near: Object.assign({}, state['near']), asks: Object.assign({}, state.asks), lit: state.lit || null, n: state.n || 0 };
+    var out = { visits: {}, events: (state.events || []).slice(), near: Object.assign({}, state['near']), asks: Object.assign({}, state.asks), lit: state.lit || null, n: state.n || 0, world: copyWorld(state.world) };
     Object.keys(state.visits).forEach(function (k) { var v = state.visits[k]; out.visits[k] = { q: v.q, r: v.r, seq: v.seq, last: v.last, seen: v.seen, id: v.id, beat: v.beat }; });
     return out;
   }
@@ -57,6 +78,15 @@
     var alive = {}; Object.keys(out.visits).forEach(function (k) { alive[out.visits[k].id] = 1; });
     Object.keys(out.asks).forEach(function (id) { var a = out.asks[id]; if (!alive[a.from] || !alive[a.to] || (law.coop_wait !== undefined && tick - a.tick > law.coop_wait)) { delete out.asks[id]; } });
     Object.keys(out['near']).forEach(function (pair) { var w = pair.split('+'); if (!alive[w[0]] || !alive[w[1]]) { delete out['near'][pair]; } });
+    // The world keeps what it was given while its law holds: lanterns burn out, stones wear, a claim leaves with its crab.
+    var W = out.world;
+    if (worldLaw(law)) {
+      Object.keys(W.lamps).forEach(function (c) { if (tick >= W.lamps[c].until) { delete W.lamps[c]; } });
+      Object.keys(W.stones).forEach(function (c) { if (hp(W.stones[c], tick, law) <= 0) { delete W.stones[c]; } });
+      Object.keys(W.helped).forEach(function (id) { if (!alive[id] || tick - W.helped[id] > law.help_window) { delete W.helped[id]; } });
+    }
+    Object.keys(W.claims).forEach(function (c) { if (!alive[W.claims[c].by]) { delete W.claims[c]; } });
+    Object.keys(W.last).forEach(function (id) { if (!alive[id]) { delete W.last[id]; } });
     return out;
   }
 
@@ -83,10 +113,11 @@
   async function step(state, m, law, deps) {
     need(law);
     var r = m && m.record;
-    var beat = !!r && r.esquema === BEAT, ask = !!r && r.esquema === ASK, yes = !!r && r.esquema === YES;
+    var beat = !!r && r.esquema === BEAT, ask = !!r && r.esquema === ASK, yes = !!r && r.esquema === YES, deed = !!r && r.esquema === DEED;
     if (!r || typeof r !== 'object' || Array.isArray(r) || !Object.prototype.hasOwnProperty.call(SHAPES, r.esquema) || Object.keys(r).sort().join('|') !== SHAPES[r.esquema]) { return no('record_scope_rejected', state); }
     if (ask && (r.accion !== 'faro' || !CRAB.test(r.con || ''))) { return no('record_scope_rejected', state); }
     if (yes && !ASKID.test(r.peticion || '')) { return no('record_scope_rejected', state); }
+    if (deed && (!Object.prototype.hasOwnProperty.call(DEEDS, r.accion) || (r.accion === 'ayuda' ? !CRAB.test(r.con || '') : r.con !== ''))) { return no('record_scope_rejected', state); }
     var text = JSON.stringify(r);
     if (bytes(text) >= LIMIT) { return no('record_over_budget', state); }
     if (!KEY.test(r.clave_publica) || !SIG.test(m.signature || '') || !tickOk(m.tick)) { return no('record_malformed', state); }
@@ -94,10 +125,16 @@
     if (!v) { return no('visit_unknown', state); }
     if (!Number.isSafeInteger(r.seq) || r.seq !== v.seq + 1) { return no(r.seq <= v.seq ? 'replayed_step' : 'step_out_of_order', state); }
     if (r.prev !== v.last) { return no('chain_broken', state); }
-    if (!beat && !ask && !yes && !Object.prototype.hasOwnProperty.call(deps.walk.DIRS, r.dir)) { return no('direction_unknown', state); }
+    if (!beat && !ask && !yes && !deed && !Object.prototype.hasOwnProperty.call(deps.walk.DIRS, r.dir)) { return no('direction_unknown', state); }
+    if (deed) { var pre = deedCheck(s, v, r, m.tick, law); if (pre) { return no(pre, state); } }
     if (beat && law.beat_gap && v.beat !== null && m.tick - v.beat < law.beat_gap) { return no('beat_too_soon', state); }
     if (await deps.verify(r.clave_publica, text, m.signature) !== true) { return no('signature_rejected', state); }
     if (beat) { v.seq = r.seq; v.last = await deps.digest(text); v.seen = m.tick; v.beat = m.tick; return { ok: true, state: s, at: { q: v.q, r: v.r } }; }
+    if (deed) {
+      var did = await doDeed(s, v, r, m.tick, law, deps);
+      v.seq = r.seq; v.last = await deps.digest(text); v.seen = m.tick;
+      return { ok: true, state: s, at: { q: v.q, r: v.r }, deed: did };
+    }
     if (ask || yes) {
       var c = await coop(s, v, r, text, m.tick, law, deps, ask);
       if (!c.ok) { return no(c.cause, state); }
@@ -107,6 +144,7 @@
     var walked = deps.walk.create(deps.cells, [v.q, v.r]).step(r.dir);
     if (!walked.ok) { return no('floor_refused', state); } // water, keepout or the end of the map: the same walker says so
     v.q = walked.q; v.r = walked.r; v.seq = r.seq; v.last = await deps.digest(text); v.seen = m.tick;
+    if (worldLaw(law)) { remember(s.world, v.q + ',' + v.r, law); }
     var met = await meetings(s, v, m.tick, law, deps);
     return met.length ? { ok: true, state: s, at: { q: v.q, r: v.r }, met: met } : { ok: true, state: s, at: { q: v.q, r: v.r } };
   }
@@ -167,6 +205,76 @@
   }
 
   function dist(a, b) { var dq = b.q - a.q, dr = b.r - a.r; return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2; }
+  // A stone's points now: what it was given at its last repair, less one per law.piedra_wear ticks since.
+  function hp(st, tick, law) { return st.hp - Math.floor(Math.max(0, tick - st.at) / law.piedra_wear); }
+  function remember(W, cell, law) {
+    if (W.seen.indexOf(cell) >= 0) { return; }
+    W.seen.push(cell); while (W.seen.length > law.seen_max) { W.seen.shift(); }
+  }
+  function marks(W) { return Object.keys(W.lamps).length + Object.keys(W.stones).length + Object.keys(W.claims).length; }
+  // deedCheck(...) → a cause, or '' when the deed may be done. Every check is the authority's own: where the crab
+  // stands, who else is there, how soon after its last deed, how full the world is. Checked before the signature is
+  // even verified, and nothing is written on a refusal.
+  function deedCheck(s, v, r, tick, law) {
+    if (!worldLaw(law)) { return 'world_not_in_this_law'; }
+    var W = s.world, cell = v.q + ',' + v.r;
+    if (W.last[v.id] !== undefined && tick - W.last[v.id] < law.deed_gap) { return 'deed_too_soon'; }
+    if (r.accion === 'ayuda') {
+      var o = byId(s, r.con);
+      if (!o) { return 'partner_unknown'; }
+      if (o === v) { return 'not_the_partner'; }
+      if (!live(o, tick, law)) { return 'partner_silent'; }
+      if (dist(v, o) > (law.meet_radius === undefined ? 1 : law.meet_radius)) { return 'partner_too_far'; }
+      return '';
+    }
+    if (r.accion === 'reclamo' && W.claims[cell] && W.claims[cell].by !== v.id) { return 'claimed_by_another'; }
+    var fresh = r.accion === 'farol' ? !W.lamps[cell] : r.accion === 'piedra' ? !W.stones[cell] : !W.claims[cell];
+    if (r.accion === 'piedra' && !fresh && hp(W.stones[cell], tick, law) >= law.piedra_max) { return 'stone_already_whole'; }
+    var moving = r.accion === 'reclamo' && Object.keys(W.claims).some(function (c) { return W.claims[c].by === v.id; });
+    if (fresh && !moving && marks(W) >= law.marks_max) { return 'world_full_of_marks'; }
+    return '';
+  }
+  // doDeed(...) → what was done: { k, cell, by, ... } (help: the event for both crabs). A helped crab's deed counts
+  // double once: a lantern burns twice as long, a stone gains two points.
+  async function doDeed(s, v, r, tick, law, deps) {
+    var W = s.world, cell = v.q + ',' + v.r, twice = W.helped[v.id] !== undefined ? 2 : 1;
+    W.last[v.id] = tick;
+    if (r.accion === 'ayuda') { var o = byId(s, r.con); W.helped[o.id] = tick; return await record(s, { k: 'help', who: [v.id, o.id], tick: tick }, deps); }
+    delete W.helped[v.id];
+    if (r.accion === 'farol') { W.lamps[cell] = { by: v.id, until: tick + law.farol_ticks * twice }; return { k: 'farol', cell: cell, by: v.id, left: law.farol_ticks * twice, twice: twice > 1 }; }
+    if (r.accion === 'piedra') {
+      var was = W.stones[cell] ? Math.max(0, hp(W.stones[cell], tick, law)) : 0, now = Math.min(law.piedra_max, was + twice);
+      W.stones[cell] = { hp: now, at: tick, by: v.id }; return { k: 'piedra', cell: cell, by: v.id, hp: now, was: was, twice: twice > 1 };
+    }
+    Object.keys(W.claims).forEach(function (c) { if (W.claims[c].by === v.id) { delete W.claims[c]; } });
+    W.claims[cell] = { by: v.id }; return { k: 'reclamo', cell: cell, by: v.id };
+  }
+  // world(state, tick, law, around) → { esquema: 'atlas.mundo/1', tick, lamps: [[q, r, ticks left]], stones: [[q, r, points]],
+  // claims: [[q, r, crab id]], seen: [q1, r1, q2, r2, …], more? } within around.radius of around, nearest first, as
+  // much as fits one frame; `more` counts what did not fit. Who laid a stone or lit a lantern is not said: only claims
+  // name their crab, and a claim lives only as long as that crab's visit.
+  function world(state, tick, law, around) {
+    need(law);
+    if (!around || !Number.isSafeInteger(around.q) || !Number.isSafeInteger(around.r) || !Number.isSafeInteger(around.radius) || around.radius < 0) { throw new Error('crab_presence: region_malformed'); }
+    var s = forget(state, tick, law), W = s.world, items = [];
+    var at = function (c) { var p = c.split(','); return { q: +p[0], r: +p[1] }; };
+    Object.keys(W.lamps).forEach(function (c) { items.push({ c: at(c), put: 'lamps', v: W.lamps[c].until - tick }); });
+    Object.keys(W.stones).forEach(function (c) { items.push({ c: at(c), put: 'stones', v: hp(W.stones[c], tick, law) }); });
+    Object.keys(W.claims).forEach(function (c) { items.push({ c: at(c), put: 'claims', v: W.claims[c].by }); });
+    W.seen.forEach(function (c) { items.push({ c: at(c), put: 'seen' }); });
+    items = items.filter(function (it) { return dist(around, it.c) <= around.radius; })
+      .sort(function (a, b) { return (a.put === 'seen') - (b.put === 'seen') || dist(around, a.c) - dist(around, b.c) || a.c.q - b.c.q || a.c.r - b.c.r; });
+    var out = { esquema: 'atlas.mundo/1', tick: tick, lamps: [], stones: [], claims: [], seen: [] }, i;
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.put === 'seen') { out.seen.push(it.c.q, it.c.r); } else { out[it.put].push([it.c.q, it.c.r, it.v]); }
+      if (bytes(JSON.stringify(out)) >= LIMIT - 16) {
+        if (it.put === 'seen') { out.seen.length -= 2; } else { out[it.put].pop(); }
+        out.more = items.length - i; break;
+      }
+    }
+    return out;
+  }
   // view(state, tick, law, around) → { esquema, tick, crabs: [{ id, q, r, seal }], more? }, forgotten visits gone.
   // No key, no sequence, no hash leaves the authority.
   //   without `around`: every crab, sorted by id; it must fit one frame or the piece throws (small worlds, the cases).
@@ -202,6 +310,6 @@
     return out;
   }
 
-  var api = { SCHEMA: SCHEMA, BEAT: BEAT, ASK: ASK, YES: YES, LIMIT: LIMIT, empty: empty, open: open, step: step, view: view, forget: forget, lawOk: lawOk };
+  var api = { SCHEMA: SCHEMA, BEAT: BEAT, ASK: ASK, YES: YES, DEED: DEED, LIMIT: LIMIT, empty: empty, open: open, step: step, view: view, world: world, forget: forget, lawOk: lawOk, worldLaw: worldLaw };
   if (typeof module === 'object' && module.exports) { module.exports = api; } else { root.AtlasCrabPresence = api; }
 })(this);

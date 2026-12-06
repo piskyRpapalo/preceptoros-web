@@ -43,7 +43,7 @@ test('One HITL: signing shares with no second consent; Disconnect while /open is
   // the visitor disconnects: the client must not re-create its session, poll, or rejoin by itself afterwards.
   const names = ['AtlasCrabPresenceRemote','REMOTE_PRESENCE_CONFIG','AtlasCrabPresenceClient',
     'AtlasCrabPresenceAcho','AtlasSonifyAcho','AtlasAchoMath','AtlasAchoScore',
-    'AtlasCoopBeacon','AtlasOpenworldView'];
+    'AtlasCoopBeacon','AtlasSharedWorld','AtlasOpenworldView'];
   const before = new Map(names.map(n => [n, { present: Object.hasOwn(globalThis, n), value: globalThis[n] }]));
   let reply, opened = 0, ended = 0, intervals = 0, timeouts = 0;
   class El {
@@ -76,6 +76,7 @@ test('One HITL: signing shares with no second consent; Disconnect while /open is
     globalThis.AtlasAchoMath = {};
     globalThis.AtlasAchoScore = {};
     globalThis.AtlasCoopBeacon = {};
+    globalThis.AtlasSharedWorld = {}; // WORLD-01: present, so the page never builds a script for it here
     globalThis.AtlasOpenworldView = () => ({ controls: { walker: () => ({q:0,r:0}) }, redraw() {} });
     const els = Object.fromEntries(['visitor-play','surface','online-share','online-status',
       'online-disconnect','online-player-list','online-players-toggle',

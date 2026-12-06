@@ -181,7 +181,7 @@
     // NO_DATA(public_authority_not_deployed) — server-side TTL/replay is under pre-existing authority only.
     function send(path, body) {
       if (!active) { return Promise.resolve({ ok: false, cause: 'authority_unreachable' }); }
-      if (typeof path !== 'string' || !/^\/(open|step|view)$/.test(path)) {
+      if (typeof path !== 'string' || !/^\/(open|step|view|world)$/.test(path)) {
         return Promise.resolve({ ok: false, cause: 'route_unknown' });
       }
       // The signed JSON body is serialized without mutation; a cyclic or invalid body is rejected.
