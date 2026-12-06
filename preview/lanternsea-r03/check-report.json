@@ -1,0 +1,330 @@
+{
+ "page": "preview/lanternsea-r03/hostel-room.html",
+ "runs": [
+  {
+   "size": "320x640",
+   "steps": [
+    [
+     "open",
+     {
+      "focus": "BODY",
+      "ring": false,
+      "lit": -1,
+      "pinned": -1,
+      "time": "live",
+      "still": false,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "false"
+      ],
+      "cap": "The Hostel room at day (this device’s clock). 1: bunks on the left, their reading lamps shuttered. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor.",
+      "status": "",
+      "motes": 18,
+      "rings": 0,
+      "meter": "Frame: 1.2 ms of script, 30 a second delivered · scale 100% · 580×435 px · motes 12",
+      "overflow": false,
+      "small": 0
+     }
+    ],
+    [
+     "pinned-4",
+     {
+      "focus": "opt-fog",
+      "ring": true,
+      "lit": 3,
+      "pinned": 3,
+      "time": "live",
+      "still": false,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "true"
+      ],
+      "cap": "The Hostel room at day (this device’s clock). 1: bunks on the left, their reading lamps shuttered. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor. Lit now: 4, the fogged porthole, for “The fog is never empty”.",
+      "status": "4, the fogged porthole, is lit for “The fog is never empty”. In the game this button opens public/game/fog_of_war.js (mission I4). This mockup is not wired to the game.",
+      "motes": 28,
+      "rings": 1,
+      "meter": "Frame: 0.9 ms of script, 30 a second delivered · scale 100% · 580×435 px · motes 26",
+      "overflow": false,
+      "small": 0
+     }
+    ],
+    [
+     "night",
+     {
+      "focus": "time:night",
+      "ring": true,
+      "lit": 3,
+      "pinned": 3,
+      "time": "night",
+      "still": false,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "true"
+      ],
+      "cap": "The Hostel room at night. 1: bunks on the left, their reading lamps lit. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor. Lit now: 4, the fogged porthole, for “The fog is never empty”.",
+      "status": "4, the fogged porthole, is lit for “The fog is never empty”. In the game this button opens public/game/fog_of_war.js (mission I4). This mockup is not wired to the game.",
+      "motes": 44,
+      "rings": 1,
+      "meter": "Frame: 0.9 ms of script, 30 a second delivered · scale 100% · 580×435 px · motes 26",
+      "overflow": false,
+      "small": 0
+     }
+    ],
+    [
+     "still",
+     {
+      "focus": "still",
+      "ring": true,
+      "lit": 3,
+      "pinned": 3,
+      "time": "night",
+      "still": true,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "true"
+      ],
+      "cap": "The Hostel room at night. 1: bunks on the left, their reading lamps lit. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor. Lit now: 4, the fogged porthole, for “The fog is never empty”.",
+      "status": "4, the fogged porthole, is lit for “The fog is never empty”. In the game this button opens public/game/fog_of_war.js (mission I4). This mockup is not wired to the game.",
+      "motes": 94,
+      "rings": 0,
+      "meter": "Still: drawn once per change · scale 100% · 580×435 px · motes 94",
+      "overflow": false,
+      "small": 0
+     }
+    ]
+   ]
+  },
+  {
+   "size": "360x740",
+   "steps": [
+    [
+     "open",
+     {
+      "focus": "BODY",
+      "ring": false,
+      "lit": -1,
+      "pinned": -1,
+      "time": "live",
+      "still": false,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "false"
+      ],
+      "cap": "The Hostel room at day (this device’s clock). 1: bunks on the left, their reading lamps shuttered. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor.",
+      "status": "",
+      "motes": 18,
+      "rings": 0,
+      "meter": "Frame: 0.6 ms of script, 30 a second delivered · scale 100% · 660×495 px · motes 13",
+      "overflow": false,
+      "small": 0
+     }
+    ],
+    [
+     "pinned-4",
+     {
+      "focus": "opt-fog",
+      "ring": true,
+      "lit": 3,
+      "pinned": 3,
+      "time": "live",
+      "still": false,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "true"
+      ],
+      "cap": "The Hostel room at day (this device’s clock). 1: bunks on the left, their reading lamps shuttered. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor. Lit now: 4, the fogged porthole, for “The fog is never empty”.",
+      "status": "4, the fogged porthole, is lit for “The fog is never empty”. In the game this button opens public/game/fog_of_war.js (mission I4). This mockup is not wired to the game.",
+      "motes": 30,
+      "rings": 1,
+      "meter": "Frame: 1.1 ms of script, 30 a second delivered · scale 100% · 660×495 px · motes 26",
+      "overflow": false,
+      "small": 0
+     }
+    ],
+    [
+     "night",
+     {
+      "focus": "time:night",
+      "ring": true,
+      "lit": 3,
+      "pinned": 3,
+      "time": "night",
+      "still": false,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "true"
+      ],
+      "cap": "The Hostel room at night. 1: bunks on the left, their reading lamps lit. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor. Lit now: 4, the fogged porthole, for “The fog is never empty”.",
+      "status": "4, the fogged porthole, is lit for “The fog is never empty”. In the game this button opens public/game/fog_of_war.js (mission I4). This mockup is not wired to the game.",
+      "motes": 44,
+      "rings": 1,
+      "meter": "Frame: 1.1 ms of script, 30 a second delivered · scale 100% · 660×495 px · motes 26",
+      "overflow": false,
+      "small": 0
+     }
+    ],
+    [
+     "still",
+     {
+      "focus": "still",
+      "ring": true,
+      "lit": 3,
+      "pinned": 3,
+      "time": "night",
+      "still": true,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "true"
+      ],
+      "cap": "The Hostel room at night. 1: bunks on the left, their reading lamps lit. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor. Lit now: 4, the fogged porthole, for “The fog is never empty”.",
+      "status": "4, the fogged porthole, is lit for “The fog is never empty”. In the game this button opens public/game/fog_of_war.js (mission I4). This mockup is not wired to the game.",
+      "motes": 94,
+      "rings": 0,
+      "meter": "Still: drawn once per change · scale 100% · 660×495 px · motes 94",
+      "overflow": false,
+      "small": 0
+     }
+    ]
+   ]
+  },
+  {
+   "size": "1440x900",
+   "steps": [
+    [
+     "open",
+     {
+      "focus": "BODY",
+      "ring": false,
+      "lit": -1,
+      "pinned": -1,
+      "time": "live",
+      "still": false,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "false"
+      ],
+      "cap": "The Hostel room at day (this device’s clock). 1: bunks on the left, their reading lamps shuttered. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor.",
+      "status": "",
+      "motes": 18,
+      "rings": 0,
+      "meter": "Frame: 1.1 ms of script, 30 a second delivered · scale 100% · 1376×1032 px · motes 13",
+      "overflow": false,
+      "small": 0
+     }
+    ],
+    [
+     "pinned-4",
+     {
+      "focus": "opt-fog",
+      "ring": true,
+      "lit": 3,
+      "pinned": 3,
+      "time": "live",
+      "still": false,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "true"
+      ],
+      "cap": "The Hostel room at day (this device’s clock). 1: bunks on the left, their reading lamps shuttered. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor. Lit now: 4, the fogged porthole, for “The fog is never empty”.",
+      "status": "4, the fogged porthole, is lit for “The fog is never empty”. In the game this button opens public/game/fog_of_war.js (mission I4). This mockup is not wired to the game.",
+      "motes": 33,
+      "rings": 1,
+      "meter": "Frame: 0.3 ms of script, 26 a second delivered · scale 100% · 1376×1032 px · motes 26",
+      "overflow": false,
+      "small": 0
+     }
+    ],
+    [
+     "night",
+     {
+      "focus": "time:night",
+      "ring": true,
+      "lit": 3,
+      "pinned": 3,
+      "time": "night",
+      "still": false,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "true"
+      ],
+      "cap": "The Hostel room at night. 1: bunks on the left, their reading lamps lit. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor. Lit now: 4, the fogged porthole, for “The fog is never empty”.",
+      "status": "4, the fogged porthole, is lit for “The fog is never empty”. In the game this button opens public/game/fog_of_war.js (mission I4). This mockup is not wired to the game.",
+      "motes": 67,
+      "rings": 1,
+      "meter": "Frame: 3.0 ms of script, 30 a second delivered · scale 100% · 1376×1032 px · motes 39",
+      "overflow": false,
+      "small": 0
+     }
+    ],
+    [
+     "still",
+     {
+      "focus": "still",
+      "ring": true,
+      "lit": 3,
+      "pinned": 3,
+      "time": "night",
+      "still": true,
+      "pressed": [
+       "false",
+       "false",
+       "false",
+       "true"
+      ],
+      "cap": "The Hostel room at night. 1: bunks on the left, their reading lamps lit. 2: a brass balance on a round table, level. 3: the welcome lantern, lit, by the open door to the sea. 4: a fogged porthole on the right wall; a small fish lamp shows through the fog. Light falls from the sea through the skylight and lays a moving net on the floor. Lit now: 4, the fogged porthole, for “The fog is never empty”.",
+      "status": "4, the fogged porthole, is lit for “The fog is never empty”. In the game this button opens public/game/fog_of_war.js (mission I4). This mockup is not wired to the game.",
+      "motes": 94,
+      "rings": 0,
+      "meter": "Still: drawn once per change · scale 88% · 1204×903 px · motes 94",
+      "overflow": false,
+      "small": 0
+     }
+    ],
+    [
+     "unthrottled-before",
+     {
+      "meter": "Frame: 0.5 ms of script, 30 a second delivered · scale 100% · 1376×1032 px · motes 85",
+      "fps": 30
+     }
+    ],
+    [
+     "throttle-4x",
+     {
+      "meter": "Frame: 4.6 ms of script, 25 a second delivered · scale 88% · 1204×903 px · motes 90",
+      "fps": 27.666666666666668
+     }
+    ],
+    [
+     "unthrottled",
+     {
+      "meter": "Frame: 1.4 ms of script, 30 a second delivered · scale 100% · 1376×1032 px · motes 94"
+     }
+    ]
+   ]
+  }
+ ],
+ "fallos": [],
+ "receipt": "VERDE"
+}
