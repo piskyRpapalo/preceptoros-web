@@ -82,6 +82,7 @@ jobs:
             node --test atlas/puros/barnacle_door_cases.mjs
             node --test atlas/puros/reef_edge_cases.mjs
             node --test atlas/puros/interior_scene_cases.mjs
+            node --test atlas/puros/room_light_cases.mjs
             node --test atlas/puros/node_page_cases.mjs
             node --test atlas/puros/echo_feed_cases.mjs
             node --test atlas/puros/army_plates_cases.mjs
@@ -280,6 +281,7 @@ jobs:
             node atlas/visitor_battle_browser.mjs
             node atlas/visitor_conquest_browser.mjs
             node atlas/barnacle_door_browser.mjs
+            node atlas/room_light_browser.mjs
             node atlas/army_master_browser.mjs
             node atlas/army_compact_browser.mjs
             node atlas/battle_replay_controls_browser.mjs

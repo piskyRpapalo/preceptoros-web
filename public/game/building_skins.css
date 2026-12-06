@@ -120,4 +120,11 @@
 @media (min-width:720px){.bs-scene{height:128px}}
 @media (max-height:760px){.bs-scene{height:80px}}
 @media (prefers-reduced-motion:reduce){.bs-scene :is(.sc-ray,.sc-bub,.sc-kelp){animation:none}}
+/* The lit room (room_light.js, Lanternsea R03): a band to look into, the cut-away room standing in the sea; the strip
+   stays under the canvas for forced colours. Also when the dark shell lays the plain strip behind the sheet. */
+.bs-scene.bs-room{position:relative;height:clamp(150px,min(58vw,30vh),250px)}
+.bs-room canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bs-room[data-ready] svg{visibility:hidden}
+html.bh.sh:not([data-acho=light]) #building-sheet .bs-scene.bs-room{position:relative!important;inset:auto!important;height:clamp(150px,min(58vw,30vh),250px)!important;margin:0 0 6px!important;border:2px solid var(--a1d1b26)!important;border-radius:18px!important;opacity:1!important;z-index:auto!important;pointer-events:none}
+@media (forced-colors:active){.bs-room canvas{display:none}.bs-room[data-ready] svg{visibility:visible}}
 @media (forced-colors:active){.bs-scene{border-color:CanvasText;background:Canvas}.bs-scene :is(.sc-wall,.sc-arch,.sc-floor,.sc-acc,.sc-glow,.sc-flag){fill:Canvas;stroke:CanvasText}.bs-scene :is(.sc-ray,.sc-bub,.sc-kelp){display:none}}

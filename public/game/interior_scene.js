@@ -58,6 +58,22 @@
     [[30, 4], [118, 3], [206, 5], [292, 3]].forEach(function (b, i) { s.appendChild(el('circle', { cx: b[0], cy: 92, r: b[1], 'class': 'sc-bub sc-bub' + i })); });
     return s;
   }
+  // A room drawn with light (room_light.js with room_<skin>.js, Lanternsea R03) is laid over the strip when the browser
+  // can draw it; the strip stays underneath for forced colours and for a browser without canvas.
+  var LIT = { hostel: 1 };
+  function need(src, ready, then) {
+    if (ready()) { then(); return; }
+    var sc = root.document.createElement('script'); sc.src = src; sc.onload = then; root.document.head.appendChild(sc);
+  }
+  function light(f, skin, sh) {
+    if (!LIT[skin] || !root.HTMLCanvasElement || !root.document.head) { return; }
+    var rooms = function () { return root.AtlasRooms && root.AtlasRooms[skin]; };
+    need('/game/room_light.js', function () { return !!root.AtlasRoomLight; }, function () {
+      need('/game/room_' + skin + '.js', function () { return !!rooms(); }, function () {
+        if (f.isConnected && root.AtlasRoomLight && rooms()) { root.AtlasRoomLight.mount(f, rooms(), sh); }
+      });
+    });
+  }
   // mount(doc): keep the sheet's room in step with the building it shows (data-skin); none on the Places list.
   function mount(doc) {
     var sh = doc && doc.getElementById && doc.getElementById('building-sheet'); if (!sh || sh.dataset.scene) { return !!sh; }
@@ -68,13 +84,13 @@
       if (old) { old.remove(); }
       var svg = scene(skin), anchor = sh.querySelector('.bs-skin'); if (!svg || !anchor) { return; }
       var f = doc.createElement('div'); f.className = 'bs-scene'; f.dataset.room = skin; f.setAttribute('aria-hidden', 'true'); f.appendChild(svg);
-      anchor.parentNode.insertBefore(f, anchor.nextSibling);
+      anchor.parentNode.insertBefore(f, anchor.nextSibling); light(f, skin, sh);
     };
     put();
     if (root.MutationObserver) { new root.MutationObserver(put).observe(sh, { attributes: true, attributeFilter: ['data-skin'], childList: true }); }
     return true;
   }
-  var api = { scene: scene, mount: mount, ROOMS: ROOMS };
+  var api = { scene: scene, mount: mount, ROOMS: ROOMS, LIT: LIT };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasInteriorScene = api;
 })(typeof window !== 'undefined' ? window : globalThis);
