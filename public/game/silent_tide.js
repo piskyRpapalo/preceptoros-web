@@ -39,6 +39,7 @@
     hostel: ['Innkeeper Mossback', 'never wakes a sleeping guest, so fights in slippers', 'Shh, the guests are asleep. Here is the note, quietly.'],
     'visitor-house': ['Granny Kelp', 'knits nets out of fog; the fog around her cottage is hers', 'My fog is thinner now, dear. Keep the note warm.']
   };
+  var HOUSE = { tower: 'tower', doctor: 'lab', customs: 'gate', workshop: 'forge', agora: 'terrace', coliseum: 'ring', choir: 'choir house', hostel: 'lodge', 'visitor-house': 'cottage' };
   var OF = ['', ' the Younger', ' of the North Reef', ' of the Kelp Rows', ' the Second', ' of the Low Tide', ' the Quiet', ' of the Far Shoals'];
   function hash(key) { var h = 2166136261; key = String(key || ''); for (var i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
   // Pure: actOf(seals) → the index of the act those seals have reached.
@@ -52,7 +53,16 @@
   // Pure: state(seals) → the one line every channel says (talk, #tide-state, data-tide).
   function state(n) { var a = actOf(n), t = toNext(n); return TITLE + ' · ' + ACTS[a].name + (t ? ' · ' + t + ' more seal' + (t === 1 ? '' : 's') + ' to the next act' : ' · chapter complete'); }
 
-  var api = { TITLE: TITLE, CHAPTER: CHAPTER, ACTS: ACTS, KIN: KIN, actOf: actOf, toNext: toNext, guardian: guardian, lights: lights, state: state };
+  // Pure: nextNote(marks, at, sealed) → the nearest guardian house not sealed in this visit ({ mark, hexes }), or null.
+  function nextNote(marks, at, sealed) {
+    var best = null; (marks || []).forEach(function (m) {
+      if (!m.fog || !KIN[m.id] || (sealed || []).indexOf('b:' + m.id + ':' + m.q + ',' + m.r) >= 0) { return; }
+      var dq = m.q - at.q, dr = m.r - at.r, d = (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
+      if (!best || d < best.hexes || (d === best.hexes && (m.q < best.mark.q || (m.q === best.mark.q && m.r < best.mark.r)))) { best = { mark: m, hexes: d }; }
+    });
+    return best;
+  }
+  var api = { TITLE: TITLE, CHAPTER: CHAPTER, ACTS: ACTS, KIN: KIN, actOf: actOf, toNext: toNext, guardian: guardian, lights: lights, state: state, nextNote: nextNote };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasSilentTide = api;
   var doc = root.document; if (!doc) { return; }
@@ -91,7 +101,7 @@
   var last = 0;
   function changed() {
     var n = seals(), a = actOf(n), was = actOf(last), sf = doc.getElementById('surface');
-    if (sf) { sf.dataset.tide = 'act' + a; }
+    if (sf) { sf.dataset.tide = 'act' + a; } pips(n);
     if (said) { said.textContent = state(n); }
     // A seal won: the guardian of the house in hand gives up its note in its own words, and a new act follows in the same line.
     var GC = root.AtlasGuardianChallenges, won = n > last && GC && GC.keys ? GC.keys()[n - 1] : '', id = /^b:(.+):-?\d+,-?\d+$/.exec(won || ''), who = id && guardian(id[1], won);
@@ -139,6 +149,31 @@
     var p = el('p', { id: 'bs-guardian' }, 'Guardian · ' + who.name + ' · ' + who.quirk + '.'); goal.parentNode.insertBefore(p, goal.nextSibling);
   }
 
+  // The Tide button wears the visit's five notes (filled as they are won); its name says the same in words.
+  function pips(n) {
+    var b = doc.getElementById('tb-lore'); if (!b) { return; }
+    var row = b.querySelector('.sh-pips'); if (!row) { row = el('span', { class: 'sh-pips', 'aria-hidden': 'true' }); for (var i = 0; i < 5; i++) { row.appendChild(el('i')); } b.appendChild(row); }
+    if (b.dataset.notes === String(n)) { return; } b.dataset.notes = String(n);
+    [].forEach.call(row.children, function (p, i) { p.className = i < n ? 'on' : ''; });
+    b.setAttribute('aria-label', 'Tide · ' + TITLE + ' · ' + Math.min(n, 5) + ' of 5 notes in this visit · the story and what Open World is');
+  }
+  // Quest: the next note, the guardian to meet, and a way to see it on the map (silent_tide is the story's voice in Quest).
+  function quest(body) {
+    var old = body.querySelector('.tide-quest'); if (old) { old.remove(); }
+    var V = root.AtlasMapPainter && root.AtlasMapPainter.view && root.AtlasMapPainter.view(), ow = root.AtlasOpenworldView && root.AtlasOpenworldView();
+    var w = ow && ow.controls && ow.controls.walker && ow.controls.walker(), GC = root.AtlasGuardianChallenges, n = seals(), sec = el('section', { class: 'tide-quest', 'aria-label': 'The next note' });
+    sec.appendChild(el('h3', {}, 'The next note · ' + Math.min(n, 5) + ' of 5'));
+    if (n >= 5) { sec.appendChild(el('p', {}, 'Chapter complete: Babel sings. Chapter 2 is still under the sea.')); body.insertBefore(sec, body.firstChild); return; }
+    var nx = V && w && V.world.markList ? nextNote(V.world.markList, w, GC && GC.keys ? GC.keys() : []) : null;
+    if (!nx) { sec.appendChild(el('p', {}, 'The next note · NO_DATA · the map has not placed its guardians yet')); body.insertBefore(sec, body.firstChild); return; }
+    var m = nx.mark, key = 'b:' + m.id + ':' + m.q + ',' + m.r, who = guardian(m.id, key), ch = GC && GC.challengeOf(key), house = HOUSE[m.id] || 'house';
+    sec.appendChild(el('p', {}, who.name + ' holds it in the ' + house + ' ' + nx.hexes + ' hex' + (nx.hexes === 1 ? '' : 'es') + ' from your crab' + (ch ? ': ' + ch.text + '.' : '.')));
+    sec.appendChild(el('p', { class: 'tide-under' }, who.name.split(' ')[0] + ' ' + who.quirk + '.'));
+    var go = el('button', { type: 'button', class: 'sh-row' }, 'Show me on the map');
+    go.addEventListener('click', function () { var BS = root.AtlasBuildingSheet, A = root.AtlasMapAura, sf = doc.getElementById('surface'); if (BS && BS.open && BS.open(m.id) && A && sf) { A.select(doc, sf, m.q + ',' + m.r); } });
+    sec.appendChild(go); body.insertBefore(sec, body.firstChild);
+  }
+  api.quest = quest;
   function mount() {
     var sf = doc.getElementById('surface'), lore = doc.getElementById('sh-lore');
     if (!sf || !lore) { return false; }
@@ -147,7 +182,7 @@
       new root.MutationObserver(function () { root.setTimeout(named, 0); }).observe(sf, { attributes: true, attributeFilter: ['data-sel'] });
       new root.MutationObserver(function () { if (!lore.hidden) { fill(); } }).observe(lore, { attributes: true, attributeFilter: ['hidden'] });
     }
-    fill(); sf.dataset.tide = 'act' + actOf(seals()); return true;
+    fill(); sf.dataset.tide = 'act' + actOf(seals()); pips(seals()); return true;
   }
   if (!mount() && root.MutationObserver) { var mo = new root.MutationObserver(function () { if (mount()) { mo.disconnect(); } }); mo.observe(doc.documentElement, { childList: true, subtree: true }); }
 })(typeof window !== 'undefined' ? window : globalThis);

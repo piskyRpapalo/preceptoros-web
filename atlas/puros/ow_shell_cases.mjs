@@ -9,8 +9,9 @@ const S = require('../../public/game/ow_shell.js');
 const css = readFileSync(new URL('../../public/game/ow_shell.css', import.meta.url), 'utf8');
 const js = readFileSync(new URL('../../public/game/ow_shell.js', import.meta.url), 'utf8');
 
-test('the top bar keeps the approved order (Mesa #62, 2026-11-30)', () => {
-  assert.deepEqual(S.ORDER, ['Lore', 'Chat', 'Audio', 'Quest', 'Events', 'Settings', 'Players/Nodes']);
+test('the top bar follows the game (Sovereign 2026-12-06, after Mesa #62 of 2026-11-30): story, goal, news, others, device', () => {
+  assert.deepEqual(S.ORDER, ['Tide', 'Quest', 'Events', 'Chat', 'Crabs/Nodes', 'Audio', 'Settings']);
+  assert.match(js, /\[bl, qb, echoes, talk, pn, sound, set\]\.forEach\(function \(b\) \{ com\.appendChild\(b\); \}\)/, 'the DOM is laid in ORDER');
 });
 
 test('unknown is never zero: a count that was not measured shows «?»', () => {
