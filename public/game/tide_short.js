@@ -38,10 +38,10 @@
     g.beginPath(); g.moveTo(bx - bw / 2, floor); g.lineTo(bx - bw * 0.36, top); g.lineTo(bx + bw * 0.36, top); g.lineTo(bx + bw / 2, floor); g.closePath(); g.fill(); g.stroke();
     var knock = s === 1 ? Math.abs(Math.sin(t / 120)) : 0;
     g.fillStyle = ink; g.beginPath(); g.moveTo(bx - 16 * u, floor); g.lineTo(bx - 16 * u, floor - 40 * u); g.arc(bx, floor - 40 * u, 16 * u, Math.PI, 0); g.lineTo(bx + 16 * u, floor); g.fill();
-    if (lit) { var gr = g.createRadialGradient(bx, top - 22 * u, 2, bx, top - 22 * u, 90 * u); gr.addColorStop(0, gold); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(bx, top - 22 * u, 90 * u, 0, 7); g.fill(); }
+    if (lit) { var gr = g.createRadialGradient(bx, top - 22 * u, 2, bx, top - 22 * u, 90 * u); gr.addColorStop(0, gold); gr.addColorStop(1, 'transparent'); g.fillStyle = gr; g.beginPath(); g.arc(bx, top - 22 * u, 90 * u, 0, 7); g.fill(); }
     g.fillStyle = lit ? gold : ink; g.strokeStyle = ink; g.beginPath(); g.arc(bx, top - 22 * u, 14 * u, 0, 7); g.fill(); g.stroke();
     g.fillStyle = ink; g.fillRect(bx - 18 * u, top - 6 * u, 36 * u, 6 * u);
-    var copper = 'rgb(201,143,100)'; g.fillStyle = copper; g.strokeStyle = ink; g.lineWidth = 2 * u;          // copper bands and three windows
+    var copper = P.css(P.mix(P.rgbOf(F['PROPUESTA.base']), P.rgbOf(P.T.NEUTRAL.ink), 0.3)); g.fillStyle = copper; g.strokeStyle = ink; g.lineWidth = 2 * u;          // copper bands and three windows
     [0.3, 0.62].forEach(function (f) { var yb = top + (floor - top) * f, hw = bw * (0.36 + 0.14 * f); g.fillRect(bx - hw, yb, 2 * hw, 8 * u); g.strokeRect(bx - hw, yb, 2 * hw, 8 * u); });
     [0.16, 0.44, 0.76].forEach(function (f, i) { var yw = top + (floor - top) * f - 14 * u; g.fillStyle = lit || (s === 3 && i === 0 && lit) ? gold : ink; g.beginPath(); g.arc(bx, yw, 6 * u, Math.PI, 0); g.lineTo(bx + 6 * u, yw + 10 * u); g.lineTo(bx - 6 * u, yw + 10 * u); g.closePath(); g.fill(); });
     g.strokeStyle = cyan; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(0, floor); g.lineTo(W, floor); g.stroke();
@@ -69,7 +69,7 @@
     if (s === 3) { g.font = '900 ' + Math.round(34 * u) + 'px ui-rounded, system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = gold; g.strokeStyle = ink; g.lineWidth = 2 * u;
       for (var n = 0; n < 4; n++) { var f = (t / 1200 + n / 4) % 1, nx = cx - 40 * u + n * 26 * u, ny = floor - 90 * u - f * 120 * u; g.globalAlpha = 1 - f * 0.6; g.strokeText('♪', nx, ny); g.fillText('♪', nx, ny); } g.globalAlpha = 1; }
     if (s === 4) {                                                                               // the title card
-      var a = clamp((t - 16000) / 700); g.globalAlpha = a; g.fillStyle = 'rgba(3,12,22,0.62)'; g.fillRect(0, Hh * 0.08, W, 120 * u);
+      var a = clamp((t - 16000) / 700); g.globalAlpha = a * 0.62; g.fillStyle = ink; g.fillRect(0, Hh * 0.08, W, 120 * u); g.globalAlpha = a;
       g.textAlign = 'center'; g.fillStyle = paper; g.font = '900 ' + Math.round(34 * u) + 'px ui-rounded, system-ui, sans-serif'; g.fillText('The Silent Tide', W / 2, Hh * 0.08 + 56 * u);
       g.font = '800 ' + Math.round(16 * u) + 'px ui-rounded, system-ui, sans-serif'; g.fillText('Chapter 1 · The Quiet Sea', W / 2, Hh * 0.08 + 92 * u); g.globalAlpha = 1;
     }
@@ -81,15 +81,16 @@
 
   // play(opener): the film over the whole window, focus on Skip, back to the opener on close.
   function play(opener) {
-    var MP = root.AtlasMapPainter, V = MP && MP.view && MP.view(), P = V && V.H;
+    var MP = root.AtlasMapPainter, V = MP && MP.view && MP.view(), P = V && V.H, N = P && P.T.NEUTRAL, c = function (k, w) { return P ? P.css(P.rgbOf(k)) : w; };
+    var C = { ocean: c(N && N.ocean, 'black'), paper: c(N && N.paper, 'white'), ink: c(N && N.ink, 'black'), cyan: c(P && P.T.FRONT_DOOR.cyan, 'cyan') }; // the house bands, never raw colours
     var d = doc.createElement('dialog'); d.id = 'tide-film'; d.setAttribute('aria-label', 'The Crab and the Silent Door · a 20 second short');
-    d.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgb(5,8,18);color:rgb(242,245,247)';
+    d.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:' + C.ocean + ';color:' + C.paper;
     var c = doc.createElement('canvas'); c.setAttribute('role', 'img'); c.style.cssText = 'display:block;width:100%;height:100%';
     var cap = doc.createElement('p'); cap.setAttribute('aria-live', 'polite'); cap.id = 'tide-caption';
-    cap.style.cssText = 'position:absolute;left:12px;right:12px;bottom:76px;margin:0 auto;max-width:640px;padding:8px 12px;border-radius:12px;background:rgba(3,12,22,0.78);font:700 16px/1.35 ui-rounded,system-ui,sans-serif;text-align:center';
+    cap.style.cssText = 'position:absolute;left:12px;right:12px;bottom:76px;margin:0 auto;max-width:640px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,' + C.ink + ' 78%,transparent);font:700 16px/1.35 ui-rounded,system-ui,sans-serif;text-align:center';
     var bar = doc.createElement('div'); bar.style.cssText = 'position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center';
     var still = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches), raf = 0, t0 = 0, at = -1, shown = 0;
-    function btn(text, fn) { var b = doc.createElement('button'); b.type = 'button'; b.textContent = text; b.style.cssText = 'min-height:44px;min-width:88px;padding:0 16px;border-radius:22px;border:2px solid rgb(0,210,255);background:rgb(11,30,43);color:rgb(242,245,247);font:800 15px ui-rounded,system-ui,sans-serif'; b.addEventListener('click', fn); bar.appendChild(b); return b; }
+    function btn(text, fn) { var b = doc.createElement('button'); b.type = 'button'; b.textContent = text; b.style.cssText = 'min-height:44px;min-width:88px;padding:0 16px;border-radius:22px;border:2px solid ' + C.cyan + ';background:' + C.ink + ';color:' + C.paper + ';font:800 15px ui-rounded,system-ui,sans-serif'; b.addEventListener('click', fn); bar.appendChild(b); return b; }
     function paint(t) {
       var r = c.getBoundingClientRect(), dpr = Math.min(2, root.devicePixelRatio || 1), W = Math.round(r.width * dpr), Hh = Math.round(r.height * dpr);
       if (c.width !== W || c.height !== Hh) { c.width = W; c.height = Hh; }
