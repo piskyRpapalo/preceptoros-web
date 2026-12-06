@@ -150,3 +150,10 @@ html.bh.sh:not([data-acho=light]) #building-sheet :is(.bs-skin,.bs-live>*,#bs-go
 html.bh.sh:not([data-acho=light]) #building-sheet .bs-bar{display:flex;align-items:center;gap:8px}
 html.bh.sh:not([data-acho=light]) #building-sheet .bs-bar h2{flex:1 1 auto;margin:0;text-align:center;font:700 .95rem/1.2 system-ui,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;color:var(--hf-p)!important}
 html.bh.sh:not([data-acho=light]) #building-sheet #bs-challenge{margin-top:8px!important}
+/* The pad floats over the map (Sovereign 2026-12-05: «el panel de los botones debería ser transparente, para que no opacase
+   el mapa»): the stage takes the whole height and the controller is a clear layer on its lower edge; only its own buttons
+   and sticks are drawn. Words under the sticks keep an ink halo so they read over any water. */
+html.bh.sh:not([data-acho=light]) #map>#stage{flex:1 1 auto}
+html.bh.sh:not([data-acho=light]) #map>#gamepad{position:absolute!important;left:8px!important;right:8px!important;bottom:max(8px,env(safe-area-inset-bottom,0px))!important;margin:0 auto!important;z-index:5;background:transparent!important;border-color:transparent!important;box-shadow:none!important;pointer-events:none}
+html.bh.sh:not([data-acho=light]) #map>#gamepad>*{pointer-events:auto}
+html.bh.sh:not([data-acho=light]) #map>#gamepad :is(#view-joystick,#character-joystick)::after{text-shadow:0 1px 2px rgb(3,12,22),0 0 6px rgb(3,12,22)}
