@@ -62,7 +62,7 @@ Pilot: the **Customs** house, Clerk Barnacle the Quiet (`PILOT = 'customs'`). `p
 | Reading | When | What it says | Status |
 |---|---|---|---|
 | Far | on the map, before the sheet | the fogged house and the existing guardian pressure % (`guardian_pressure`, `map_fog_layer`) | IMPLEMENTED before this branch; no new art |
-| Threshold | sheet open, not fought this visit | "Threshold · Clerk Barnacle the Quiet", greeting «Papers? None? Then a fair fight, stamped twice.», "Their waves: Shell ×2 · Current. Yours: …", one counsel from a fixed table (their first role in order → the role that answers it, and whether you have it) | IMPLEMENTED · E2E |
+| Threshold | sheet open on a house you can challenge, not fought this visit | one folded 48 px line "Threshold · Clerk Barnacle the Quiet · Their waves: Shell ×2 · Current" (a `details`, so the house's room stays in view on a phone; open after any fight); inside: greeting «Papers? None? Then a fair fight, stamped twice.», "Their waves: Shell ×2 · Current. Yours: …", one counsel from a fixed table (their first role in order → the role that answers it, and whether you have it) | IMPLEMENTED · E2E |
 | Recover | lost this visit | "Last time they held the house. A loss costs nothing, and the same squad meets the same fight: claim your copper in Quest, summon another wave, and challenge again." | IMPLEMENTED · E2E |
 | After | won this visit | "After · Stamped. Stamped again. The note may pass. A seal. Loot: 120 copper to summon with. The door stands open." — kept even when the house is no longer fogged | IMPLEMENTED · E2E |
 
@@ -88,6 +88,7 @@ All readings are **local to the visit**; none is an Aduana record.
 | 8 | Re-challenging with the same squad repeats the loss, and the text did not say so | Fixed (recovery names the cause and the way out) |
 | 9 | A won house lost its after-reading (no host once the fog lifts) | Fixed |
 | 10 | Continue only counted the first adventure's OK, which is hidden after the loot | Fixed (Quest counts) |
+| 10b | The ritual pushed the house's lit room below the fold, so the room paused (`room_light_browser` RED in CI) | Fixed (folded to one line; only on houses you can challenge or have fought) |
 | 11 | The Army panel stays open behind the conch | **Not fixed: contract clash** (below) |
 | 12 | The Army header face is the old robot, not the blue crab | Not fixed (OUTBOX) |
 | 13 | Welcome covers the map, at 1440 too; at 320 the Sign button is cut | Not fixed (OUTBOX) |
