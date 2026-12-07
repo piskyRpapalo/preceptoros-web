@@ -7,17 +7,18 @@
 // (choose(), held by the visit only). Presentation only: no option, seal or action changes.
 (function (root) {
   'use strict';
-  // kind → [motto, emblem path in a 0..48 box (ink strokes, round caps)]
+  // kind → [motto, emblem path in a 0..48 box (ink strokes, round caps)]. A crab city (owner 2026-12-06): a sea star for
+  // the doctor, crossed claws for the ring, a scallop bed, a spiral-shell tower and home, coral pillars for the square.
   var SKINS = {
-    doctor: ['Care first, then the rest.', 'M19 8h10v11h11v10H29v11H19V29H8V19h11z'],
-    coliseum: ['Fight clean, fight repeatable.', 'M10 38L34 10M34 10l4 0 0 4M38 38L14 10M14 10l-4 0 0 4M8 34l6 6M40 34l-6 6'],
+    doctor: ['Care first, then the rest.', 'M20 20L24 8L28 20L40 20L30 27L34 39L24 32L14 39L18 27L8 20z'],
+    coliseum: ['Fight clean, fight repeatable.', 'M19 11A8 8 0 1 0 22 18M29 11A8 8 0 1 1 26 18M13 25L9 42M35 25L39 42'],
     choir: ['Every voice in its place.', 'M14 16a10 10 0 0 1 0 16M20 11a17 17 0 0 1 0 26M26 6a24 24 0 0 1 0 36M8 22v4'],
     customs: ['Three keys, one door.', 'M17 24a7 7 0 1 1 0-.1M24 24h18M36 24v6M41 24v5'],
-    hostel: ['Welcome, rest, begin.', 'M6 34V16M6 26h36v8M42 34V24a6 6 0 0 0-6-6H22v8M12 20a3 3 0 1 0 0.1 0'],
-    tower: ['Models, measured.', 'M24 4l6 14v24H18V18zM18 30h12M24 4v-2M14 42h20'],
-    agora: ['The public square, open to all.', 'M6 16L24 6l18 10zM10 18v18M18 18v18M30 18v18M38 18v18M6 40h36'],
+    hostel: ['Welcome, rest, begin.', 'M6 28A18 16 0 0 1 42 28A30 12 0 0 1 6 28zM24 31L14 14M24 31V9M24 31l10-17M19 34l-1 5h12l-1-5'],
+    tower: ['Models, measured.', 'M24 4L38 42H10zM15 32A30 30 0 0 1 33 27M18 22A20 20 0 0 1 30 19M21 13A10 10 0 0 1 27 12'],
+    agora: ['The public square, open to all.', 'M6 14A30 16 0 0 1 42 14M12 16a6 6 0 0 0 0 12a6 6 0 0 1 0 12M24 16a6 6 0 0 0 0 12a6 6 0 0 1 0 12M36 16a6 6 0 0 0 0 12a6 6 0 0 1 0 12M6 42h36'],
     workshop: ['Make, test, keep.', 'M24 14a10 10 0 1 0 .1 0M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4'],
-    'visitor-house': ['Your profile lives here.', 'M8 42V20L24 8l16 12v22zM19 42V30h10v12M31 26a1 1 0 1 0 .1 0']
+    'visitor-house': ['Your profile lives here.', 'M24 24a3 3 0 0 1 6 0a6 6 0 0 1-12 0a9 9 0 0 1 18 0a12 12 0 0 1-24 0M8 40h32']
   };
   var NS = 'http://www.w3.org/2000/svg', chosen = {}; // chosen['q,r'] = {skin, name, accent}: a conquered building, this visit only
   var ACCENTS = [['welcome', 'Sun'], ['talk', 'Lilac'], ['you', 'Coral'], ['tools', 'Steel']];

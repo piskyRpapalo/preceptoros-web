@@ -54,7 +54,7 @@
     return true;
   }
   // compass(g, V, a, dpr) (owner 2026-12-02: «the owner cannot see the city»): the Capital stands 26 hexes from spawn, out
-  // of view. While its square is off the map, a disc at the map's edge points to it: a roof drawn in the map's own ink and
+  // of view. While its square is off the map, a disc at the map's edge points to it: a spiral shell in the map's own ink and
   // paper, no words (the HUD carries no text). Tapping it walks there, the same walk as Places. Draw only; returns the disc.
   var disc = null;
   function compass(g, V, a, dpr) {
@@ -70,9 +70,7 @@
     g.save(); g.fillStyle = paper; g.strokeStyle = ink; g.lineWidth = Math.max(1.5, 2.2 * dpr); g.lineJoin = 'round';
     g.beginPath(); g.moveTo(ex + Math.cos(an) * (r + 11 * dpr), ey + Math.sin(an) * (r + 11 * dpr)); // the tip, toward the Capital
     g.arc(ex, ey, r, an + 0.5, an - 0.5 + 2 * Math.PI); g.closePath(); g.fill(); g.stroke();
-    var u = r * 0.5; g.beginPath(); g.moveTo(ex - u, ey); g.lineTo(ex, ey - u); g.lineTo(ex + u, ey); // a roof over a door
-    g.moveTo(ex - u * 0.7, ey - u * 0.25); g.lineTo(ex - u * 0.7, ey + u * 0.8); g.lineTo(ex + u * 0.7, ey + u * 0.8); g.lineTo(ex + u * 0.7, ey - u * 0.25);
-    g.moveTo(ex - u * 0.2, ey + u * 0.8); g.lineTo(ex - u * 0.2, ey + u * 0.3); g.lineTo(ex + u * 0.2, ey + u * 0.3); g.lineTo(ex + u * 0.2, ey + u * 0.8); g.stroke();
+    var u = r * 0.62; g.beginPath(); for (var i = 0; i <= 40; i++) { var w = i * 0.33, q = u * (0.12 + 0.88 * i / 40); g[i ? 'lineTo' : 'moveTo'](ex + Math.cos(w) * q, ey + Math.sin(w) * q * 0.9); } g.stroke(); // a spiral shell: a crab city, no house
     g.restore(); disc = { x: ex, y: ey, r: Math.max(r, 22 * dpr) }; return disc;
   }
   function listen(doc) {

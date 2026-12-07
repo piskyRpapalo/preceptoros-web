@@ -1,4 +1,4 @@
-// The talking head (Mission D, 2026-11-16): the preceptor's real face (the pixel bust, assets/caras/preceptor-habla0…2) beside
+// The talking head (Mission D, 2026-11-16): the Preceptor as our blue crab (assets/caras/preceptor-habla0…2, since 2026-12-06) beside
 // a comic box that reveals an answer ALREADY RECEIVED, phrase by phrase, with a pause at each stop and the mouth moving
 // only while a phrase is being revealed. It is presentation, never a fake stream: it starts after the whole text exists.
 // Accessibility: the full text stays where it was (a live region or the conversation log), only veiled for the eye;
@@ -7,8 +7,8 @@
 // with the visitor's own sound choice on) says the same full text, once.
 (function (root) {
   'use strict';
-  // the speaking face is the pixel bust (Sovereign 2026-11-16: «esta es la cara que habla»): closed, half, open. The sheet's
-  // flash and eye-ring frames are not mouth shapes and stay out of speech (no flicker). Index 0 is closed; 1–4 open.
+  // the one who speaks is the blue crab of the map (Sovereign 2026-12-06: the face retires; crab_body.js drawn by
+  // bin/icons_from_emblem.py): claws closed, half open, open and raised. Index 0 is closed; 1–4 open.
   var FACES = ['/assets/caras/preceptor-habla0-180.webp', '/assets/caras/preceptor-habla1-180.webp', '/assets/caras/preceptor-habla2-180.webp', '/assets/caras/preceptor-habla1-180.webp', '/assets/caras/preceptor-habla2-180.webp'];
   var MS_PER_CHAR = 34, MIN = 240, MAX = 2600, STOP = 220, BREATH = 80, TICK = 34; // a short tick: one word at a time, fluid, never several words in one jump
   // Pure: phrases(text) → the text cut at its natural stops (. ! ? ; : and « · »), long ones again at commas; joining

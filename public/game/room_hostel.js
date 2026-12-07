@@ -1,100 +1,137 @@
-// The Hostel's lit room (Lanternsea R03, owner 2026-12-06: «continúa con el resto; expande los gráficos»). The picture
-// drawn once per state by room_light.js: back wall, side walls and floor in one-point perspective, and the four pieces
-// that stand for the Hostel's four options (building_interiors.json): the bunks, a brass balance, the welcome lantern by
-// the open door to the sea, and a fogged porthole. Each piece wears its option's seal, the same figure as its card
-// (○ LIVE, □ NO_DATA), never colour alone. Colours are Acho roles resolved from the --a<hex> bands, so the room follows
-// Day or night colours like the rest of the page. Soft shapes only. A 480×360 room; the floor's back edge is y = 236.
+// The Hostel's lit room (Lanternsea R03; owner 2026-12-06: «estamos haciendo una ciudad de cangrejos, no humanos»). A
+// crab's inn is a burrow, not a human bedroom: a cave of rounded stones on a rippled sand floor, two sleeping hollows in
+// the rock lined with sea-grass, a driftwood balance with two clam-shell pans, a lantern jelly hanging from a coral twig
+// by the round burrow mouth, and a natural window in the rock where the fog drifts. Four pieces, one per Hostel option
+// (building_interiors.json), each wearing its option's seal, the same figure as its card (○ LIVE, □ NO_DATA), never
+// colour alone. Colours are Acho roles resolved from the --a<hex> bands by room_light.js, so the room follows Day or night.
+// Soft shapes only. A 480×360 room; the floor's back edge is y = 236.
 (function (root) {
   'use strict';
   var TAU = Math.PI * 2;
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function ink(g, C, w) { g.lineWidth = w || 2.5; g.strokeStyle = C('ink'); g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
   function fill(g, C, role, w) { g.fillStyle = C(role); g.fill(); ink(g, C, w); }
+  function oval(g, x, y, a, b) { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); }
+  // Pure: a fixed little sequence in 0..1 (no chance: the room is the same picture every time).
+  function n(i) { var v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); }
+  // a pebble: a soft rounded stone with a light cap
+  function pebble(g, C, x, y, w, h, role) {
+    oval(g, x, y, w, h); fill(g, C, role || 'shade', 1.6);
+    oval(g, x - w * 0.25, y - h * 0.35, w * 0.4, h * 0.25); g.fillStyle = C('card', 0.45); g.fill();
+  }
 
   function walls(g, C) {
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(480, 0); g.lineTo(384, 40); g.lineTo(96, 40); g.closePath(); g.fillStyle = C('shade'); g.fill();
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(480, 0); g.lineTo(384, 40); g.lineTo(96, 40); g.closePath(); g.fillStyle = C.mix('shade', 'ink', 0.25); g.fill();
     g.fillStyle = C('sand'); g.fillRect(96, 40, 288, 196);
-    // each plank seam takes a shadow on one edge and a highlight on the other, so the wall reads as wood
-    for (var y = 58; y < 236; y += 18) { g.fillStyle = C('shade'); g.fillRect(96, y, 288, 2); g.fillStyle = C('card'); g.fillRect(96, y + 2, 288, 1); }
+    // the back wall: round stones piled by claws, no two alike, never laid in courses like bricks
+    var i = 0, y, x, w, h;
+    g.save(); g.beginPath(); g.rect(96, 40, 288, 196); g.clip();
+    for (y = 50; y < 250; y += 21) {
+      for (x = 90 + n(y) * 20; x < 392; x += w * 1.7 + 3) {
+        w = 11 + n(i++) * 13; h = 8 + n(i++) * 5;
+        var cy = y + (n(i++) - 0.5) * 8;
+        oval(g, x + w, cy, w, h); g.fillStyle = C.mix('sand', 'shade', 0.2 + n(i++) * 0.45); g.fill(); g.lineWidth = 1.5; g.strokeStyle = C.mix('shade', 'ink', 0.3); g.stroke();
+        oval(g, x + w * 0.7, cy - h * 0.4, w * 0.45, h * 0.25); g.fillStyle = C('card', 0.45); g.fill();
+      }
+    }
+    g.restore();
+    // the side walls: bare rock, its strata in slow waves
     [[0, 96], [480, 384]].forEach(function (s) {
       g.beginPath(); g.moveTo(s[0], 0); g.lineTo(s[1], 40); g.lineTo(s[1], 236); g.lineTo(s[0], 330); g.closePath(); g.fillStyle = C('seam'); g.fill();
-      for (var t = 0.1; t < 1; t += 0.1) {
-        g.beginPath(); g.moveTo(s[1], 40 + 196 * t); g.lineTo(s[0], 330 * t); g.strokeStyle = C('shade'); g.lineWidth = 2; g.stroke();
-        g.beginPath(); g.moveTo(s[1], 42 + 196 * t); g.lineTo(s[0], 3 + 330 * t); g.strokeStyle = C('card'); g.lineWidth = 1; g.stroke();
+      for (var t = 0.12; t < 1; t += 0.13) {
+        g.beginPath();
+        for (var u = 0; u <= 1.001; u += 0.1) { var xx = s[0] + (s[1] - s[0]) * u, yy = 330 * t + (40 + 196 * t - 330 * t) * u + Math.sin(u * 9 + t * 20) * 3; if (u === 0) { g.moveTo(xx, yy); } else { g.lineTo(xx, yy); } }
+        g.strokeStyle = C('shade'); g.lineWidth = 2; g.stroke();
       }
     });
-    g.beginPath(); g.moveTo(96, 236); g.lineTo(384, 236); g.lineTo(520, 360); g.lineTo(-40, 360); g.closePath(); g.fillStyle = C('wood'); g.fill();
-    for (var k = 1; k < 12; k++) {
-      var t2 = k / 12, xb = 96 + 288 * t2, xf = -40 + 560 * t2;
-      g.beginPath(); g.moveTo(xb, 236); g.lineTo(xf, 360); g.strokeStyle = C.mix('wood', 'ink', 0.35); g.lineWidth = 2; g.stroke();
-      g.beginPath(); g.moveTo(xb + 1.2, 236); g.lineTo(xf + 2.5, 360); g.strokeStyle = C.mix('wood', 'card', 0.35); g.lineWidth = 1; g.stroke();
+    // the floor: sand with ripples left by the tide
+    g.beginPath(); g.moveTo(96, 236); g.lineTo(384, 236); g.lineTo(520, 360); g.lineTo(-40, 360); g.closePath(); g.fillStyle = C.mix('sand', 'shade', 0.55); g.fill();
+    for (var r = 0; r < 7; r++) {
+      var f = Math.pow((r + 0.6) / 7, 1.4), yb = 236 + 124 * f, xl = 96 - 136 * f, xr = 384 + 136 * f;
+      g.beginPath(); g.moveTo(xl, yb);
+      for (var q = xl; q < xr; q += 16 + 10 * f) { g.quadraticCurveTo(q + 8 + 5 * f, yb - 3 - 3 * f, q + 16 + 10 * f, yb); }
+      g.strokeStyle = C('sand'); g.lineWidth = 1.2 + 1.5 * f; g.stroke();
     }
-    [252, 276, 310].forEach(function (yy, i) {
-      var f = (yy - 236) / 124; g.beginPath();
-      for (var q = 0; q < 12; q += 2) { var a = (q + i % 2) / 12; g.moveTo(96 - 136 * f + (288 + 272 * f) * a, yy); g.lineTo(96 - 136 * f + (288 + 272 * f) * (a + 1 / 12), yy); }
-      g.strokeStyle = C.mix('wood', 'ink', 0.3); g.lineWidth = 1.5; g.stroke();
-    });
+    [[52, 344, 9, 5], [408, 336, 11, 6], [452, 350, 7, 4], [318, 322, 6, 3.5], [118, 254, 5, 3]].forEach(function (p) { pebble(g, C, p[0], p[1], p[2], p[3], 'seam'); });
     g.beginPath(); g.moveTo(96, 40); g.lineTo(96, 236); g.lineTo(384, 236); g.lineTo(384, 40); g.closePath(); ink(g, C);
     g.beginPath(); g.moveTo(96, 236); g.lineTo(0, 330); g.moveTo(384, 236); g.lineTo(480, 330); ink(g, C);
   }
+  // A five-armed star: soft lobes, never points.
+  function star(g, C, x, y, r, role, a0) {
+    g.beginPath();
+    for (var k = 0; k <= 60; k++) { var a = a0 + TAU * k / 60, rad = r * (0.55 + 0.45 * Math.pow(Math.abs(Math.cos(a * 2.5 - a0 * 2.5)), 1.6)); g.lineTo(x + rad * Math.cos(a), y + rad * Math.sin(a)); }
+    g.closePath(); fill(g, C, role, 2);
+  }
   function wallThings(g, C) {
-    // shelf with jars, a small framed picture of the sea
-    rr(g, 112, 102, 126, 8, 4); fill(g, C, 'wood', 2);
-    [[124, 12, 18, 'sea'], [146, 10, 24, 'quilt'], [168, 13, 16, 'gold'], [192, 9, 22, 'pink'], [214, 12, 19, 'sea']].forEach(function (j) { rr(g, j[0], 102 - j[2], j[1] * 1.4, j[2], 5); fill(g, C, j[3], 2); });
-    rr(g, 132, 124, 72, 52, 8); fill(g, C, 'card');
-    g.save(); rr(g, 136, 128, 64, 44, 6); g.clip(); g.fillStyle = C('sea'); g.fillRect(136, 128, 64, 44);
-    g.beginPath(); g.moveTo(132, 156); for (var w = 132; w <= 208; w += 8) { g.quadraticCurveTo(w + 4, 150, w + 8, 156); }
-    g.lineTo(208, 176); g.lineTo(132, 176); g.closePath(); g.fillStyle = C('teal'); g.fill();
-    g.beginPath(); g.arc(184, 142, 6, 0, TAU); g.fillStyle = C('gold'); g.fill(); g.restore();
-    // the open door to the sea (its water is live) and its leaf
-    g.beginPath(); g.moveTo(266, 236); g.lineTo(266, 158); g.arc(304, 158, 38, Math.PI, 0); g.lineTo(342, 236); g.closePath(); fill(g, C, 'deep', 3);
-    g.beginPath(); g.moveTo(342, 236); g.lineTo(342, 160); g.quadraticCurveTo(352, 150, 356, 166); g.lineTo(356, 244); g.closePath(); fill(g, C, 'quilt');
-    g.beginPath(); g.arc(350, 204, 2.5, 0, TAU); g.fillStyle = C('ink'); g.fill();
-    // the rug under the table
-    g.beginPath(); g.ellipse(220, 302, 112, 28, 0, 0, TAU); fill(g, C, 'quilt');
-    g.beginPath(); g.ellipse(220, 302, 92, 21, 0, 0, TAU); g.strokeStyle = C('pink'); g.lineWidth = 4; g.stroke();
-    g.beginPath(); g.ellipse(220, 302, 70, 15, 0, 0, TAU); g.setLineDash([6, 6]); g.strokeStyle = C('card'); g.lineWidth = 2; g.stroke(); g.setLineDash([]);
+    // a niche scooped in the stones, keeping what the guests found: a cone shell, a scallop, a sea urchin, a pearl
+    g.beginPath(); g.moveTo(112, 112); g.lineTo(112, 84); g.quadraticCurveTo(112, 66, 130, 66); g.lineTo(222, 66); g.quadraticCurveTo(240, 66, 240, 84); g.lineTo(240, 112); g.closePath(); fill(g, C, 'seam', 2.5);
+    g.beginPath(); g.moveTo(124, 110); g.quadraticCurveTo(130, 78, 138, 76); g.quadraticCurveTo(146, 86, 150, 110); g.closePath(); fill(g, C, 'quilt', 2);
+    g.beginPath(); g.moveTo(129, 100); g.quadraticCurveTo(138, 96, 146, 100); g.moveTo(133, 89); g.quadraticCurveTo(139, 86, 144, 89); ink(g, C, 1.2);
+    g.beginPath(); g.moveTo(160, 110); g.arc(176, 110, 16, Math.PI, 0); g.closePath(); fill(g, C, 'pink', 2);
+    g.beginPath(); for (var k = 1; k < 5; k++) { var a = Math.PI + Math.PI * k / 5; g.moveTo(176, 110); g.lineTo(176 + 15 * Math.cos(a), 110 + 15 * Math.sin(a)); } ink(g, C, 1.2);
+    oval(g, 206, 102, 12, 9); fill(g, C, 'teal', 2);
+    for (k = 0; k < 9; k++) { var b = TAU * k / 9; g.beginPath(); g.arc(206 + 8 * Math.cos(b), 101 + 6 * Math.sin(b), 1.6, 0, TAU); g.fillStyle = C('card'); g.fill(); }
+    g.beginPath(); g.arc(229, 105, 6, 0, TAU); fill(g, C, 'card', 1.8);
+    // a sea star resting on the wall, and the burrow mouth to the open sea, rimmed with pebbles
+    star(g, C, 168, 152, 22, 'quilt', -0.3);
+    g.beginPath(); g.arc(168, 152, 4, 0, TAU); g.fillStyle = C('pink'); g.fill();
+    g.beginPath(); g.moveTo(266, 236); g.lineTo(266, 162); g.bezierCurveTo(266, 112, 342, 112, 342, 162); g.lineTo(342, 236); g.closePath(); fill(g, C, 'deep', 3);
+    for (k = 0; k < 13; k++) {
+      var t = k / 12, px, py;
+      if (t < 0.3) { px = 262; py = 232 - t / 0.3 * 70; } else if (t > 0.7) { px = 346; py = 162 + (t - 0.7) / 0.3 * 70; } else { var c = Math.PI + (t - 0.3) / 0.4 * Math.PI; px = 304 + 44 * Math.cos(c); py = 160 + 40 * Math.sin(c); }
+      pebble(g, C, px, py, 8 + n(k + 40) * 3, 6 + n(k + 50) * 2);
+    }
+    // a sea-grass mat under the balance, woven by claws
+    oval(g, 220, 302, 112, 28); fill(g, C, 'teal');
+    oval(g, 220, 302, 104, 24); g.fillStyle = C.mix('teal', 'sand', 0.55); g.fill();
+    g.beginPath(); for (k = 0; k < 28; k++) { var e = TAU * k / 28; g.moveTo(220 + 70 * Math.cos(e), 302 + 15 * Math.sin(e)); g.quadraticCurveTo(220 + 92 * Math.cos(e + 0.08), 302 + 21 * Math.sin(e + 0.08), 220 + 102 * Math.cos(e + 0.12), 302 + 23 * Math.sin(e + 0.12)); }
+    g.strokeStyle = C('teal'); g.lineWidth = 2; g.stroke();
   }
-  function bunks(g, C, night) {
-    [22, 150].forEach(function (x) { rr(g, x, 150, 10, 182, 5); fill(g, C, 'wood'); });
-    [166, 252].forEach(function (y) {
-      rr(g, 26, y + 22, 132, 12, 6); fill(g, C, 'wood');
-      rr(g, 30, y + 4, 124, 22, 10); fill(g, C, 'card');
-      g.beginPath(); g.moveTo(64, y + 2); g.bezierCurveTo(96, y - 6, 128, y + 2, 154, y + 4); g.lineTo(154, y + 26); g.lineTo(64, y + 26); g.closePath(); fill(g, C, 'quilt');
-      g.beginPath(); for (var q = 76; q < 150; q += 18) { g.moveTo(q, y + 4); g.lineTo(q + 4, y + 24); } g.strokeStyle = C('pink'); g.lineWidth = 2; g.stroke();
-      g.beginPath(); g.ellipse(46, y + 6, 14, 8, -0.1, 0, TAU); fill(g, C, 'card', 2);
-      // the reading lamp: open with a flame at night, a closed shutter by day (shape, not colour alone)
+  // The sleeping hollows: two cups scooped in a rock, lined with sea-grass, each with a glow anemone that opens at night
+  // (tentacles out, lit) and closes by day (a bud): shape, not colour alone. Ledges in the rock instead of a ladder.
+  function hollows(g, C, night) {
+    // the rock: a heap of boulders, outlined as one (every boulder stroked, then all filled over the inner lines)
+    var B = [[52, 190, 44, 50], [116, 196, 48, 54], [86, 160, 52, 26], [44, 292, 40, 46], [122, 290, 46, 48], [84, 238, 70, 40], [30, 240, 20, 40], [146, 246, 22, 46]];
+    B.forEach(function (b) { oval(g, b[0], b[1], b[2], b[3]); ink(g, C, 6); });
+    B.forEach(function (b, k) { oval(g, b[0], b[1], b[2], b[3]); g.fillStyle = C.mix('wood', 'shade', n(k + 70) * 0.25); g.fill(); });
+    B.forEach(function (b) { g.beginPath(); g.arc(b[0] - b[2] * 0.2, b[1] - b[3] * 0.2, Math.min(b[2], b[3]) * 0.7, Math.PI * 1.1, Math.PI * 1.55); g.strokeStyle = C('card', 0.35); g.lineWidth = 3; g.stroke(); });
+    [176, 262].forEach(function (y) {
+      g.beginPath(); g.moveTo(26, y + 28); g.bezierCurveTo(24, y - 6, 150, y - 8, 152, y + 28); g.closePath(); fill(g, C, 'deep', 2.5);
+      g.beginPath(); g.moveTo(32, y + 28); g.bezierCurveTo(46, y + 10, 132, y + 8, 146, y + 28); g.closePath(); fill(g, C, 'teal', 2);
+      g.beginPath(); for (var q = 40; q < 142; q += 9) { g.moveTo(q, y + 28); g.quadraticCurveTo(q + 3, y + 14, q + 7 + n(q) * 3, y + 10 + n(q + y) * 6); } g.strokeStyle = C.mix('teal', 'sand', 0.5); g.lineWidth = 2; g.stroke();
+      oval(g, 50, y + 16, 15, 9); fill(g, C, 'pink', 2);
+      oval(g, 46, y + 13, 6, 3); g.fillStyle = C('card', 0.6); g.fill();
       var lx = 74, ly = y - 18;
-      g.beginPath(); g.moveTo(lx, ly - 10); g.lineTo(lx, ly - 4); ink(g, C, 2);
-      rr(g, lx - 7, ly - 4, 14, 14, 6); fill(g, C, night ? 'gold' : 'brass', 2);
-      if (night) { g.beginPath(); g.moveTo(lx, ly - 1); g.quadraticCurveTo(lx + 4, ly + 4, lx, ly + 7); g.quadraticCurveTo(lx - 4, ly + 4, lx, ly - 1); g.fillStyle = C('flame'); g.fill(); }
-      else { g.beginPath(); g.moveTo(lx - 5, ly + 1); g.lineTo(lx + 5, ly + 1); g.moveTo(lx - 5, ly + 5); g.lineTo(lx + 5, ly + 5); ink(g, C, 1.5); }
+      g.beginPath(); g.moveTo(lx - 7, ly + 12); g.quadraticCurveTo(lx, ly + 4, lx + 7, ly + 12); g.closePath(); fill(g, C, 'pink', 2);
+      if (night) {
+        g.beginPath(); for (var k = 0; k < 7; k++) { var a = Math.PI + Math.PI * (k + 0.5) / 7; g.moveTo(lx, ly + 6); g.quadraticCurveTo(lx + 8 * Math.cos(a), ly + 2 + 8 * Math.sin(a), lx + 11 * Math.cos(a), ly + 6 + 11 * Math.sin(a)); }
+        g.strokeStyle = C('gold'); g.lineWidth = 3; g.stroke(); g.beginPath(); g.arc(lx, ly + 5, 4, 0, TAU); g.fillStyle = C('flame'); g.fill();
+      } else { g.beginPath(); g.moveTo(lx - 5, ly + 7); g.quadraticCurveTo(lx, ly - 6, lx + 5, ly + 7); g.closePath(); fill(g, C, 'quilt', 1.8); }
     });
-    g.beginPath(); g.moveTo(118, 196); g.lineTo(124, 330); g.moveTo(138, 196); g.lineTo(144, 330);
-    for (var r = 214; r < 330; r += 24) { g.moveTo(119 + (r - 196) * 0.045, r); g.lineTo(139 + (r - 196) * 0.045, r); } ink(g, C, 3);
+    [[166, 232], [170, 270], [166, 306]].forEach(function (p, k) { pebble(g, C, p[0], p[1], 10 + k, 6); }); // stepping stones up the rock
   }
+  // The balance: a driftwood beam on a cairn, two clam-shell pans on sea-grass cords; level, because the pearl and the
+  // measure (a cube of sea glass) weigh the same.
   function balance(g, C) {
-    g.beginPath(); g.moveTo(214, 268); g.lineTo(210, 300); g.lineTo(232, 300); g.lineTo(228, 268); g.closePath(); fill(g, C, 'wood');
-    g.beginPath(); g.ellipse(221, 302, 22, 6, 0, 0, TAU); fill(g, C, 'wood');
-    g.beginPath(); g.ellipse(221, 266, 44, 11, 0, 0, TAU); g.fillStyle = C.mix('wood', 'card', 0.35); g.fill(); ink(g, C);
-    // level, because the pearl and the measure weigh the same
-    rr(g, 217, 216, 8, 46, 4); fill(g, C, 'brass', 2);
-    g.beginPath(); g.ellipse(221, 262, 16, 4, 0, 0, TAU); fill(g, C, 'brass', 2);
-    rr(g, 184, 212, 74, 7, 3.5); fill(g, C, 'brass', 2);
-    g.beginPath(); g.arc(221, 212, 6, 0, TAU); fill(g, C, 'card', 2);
+    pebble(g, C, 221, 294, 24, 9, 'shade'); pebble(g, C, 221, 280, 18, 8, 'seam'); pebble(g, C, 221, 268, 13, 7, 'shade');
+    g.beginPath(); g.moveTo(218, 262); g.quadraticCurveTo(214, 240, 219, 218); g.lineTo(224, 218); g.quadraticCurveTo(229, 240, 225, 262); g.closePath(); fill(g, C, 'wood', 2);
+    g.beginPath(); g.moveTo(186, 216); g.bezierCurveTo(200, 209, 240, 211, 256, 214); g.quadraticCurveTo(260, 218, 256, 220); g.bezierCurveTo(240, 217, 200, 216, 186, 222); g.quadraticCurveTo(182, 219, 186, 216); g.closePath(); fill(g, C, 'wood', 2);
+    g.beginPath(); g.arc(221, 213, 5, 0, TAU); fill(g, C, 'card', 2);
     [190, 252].forEach(function (px, i) {
-      g.beginPath(); g.moveTo(px, 219); g.lineTo(px - 11, 240); g.moveTo(px, 219); g.lineTo(px + 11, 240); ink(g, C, 1.5);
-      g.beginPath(); g.moveTo(px - 15, 240); g.quadraticCurveTo(px, 254, px + 15, 240); g.closePath(); fill(g, C, 'brass', 2);
-      if (i === 0) { g.beginPath(); g.arc(px, 236, 5, 0, TAU); fill(g, C, 'card', 1.5); } else { rr(g, px - 6, 230, 12, 10, 3); fill(g, C, 'teal', 1.5); }
+      g.beginPath(); g.moveTo(px, 219); g.quadraticCurveTo(px - 8, 228, px - 12, 240); g.moveTo(px, 219); g.quadraticCurveTo(px + 8, 228, px + 12, 240); g.strokeStyle = C('teal'); g.lineWidth = 1.8; g.stroke();
+      g.beginPath(); g.moveTo(px - 16, 240); g.quadraticCurveTo(px, 258, px + 16, 240); g.closePath(); fill(g, C, 'quilt', 2);
+      g.beginPath(); for (var k = -2; k <= 2; k++) { g.moveTo(px + k * 5, 241); g.lineTo(px + k * 3.2, 250); } ink(g, C, 1);
+      if (i === 0) { g.beginPath(); g.arc(px, 235, 5, 0, TAU); fill(g, C, 'card', 1.5); } else { rr(g, px - 6, 229, 12, 10, 3); fill(g, C, 'teal', 1.5); }
     });
   }
+  // The welcome light: a lantern jelly on a coral twig, its bell lit, its arms drifting.
   function lantern(g, C) {
-    g.beginPath(); g.moveTo(384, 140); g.lineTo(366, 140); g.lineTo(366, 150); ink(g, C, 3);
-    g.beginPath(); g.arc(366, 153, 3, 0, TAU); ink(g, C, 2);
-    g.beginPath(); g.moveTo(354, 162); g.quadraticCurveTo(366, 150, 378, 162); g.closePath(); fill(g, C, 'brass');
-    rr(g, 355, 162, 22, 28, 7); fill(g, C, 'gold');
-    g.beginPath(); g.moveTo(366, 162); g.lineTo(366, 190); g.moveTo(355, 176); g.lineTo(377, 176); g.strokeStyle = C('brass'); g.lineWidth = 2; g.stroke();
-    rr(g, 356, 190, 20, 6, 3); fill(g, C, 'brass', 2);
+    g.beginPath(); g.moveTo(384, 134); g.quadraticCurveTo(372, 132, 366, 146); g.moveTo(374, 136); g.quadraticCurveTo(376, 128, 372, 124); g.strokeStyle = C('quilt'); g.lineWidth = 5; g.stroke();
+    g.beginPath(); g.moveTo(384, 134); g.quadraticCurveTo(372, 132, 366, 146); ink(g, C, 1.2);
+    g.beginPath(); g.moveTo(366, 146); g.lineTo(366, 152); ink(g, C, 1.5);
+    g.beginPath(); for (var k = 0; k < 5; k++) { var x = 357 + k * 4.5; g.moveTo(x, 172); g.bezierCurveTo(x - 4, 180, x + 4, 186, x - 1, 196); } g.strokeStyle = C('gold'); g.lineWidth = 2; g.stroke();
+    g.beginPath(); g.moveTo(352, 172); g.bezierCurveTo(350, 150, 382, 150, 380, 172); g.quadraticCurveTo(373, 167, 366, 172); g.quadraticCurveTo(359, 167, 352, 172); g.closePath(); fill(g, C, 'gold', 2.5);
+    oval(g, 361, 160, 4, 2.5); g.fillStyle = C('card', 0.7); g.fill();
   }
   // The seal on each piece: a circle for LIVE, a square for NO_DATA, as on its card. The lit piece's seal grows, fills,
   // and a dashed ring goes round the piece.
@@ -111,27 +148,28 @@
       g.strokeStyle = C(on ? 'card' : 'ink'); g.lineWidth = 2; g.stroke();
     });
   }
+  // A ring of barnacles round a natural opening in the rock (the skylight, the fog window).
+  function barnacles(g, C, x, y, a, b, m) {
+    for (var k = 0; k < m; k++) { var t = TAU * k / m; g.beginPath(); g.arc(x + a * Math.cos(t), y + b * Math.sin(t), 3 + n(k + m) * 2, 0, TAU); fill(g, C, k % 3 ? 'shade' : 'card', 1.4); }
+  }
   // live(g, C, t, still): the room's own openings, drawn every frame over the still room. The skylight's moving surface,
-  // the sea beyond the open door with its kelp, and the porthole's fog with a small fish lamp always showing through.
-  function door(g) { g.beginPath(); g.moveTo(268, 236); g.lineTo(268, 158); g.arc(304, 158, 36, Math.PI, 0); g.lineTo(340, 236); g.closePath(); }
+  // the sea beyond the burrow mouth with its kelp, and the window's fog with a small lantern fish always showing through.
+  function door(g) { g.beginPath(); g.moveTo(268, 236); g.lineTo(268, 162); g.bezierCurveTo(268, 116, 340, 116, 340, 162); g.lineTo(340, 236); g.closePath(); }
   function live(g, C, t, still) {
     var i, sw = still ? 0 : Math.sin(t * 0.3) * 3, dr = still ? 0 : t * 4;
-    g.save(); g.beginPath(); g.ellipse(240, 20, 54, 10, 0, 0, TAU); g.clip(); g.fillStyle = C('sea'); g.fillRect(186, 10, 108, 20);
+    g.save(); oval(g, 240, 20, 54, 10); g.clip(); g.fillStyle = C('sea'); g.fillRect(186, 10, 108, 20);
     g.strokeStyle = C('beam', 0.7); g.lineWidth = 1.5;
     for (i = 0; i < 3; i++) { g.beginPath(); for (var x = 186; x <= 294; x += 4) { var y = 14 + i * 5 + Math.sin(x * 0.09 + (still ? 0 : t * 0.6) + i * 2) * 1.6; if (x === 186) { g.moveTo(x, y); } else { g.lineTo(x, y); } } g.stroke(); }
-    g.restore(); g.beginPath(); g.ellipse(240, 20, 56, 11, 0, 0, TAU); g.lineWidth = 4; g.strokeStyle = C('brass'); g.stroke();
-    g.beginPath(); g.ellipse(240, 20, 59, 13, 0, 0, TAU); ink(g, C, 2);
+    g.restore(); oval(g, 240, 20, 56, 11); ink(g, C, 2.5); barnacles(g, C, 240, 20, 60, 13, 16);
     g.save(); door(g); g.clip(); var dg = g.createLinearGradient(0, 122, 0, 236); dg.addColorStop(0, C('sea')); dg.addColorStop(1, C('deep')); g.fillStyle = dg; g.fillRect(268, 120, 72, 118);
     g.fillStyle = C.mix('teal', 'deep', 0.5);
     [282, 300, 326].forEach(function (kx, j) { var k = still ? 0 : Math.sin(t * 0.5 + j * 1.7) * 3; g.beginPath(); g.moveTo(kx - 4, 236); g.quadraticCurveTo(kx - 8 + k, 210, kx - 3 + k, 186 + j * 6); g.arc(kx + k, 186 + j * 6, 3, Math.PI, 0); g.quadraticCurveTo(kx + 6 + k, 210, kx + 4, 236); g.closePath(); g.fill(); });
     g.restore();
-    g.save(); g.beginPath(); g.ellipse(432, 150, 22, 34, 0, 0, TAU); g.clip(); g.fillStyle = C.mix('sea', 'deep', 0.35); g.fillRect(410, 116, 44, 68);
-    g.beginPath(); g.ellipse(432 + sw, 150, 9, 6, 0, 0, TAU); g.fillStyle = C('deep', 0.6); g.fill();
+    g.save(); oval(g, 432, 150, 22, 34); g.clip(); g.fillStyle = C.mix('sea', 'deep', 0.35); g.fillRect(410, 116, 44, 68);
+    oval(g, 432 + sw, 150, 9, 6); g.fillStyle = C('deep', 0.6); g.fill();
     g.beginPath(); g.arc(436 + sw, 136, 2.4, 0, TAU); g.fillStyle = C('glow'); g.fill();
     for (i = 0; i < 6; i++) { g.beginPath(); g.arc(406 + ((i * 17 + dr) % 64), 124 + (i * 23) % 56, 11 + (i % 3) * 4, 0, TAU); g.fillStyle = C('bubble', 0.3); g.fill(); }
-    g.restore(); g.beginPath(); g.ellipse(432, 150, 23, 35, 0, 0, TAU); g.lineWidth = 6; g.strokeStyle = C('brass'); g.stroke();
-    g.beginPath(); g.ellipse(432, 150, 27, 39, 0, 0, TAU); ink(g, C, 2);
-    [[432, 113], [432, 187], [407, 150], [457, 150]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 2, 0, TAU); g.fillStyle = C('ink'); g.fill(); });
+    g.restore(); oval(g, 432, 150, 23, 35); ink(g, C, 3); barnacles(g, C, 432, 150, 27, 39, 18);
   }
   // around(g, C, x0, x1, y1): what is seen beside the box on a wide sheet, far kelp and the sea floor it stands on.
   function around(g, C, x0, x1, y1) {
@@ -146,17 +184,17 @@
   // The four pieces, one per option, in the order of building_interiors.json: where each stands (box), where its seal
   // hangs (tag) and where its ring starts on the floor (floor).
   var PIECES = [
-    { option: 'play-without-account', box: [14, 142, 150, 192], tag: [88, 134], floor: [92, 336] },
+    { option: 'play-without-account', box: [14, 140, 164, 194], tag: [92, 130], floor: [92, 336] },
     { option: 'what-you-need', box: [176, 200, 90, 106], tag: [221, 190], floor: [221, 304] },
-    { option: 'welcome-again', box: [344, 124, 44, 72], tag: [366, 112], floor: [356, 252] },
-    { option: 'fog', box: [402, 104, 60, 94], tag: [432, 94], floor: [420, 306] }
+    { option: 'welcome-again', box: [344, 120, 44, 80], tag: [366, 110], floor: [356, 252] },
+    { option: 'fog', box: [398, 104, 68, 94], tag: [432, 94], floor: [420, 306] }
   ];
   var room = {
     id: 'hostel', W: 480, H: 360, roi: [0, 4, 480, 344], pieces: PIECES,
     // the opening where bubbles rise [x0, x1, arch centre y, arch radius, sill y]; the shaft of light; the pool it lights
     door: [268, 340, 158, 36, 236], shaft: [188, 292, 24, 130, 350, 300], pool: [240, 300, 118, 30], live: live, around: around,
-    lamps: function (night) { return night ? [[366, 176, 70], [74, 155, 30], [74, 241, 30]] : [[366, 176, 52]]; },
-    paint: function (g, C, st) { walls(g, C); wallThings(g, C); bunks(g, C, st.night); balance(g, C); lantern(g, C); seals(g, C, st); }
+    lamps: function (night) { return night ? [[366, 166, 70], [74, 163, 30], [74, 249, 30]] : [[366, 166, 52]]; },
+    paint: function (g, C, st) { walls(g, C); wallThings(g, C); hollows(g, C, st.night); balance(g, C); lantern(g, C); seals(g, C, st); }
   };
   root.AtlasRooms = root.AtlasRooms || {}; root.AtlasRooms.hostel = room;
   if (typeof module === 'object' && module.exports) { module.exports = room; }
