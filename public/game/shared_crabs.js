@@ -4,8 +4,7 @@
 // Existing comic crab painter and Acho show the same state; no second multiplayer engine.
 (function (root) {
   'use strict';
-  // Pure: authority(location) → 'http://127.0.0.1:<port>' or null. Only loopback, only a port: no page can be
-  // pointed at another host. The test authority is never exposed on the public internet.
+  // Pure: authority(location) → 'http://127.0.0.1:<port>' or null: loopback and a port only; never another host.
   function authority(loc) {
     var m = /[?&]presence=(\d{2,5})(?:&|$)/.exec((loc && loc.search) || '');
     return m && /^(127\.0\.0\.1|localhost)$/.test((loc && loc.hostname) || '') ? 'http://127.0.0.1:' + m[1] : null;
@@ -34,8 +33,9 @@
   }
   // Pure: label(crab) → the words under another crab: its short id, and STALE when it fell silent.
   function label(c) { return c.id.slice(5, 9) + (c.seal === 'STALE' ? ' · STALE' : ''); }
-  // Pure: slot(s) → sideways place (crab widths) of the s-th crab on one hex: 0, +1, -1, +2… (own crab keeps the centre).
-  function slot(s) { return s ? (s % 2 ? 1 : -1) * Math.ceil(s / 2) : 0; }
+  // Pure: slot(s) → [x, y] in crab widths of the s-th crab on one hex: own crab in the centre, the rest in rings of six
+  // around it, flat like the floor (owner 2026-12-06: a ring, not a row).
+  function slot(s) { if (!s) { return [0, 0]; } var n = Math.ceil(s / 6), a = (s - 1) % 6 * 1.0472 + n * 0.5; return [Math.cos(a) * n * 1.15, Math.sin(a) * n * 0.6]; }
   function oval(g, x, y, rx, ry, a0, a1) { for (var i = 0; i <= 16; i++) { var a = a0 + (a1 - a0) * i / 16; g.lineTo(x + rx * Math.cos(a), y + ry * Math.sin(a)); } }
 
   function mount(doc, win) {
@@ -67,7 +67,7 @@
       if (!remote) { return; }
       var seal = verified === true ? 'LIVE' : 'NO_DATA', why = verified === true ? '' : (cause || 'unverified');
       line.dataset.state = seal; line.dataset.cause = why;
-      // Use the same bounded Acho frame core as map/presence. A missing frame is NO_DATA, not a fake renderer.
+      // The same bounded Acho frame core; a missing frame is NO_DATA.
       var F = root.AtlasStateFrames;
       if (!F || !F.stateFrame) { line.dataset.acho = 'NO_DATA(frame_core_unavailable)'; return; }
       var frame = F.stateFrame({ id: 'online/visit', sentence: text, waves: [] });
@@ -217,8 +217,7 @@
     }
     box.addEventListener('visitor:render', function (e) {
       var was = account; account = e.detail && e.detail.account ? e.detail.account : null;
-      // A real visitor is independent of a colony node. Reuse the EXISTING local free-walk
-      // cabin (0,0) when no node is LIVE. This is a crab spawn, NOT a node/service admission.
+      // A visitor is not a node: with no LIVE node it spawns at the free-walk cabin (0,0), not an admission.
       if (account && remote && !walker()) {
         var ow = root.AtlasOpenworldView && root.AtlasOpenworldView();
         if (ow && ow.controls && ow.controls.start) { ow.controls.start(true); }
@@ -240,8 +239,7 @@
       me.step(d).then(function (r) { if (!me) { return; } if (!r || r.ok !== true) { refused(r); } else if (r.at.q !== to.q || r.at.r !== to.r) { stop('the authority and this page disagree on the cell'); } else if (!FIXED) { look(); } });
     });
     // The other crabs, on the same map with the same body. Projection only: nothing here decides a position.
-    // This layer draws LAST (after fog, aura and names of map_chunks.js), or the fog would
-    // cover the very crabs it shows: it is added once the document has finished loading.
+    // Drawn LAST (after fog, aura and names), added once the document has loaded.
     function layer() { surface.addEventListener('visitor:draw', paint); redraw(); }
     if (doc.readyState === 'complete') { layer(); } else { win.addEventListener('load', layer); }
     function paint() {
@@ -255,13 +253,14 @@
       view.crabs.forEach(function (c) {
         if (c.id === me.id) { return; }
         var cell = V.world.cells.at[c.q + ',' + c.r], h0 = V.P(c.q, c.r), p = V.turn(h0.x, h0.y);
-        var x = V.G.cx + p.x * k + slot(c.slot) * 26 * k, y = V.G.cy + p.y * k - (cell ? V.height(cell) * V.HSTEP : 0) * k, stale = c.seal === 'STALE', t = label(c);
-        g.globalAlpha = stale ? 0.4 : 1;
+        var sl = slot(c.slot), x = V.G.cx + p.x * k + sl[0] * 26 * k, y = V.G.cy + p.y * k - (cell ? V.height(cell) * V.HSTEP : 0) * k + sl[1] * 26 * k, stale = c.seal === 'STALE', t = label(c);
+        g.globalAlpha = stale ? 0.3 : 1;
         B.draw(g, x, y, Math.max(k, 0.5) * 0.9, rest, V.H, stale ? 0.15 : 0.6, oval);
-        g.globalAlpha = 1; g.font = '600 ' + Math.round(11 * dpr) + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+        g.globalAlpha = 1; if (stale) { drawn.push({ id: c.id, q: c.q, r: c.r, seal: c.seal, x: Math.round(x), y: Math.round(y), tag: null }); return; } // a silent crab: a shadow, no tag
+        g.font = '600 ' + Math.round(11 * dpr) + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
         var tw = g.measureText(t).width + 8 * dpr;
         g.fillStyle = V.H.css(V.H.rgbOf(V.H.T.NEUTRAL.paper)); g.fillRect(x - tw / 2, y + 4 * dpr, tw, 15 * dpr);
-        g.strokeStyle = V.H.css(V.H.rgbOf(V.H.T.NEUTRAL.ink)); g.lineWidth = dpr; if (stale) { g.setLineDash([3 * dpr, 3 * dpr]); } g.strokeRect(x - tw / 2, y + 4 * dpr, tw, 15 * dpr); g.setLineDash([]);
+        g.strokeStyle = V.H.css(V.H.rgbOf(V.H.T.NEUTRAL.ink)); g.lineWidth = dpr; g.strokeRect(x - tw / 2, y + 4 * dpr, tw, 15 * dpr);
         g.fillStyle = V.H.css(V.H.rgbOf(V.H.T.NEUTRAL.ink)); g.fillText(t, x, y + 6 * dpr);
         drawn.push({ id: c.id, q: c.q, r: c.r, seal: c.seal, x: Math.round(x), y: Math.round(y), tag: [Math.round(x - tw / 2 + 3 * dpr), Math.round(y + 8 * dpr)] });
       });

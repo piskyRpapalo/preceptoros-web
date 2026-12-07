@@ -60,3 +60,9 @@ test('the retired embers are no longer drawn; the reef draws in their place; no 
     assert.ok(!/localStorage|fetch\(|XMLHttpRequest/.test(js), f + ' stores or sends something'); }
   assert.ok(/Math\.random/.test('var x = Math.random();'), 'sabotage: the chance rule is blind');
 });
+test('the first find: a still ring on the nearest thing until the first tap, then never again', () => {
+  const js = read('reef_life.js');
+  assert.match(js, /var cue = found \? null : spots\.filter\(function \(s\) \{ return hex\(s\) <= 4; \}\)/);
+  assert.match(js, /live\[s\.id\] = now\(\); found = true;/);
+  assert.ok(!/setLineDash[^;]*\bnow\(\)/.test(js), 'the ring moves with the clock');
+});

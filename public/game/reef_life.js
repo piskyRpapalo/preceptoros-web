@@ -6,10 +6,12 @@
 // notes for the anemone); one sentence in the map's line (ow.controls.say); an «acho:event» and surface.dataset.reef.
 // No state, no reward, nothing stored or sent: a tap changes nothing in the game. No chance, no clock beyond the
 // animation's own time; reduced motion shows the opened state still, then the closed one. Tap targets are 44 px.
+// A first find (owner 2026-12-06): until this page's first tap on the reef, the nearest thing within 4 hexes of the crab
+// wears a still dashed ring: no words, no motion; gone for good after the first tap.
 (function (root) {
   'use strict';
   var OPEN_MS = 2600, still = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var spots = null, key = '', hits = [], live = {}, raf = 0, near = {}, voices = null;
+  var spots = null, key = '', hits = [], live = {}, raf = 0, near = {}, voices = null, found = false;
   // Pure: place(cells, LA) → [{ id, kind, q, r }]: clams where the floor is highest (a boulder field), anemones in the
   // seagrass; never on a kept hex (the town, the Capital, a building's ring), and never two within 3 hexes of each other
   // (a find, not a crowd). Same cells, same places, every visit.
@@ -44,7 +46,7 @@
   }
   // wake(spot): the one door every answer walks through.
   function wake(s) {
-    live[s.id] = now();
+    live[s.id] = now(); found = true;
     var o = ow(), text = WORDS[s.kind], d = root.document;
     if (o && o.controls && o.controls.say) { o.controls.say(text); }
     load('/game/state_frames.js', 'AtlasStateFrames', function () { load('/game/acho_sonify.js', 'AtlasSonifyAcho', function () {
@@ -89,6 +91,8 @@
     var k = V.G.k; if (k < 0.45) { return hits; } // far away the reef is only its shapes
     var W = g.canvas ? g.canvas.width : 1e9, Hh = g.canvas ? g.canvas.height : 1e9, lit = 1, t = now();
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    var hex = function (s) { return wk ? (Math.abs(wk.q - s.q) + Math.abs(wk.r - s.r) + Math.abs(wk.q + wk.r - s.q - s.r)) / 2 : 99; };
+    var cue = found ? null : spots.filter(function (s) { return hex(s) <= 4; }).sort(function (a, b) { return hex(a) - hex(b) || (a.id < b.id ? -1 : 1); })[0];
     spots.forEach(function (s) {
       var c = V.world.cells.at[s.q + ',' + s.r], h0 = V.P(s.q, s.r), h1 = V.P(s.q + 1, s.r), p = V.turn(h0.x, h0.y), p1 = V.turn(h1.x, h1.y);
       var x = V.G.cx + p.x * k, y = V.G.cy + p.y * k - (c ? V.height(c) * V.HSTEP : 0) * k, u = Math.hypot(p1.x - p.x, p1.y - p.y) * k;
@@ -96,6 +100,8 @@
       var ph = still && still.matches ? (live[s.id] !== undefined ? 1 : 0) : phase(t - (live[s.id] === undefined ? -1e9 : live[s.id]));
       var by = wk && Math.abs(wk.q - s.q) + Math.abs(wk.r - s.r) + Math.abs(wk.q + wk.r - s.q - s.r) <= 2;
       if (s.kind === 'anemone' && by && !near[s.id]) { near[s.id] = true; } else if (!by) { delete near[s.id]; }
+      if (s === cue) { g.save(); g.setLineDash([5 * dpr, 5 * dpr]); g.lineWidth = 2 * dpr; g.strokeStyle = V.H.css(V.H.rgbOf(V.H.T.NEUTRAL.paper)); g.globalAlpha = 0.85;
+        g.beginPath(); g.ellipse(x, y - 0.08 * u, 0.55 * u, 0.32 * u, 0, 0, 6.283); g.stroke(); g.restore(); }
       if (s.kind === 'clam') { clam(g, x, y, u, ph, V.H, lit); } else { anemone(g, x, y, u, ph, by && !ph, V.H, lit); }
       if (ph > 0.5) { // a short tag over it while it is open: words on the map only while something happens
         var ink = V.H.css(V.H.rgbOf(V.H.T.NEUTRAL.ink)), t2 = SHORT[s.kind]; g.font = '700 ' + Math.round(11 * dpr) + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -117,7 +123,7 @@
       e.stopImmediatePropagation(); wake(h.s);
     }, true);
   }
-  var api = { place: place, phase: phase, draw: draw, hitAt: hitAt, wake: wake, WORDS: WORDS, SHORT: SHORT, OPEN_MS: OPEN_MS, spots: function () { return spots || []; }, hits: function () { return hits.slice(); } };
+  var api = { place: place, phase: phase, draw: draw, hitAt: hitAt, wake: wake, WORDS: WORDS, SHORT: SHORT, OPEN_MS: OPEN_MS, spots: function () { return spots || []; }, cue: function () { return !found; }, hits: function () { return hits.slice(); } };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasReefLife = api;
   if (root.document) { if (root.document.readyState === 'loading') { root.document.addEventListener('DOMContentLoaded', function () { listen(root.document); }); } else { listen(root.document); } }
