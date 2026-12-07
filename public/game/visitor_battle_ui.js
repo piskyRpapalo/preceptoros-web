@@ -3,6 +3,7 @@
   var box = root.document.getElementById('visitor-play'), last = null, renderer = null, running = false;
   if (!box) { return; }
   var doc = root.document, cur = null, surface = doc.getElementById('surface');
+  var rr = doc.createElement('script'); rr.src = '/game/reef_roles.js'; doc.head.appendChild(rr); // the reef rules every fight runs
   var face = doc.createElement('script'); face.src = '/game/duel_face.js'; doc.head.appendChild(face); // the duel's creature-wave face
   var cq = doc.createElement('script'); cq.src = '/game/conquest_sheet.js'; doc.head.appendChild(cq);
   var ca = doc.createElement('script'); ca.src = '/game/combat_acho.js'; doc.head.appendChild(ca);
@@ -31,7 +32,8 @@
       var result = await root.AtlasVisitorBattle.run(placeId, troops, cur.account.info().seed);
       if (!await root.AtlasVisitorBattle.verify(result, cur.account.info().seed)) { throw new Error('Replay did not verify'); }
       last = result; result.practice = !!practice; var won = result.combat.gana === 'asalto';
-      if (!practice) { if (cur.game.fought) { cur.game.fought(won); } if (won && mk) { conquer(mk); } } // practice counts nothing
+      if (!practice) { if (cur.game.fought) { cur.game.fought(won); } if (won && mk) { conquer(mk); } // practice counts nothing
+        var got = won && result.loot && cur.game.spoils && cur.game.spoils(placeId, result.loot.copper); result.lootLine = got ? ' · Loot: ' + result.loot.copper + ' copper to summon with' : won ? ' · No loot: this guardian was already looted this visit' : ''; }
       var GC = root.AtlasGuardianChallenges; if (!practice && mk && GC) { var ck = 'b:' + mk.id + ':' + mk.q + ',' + mk.r, ch = GC.challengeOf(ck), ok = GC.met(ch, result.combat), fresh = ok && GC.seal(ck);
         result.challenge = { kind: ch.kind, bound: ch.bound, met: ok, line: ok ? ' · Challenge met (' + ch.text + ')' + (fresh ? ': a seal' : '') : ' · Challenge not met (' + ch.text + ')' };
         if (fresh) { sealLine(true); } }
@@ -65,7 +67,7 @@
     var GCo = root.AtlasGuardianChallenges; if (!drill && GCo) { var gl = doc.createElement('p'); gl.id = 'bs-goal'; var chg = GCo.challengeOf('b:' + mk.id + ':' + mk.q + ',' + mk.r); gl.dataset.kind = chg.kind; gl.dataset.bound = String(chg.bound); gl.textContent = 'Challenge · ' + chg.text + ' → a seal for your crab'; sheet.insertBefore(gl, b.nextSibling); }
     var VB = root.AtlasVisitorBattle, pv = ready && VB && VB.preview && VB.preview(drill ? pat.id : 'b:' + mk.id + ':' + mk.q + ',' + mk.r, st.troops.slice(0, 10).map(function (x) { return x.adopcion.tropa; }));
     if (pv) { var p = doc.createElement('p'), f = function (s) { return s.n + ' · life ' + s.life + ' · armour ' + s.armour + ' · attack ' + s.attack + ' · top speed ' + s.speed; };
-      p.id = 'bs-preview'; p.textContent = 'Preview · you ' + f(pv.you) + ' | they ' + f(pv.them) + ' · ' + { you: 'you move first', them: 'they move first', seeded: 'equal speed: the seed decides who moves first' }[pv.first];
+      p.id = 'bs-preview'; p.textContent = 'Preview · you ' + f(pv.you) + ' (' + pv.you.roles + ') | they ' + f(pv.them) + ' (' + pv.them.roles + ') · ' + { you: 'you move first', them: 'they move first', seeded: 'equal speed: the seed decides who moves first' }[pv.first] + (drill ? '' : ' · loot if you win: ' + pv.loot.copper + ' copper');
       var GPr = root.AtlasGuardianPressure, HP = root.HexProjection, ow = root.AtlasOpenworldView && root.AtlasOpenworldView(), w = ow && ow.controls && ow.controls.walker && ow.controls.walker();
       if (!drill && w && GPr && GPr.pressure && HP && HP.dist) { var gd = HP.dist(w, mk); // the same distance and functions the map's guardian uses (map_fog_layer.js), not the last frame
         p.textContent += ' · guardian ' + GPr.state(gd) + ', ' + gd + ' hex' + (gd === 1 ? '' : 'es') + ' from you, pressure ' + Math.round(100 * GPr.pressure(gd)) + ' %'; }
@@ -81,6 +83,12 @@
   if (gch.addEventListener) { gch.addEventListener('load', function () { sealLine(); }); }
   box.addEventListener('visitor:end', function () { var GC = root.AtlasGuardianChallenges; if (GC) { GC.reset(); } sealLine(); });
   root.AtlasVisitorConquer = conquer; // the guard checks the conquest path without depending on a duel's outcome
+  // skills(combat) → ' · skills: 2 Pincer snap, 1 Tide song': what the roles did in this fight (reef_roles.js acts).
+  function skills(c) {
+    var N = { snap: 'Pincer snap', song: 'Tide song', ink: 'Ink cloud', echo: 'Abyss echo' }, n = {};
+    (c.acts || []).forEach(function (a) { if (N[a[5]]) { n[a[5]] = (n[a[5]] || 0) + 1; } });
+    var t = Object.keys(N).filter(function (k) { return n[k]; }).map(function (k) { return n[k] + ' ' + N[k]; }); return t.length ? ' · skills: ' + t.join(', ') : '';
+  }
   function show(result) {
     var old = root.document.querySelector('#stage > dialog.on-map') || box.querySelector('dialog'); if (old) { old.close(); old.remove(); }
     if (renderer) { renderer.para(); }
@@ -88,8 +96,8 @@
     var sentence = root.document.createElement('p'); sentence.id = 'visitor-battle-result';
     // BEAUTY04: the mode is named before the replay; the conquest is told only with the result (no spoiler).
     var mode = root.document.createElement('p'); mode.id = 'visitor-battle-mode'; mode.textContent = result.practice ? 'Practice · the house patrol · no reward, nothing stored' : 'Guardian challenge · a win holds this building for this visit';
-    var won = result.combat.gana === 'asalto', outcome = (result.practice ? '' : won ? ' · Conquered for this visit' : ' · The guardian keeps the building') + (result.challenge ? result.challenge.line : '');
-    var winner = (result.combat.gana === 'asalto' ? (result.practice ? 'Your squad wins' : 'Visitor wins') : result.combat.gana === 'defensa' ? (result.practice ? 'The patrol wins' : 'NPC wins') : 'Draw') + ' · ' + result.combat.rondas + ' rounds' + (result.practice ? ' · practice: no reward, no territory' : '') + ' · balance NO_DATA: historical provisional rules.';
+    var won = result.combat.gana === 'asalto', outcome = (result.practice ? '' : won ? ' · Conquered for this visit' : ' · The guardian keeps the building') + (result.challenge ? result.challenge.line : '') + (result.lootLine || '');
+    var winner = (result.combat.gana === 'asalto' ? (result.practice ? 'Your squad wins' : 'Visitor wins') : result.combat.gana === 'defensa' ? (result.practice ? 'The patrol wins' : 'NPC wins') : 'Draw') + ' · ' + result.combat.rondas + ' rounds' + (result.practice ? ' · practice: no reward, no territory' : '') + skills(result.combat) + ' · balance NO_DATA: provisional reef rules.';
     sentence.textContent = 'Round by round…'; // the winner is set only when the replay ends (finish)
     var canvas = root.document.createElement('canvas'); canvas.style.width = '100%'; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', sentence.textContent);
     var close = root.document.createElement('button'); close.textContent = 'Return to the map'; close.style.minHeight = '44px'; close.addEventListener('click', function () { dialog.close(); });

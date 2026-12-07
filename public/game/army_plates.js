@@ -42,7 +42,9 @@
   function rows(list) {
     return (Array.isArray(list) ? list : []).map(function (x) { return x && x.adopcion && x.adopcion.tropa; }).filter(function (t) { return t && typeof t.semilla === 'string'; })
       .map(function (t) { var life = t.stats && Number.isFinite(t.stats.vida) ? t.stats.vida : null;
-        return { seed: t.semilla, tc: t.tc, rarity: t.rareza || 'NO_DATA', life: life, label: 'Wave ' + (t.base || '?') + ' · ' + (t.rareza || 'NO_DATA') + ' · ' + t.tc + ' · life ' + (life === null ? 'NO_DATA' : life) }; });
+        // the wave's role and skill in a fight (reef_roles.js), read from its own stats; absent when the rules are not loaded
+        var RR = root.AtlasReefRoles, d = RR && /^tc[1-4]$/.test(t.tc) && /^[0-9a-f]{64}$/.test(t.semilla) ? RR.describe(t) : null;
+        return { seed: t.semilla, tc: t.tc, rarity: t.rareza || 'NO_DATA', life: life, role: d ? d.role : null, label: 'Wave ' + (t.base || '?') + ' · ' + (t.rareza || 'NO_DATA') + ' · ' + t.tc + ' · life ' + (life === null ? 'NO_DATA' : life) + (d ? ' · ' + d.name + ' · ' + d.skill + (d.echo ? ' + Abyss echo' : '') : '') }; });
   }
   function tropa(seed) { for (var i = 0; i < troops.length; i++) { var t = troops[i] && troops[i].adopcion && troops[i].adopcion.tropa; if (t && t.semilla === seed) { return t; } } return null; }
   function draw(t, size) {

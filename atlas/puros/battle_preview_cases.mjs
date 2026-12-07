@@ -7,6 +7,7 @@ const require = createRequire(import.meta.url);
 globalThis.AtlasValores = require('../../public/game/values.js');
 globalThis.AtlasCanon = require('../../public/game/canon.js');
 const T = globalThis.AtlasCombateTicks = require('../../public/game/combat_ticks.js');
+globalThis.AtlasReefRoles = require('../../public/game/reef_roles.js'); // the reef rules the battle runs (2026-12-07)
 globalThis.AtlasNiebla = { sitioLugar: () => ({ x: 0, y: 0 }) };
 require('../../public/game/visitor_battle.js');
 const B = globalThis.AtlasVisitorBattle, K = globalThis.AtlasCanon, V = globalThis.AtlasValores;
@@ -25,7 +26,7 @@ test('the preview sums the very units the combat fights with', () => {
 test('the preview tells no verdict and needs no seed: same inputs, same preview', () => {
   const p = B.preview('arrecife', squad(2));
   assert.deepEqual(p, B.preview('arrecife', squad(2)));
-  assert.deepEqual(Object.keys(p).sort(), ['first', 'them', 'you']);
+  assert.deepEqual(Object.keys(p).sort(), ['first', 'loot', 'them', 'you']); // loot: what a win would leave (reef_roles.js), not a verdict
   assert.ok(!/gana|win|asalto|defensa/.test(JSON.stringify(p)));
 });
 test('the squad is capped like the combat, and nonsense gives no preview', () => {
