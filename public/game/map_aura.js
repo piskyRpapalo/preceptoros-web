@@ -43,6 +43,7 @@
     var CB = root.AtlasCrabBody; if (CB && CB.gaze) { // the crab looks at the nearest door of the node within one hex
       var dm = wk && (V.world.markList || []).filter(function (m) { return !m.fog && hexDist([m.q, m.r], [wk.q, wk.r]) <= 1; })[0], c0 = wk && V.P(wk.q, wk.r), c1 = dm && V.P(dm.q, dm.r);
       CB.gaze(dm ? CB.gazeOf(V.turn(c1.x, c1.y).x - V.turn(c0.x, c0.y).x, V.turn(c1.x, c1.y).y - V.turn(c0.x, c0.y).y) : null); }
+    if (root.AtlasRareLife) { root.AtlasRareLife.draw(g, V, dpr, wk); } // six rare creatures, hidden until you are near (rare_life.js)
     if (root.AtlasReefLife) { root.AtlasReefLife.draw(g, V, dpr, wk); } // clams and anemones that answer a tap (reef_life.js); the old mission embers are retired (owner 2026-12-06)
     if (root.AtlasCapitalWalk && root.AtlasCapitalWalk.compass) { root.AtlasCapitalWalk.compass(g, V, wk, dpr); } // the way to the Capital
     var key = s.dataset.sel, c = key && V.world.cells.at[key];
@@ -102,7 +103,7 @@
   root.AtlasMapAura = api;
   if (root.document && root.document.addEventListener) {
     listen(root.document);
-    ['mission_hotspots', 'reef_life', 'crab_trail', 'node_live', 'capital_walk', /[?&](go|ask)=/.test((root.location || {}).search || '') && 'map_links'].forEach(function (n) { // the missions waiting; a link's place
+    ['mission_hotspots', 'reef_life', 'rare_life', 'molt_law', 'crab_book', 'crab_trail', 'node_live', 'capital_walk', /[?&](go|ask)=/.test((root.location || {}).search || '') && 'map_links'].forEach(function (n) { // the missions waiting; a link's place
       if (n && root.document.head) { var e = root.document.createElement('script'); e.src = '/game/' + n + '.js'; root.document.head.appendChild(e); }
     });
   }

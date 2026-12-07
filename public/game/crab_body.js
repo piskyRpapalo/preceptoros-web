@@ -87,6 +87,11 @@
     for (i = 0; i <= 72; i++) { a = Math.PI * 2 * i / 72; var rr = R * (1 + 0.09 * Math.cos(6 * a)); g.lineTo(x + rr * Math.cos(a) * 1.08, cy + rr * Math.sin(a) * (Math.sin(a) < 0 ? 0.78 : 0.5)); }
     g.closePath(); g.fill(); g.stroke();
     g.fillStyle = H.css(H.mix(sea, paper, 0.55)); g.beginPath(); oval(g, x - 3 * k, cy - 5 * k, 5 * k, 2.2 * k, 0, 2 * Math.PI); g.fill();
+    if (rings && !P.other) { // molt rings (molt_law.js marks): one growth ring per title reached, drawn on your own shell only
+      g.save(); g.strokeStyle = H.css(paper); g.lineWidth = Math.max(1, 1.1 * k); g.globalAlpha = 0.85;
+      for (i = 0; i < rings; i++) { g.beginPath(); g.ellipse(x, cy + 1 * k, R * (0.42 + 0.17 * i), R * (0.3 + 0.12 * i), 0, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+      g.restore();
+    }
     [-1, 1].forEach(function (s) {                 // eyes on stalks, raised a little more while greeting
       var ex = x + (s * 4.5 + (L ? L.x * 1.2 : 0)) * k, ey = cy - (12 + P.raise * 2) * k;
       g.beginPath(); g.moveTo(x + s * 3 * k, cy - 6 * k); g.lineTo(ex, ey); g.stroke();
@@ -96,7 +101,10 @@
     g.restore();
   }
 
-  var api = { GLIDE: GLIDE, GREET: GREET, SETTLE: SETTLE, ease: ease, pose: pose, beat: beat, sink: sink, gazeOf: gazeOf, gaze: gaze, track: track, loop: loop, draw: draw };
+  // molt(n): how many growth rings your own shell wears (molt_law.js marks), 0..4; set by rare_life.js's book.
+  var rings = 0;
+  function molt(n) { rings = Math.max(0, Math.min(4, n | 0)); return rings; }
+  var api = { molt: molt, GLIDE: GLIDE, GREET: GREET, SETTLE: SETTLE, ease: ease, pose: pose, beat: beat, sink: sink, gazeOf: gazeOf, gaze: gaze, track: track, loop: loop, draw: draw };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasCrabBody = api;
 })(typeof window !== 'undefined' ? window : globalThis);
