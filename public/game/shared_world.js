@@ -51,10 +51,10 @@
       b.addEventListener('click', function () { press(d[0]); }); box.appendChild(b); return b;
     });
     box.appendChild(line); o.bar.appendChild(box);
-    function event(text, ok) {
+    function event(text, ok, k) { // k: the deed done, when the authority accepted it (crab_book.js counts it toward the molt)
       line.textContent = text; log.push({ text: text, ok: ok }); if (log.length > 20) { log.shift(); }
       var fr = F && F.stateFrame ? F.stateFrame({ id: 'world/' + me.id, sentence: text, waves: [ok ? [[1, 1, 0, 0], [6, 2, 0, 0], [2, 1, 1, 0]] : [[1, 1, 0, 0], [3, 2, 0, 0]]] }) : null;
-      doc.dispatchEvent(new win.CustomEvent('acho:event', { detail: { id: 'world/' + me.id, frame: fr, world: view, ok: ok } }));
+      doc.dispatchEvent(new win.CustomEvent('acho:event', { detail: { id: 'world/' + me.id, frame: fr, world: view, ok: ok, deed: ok && k ? k : null } }));
       if (fr && root.AtlasSonifyAcho && o.audio) { var au = o.audio(), s = root.AtlasSonifyAcho.sonify(fr); if (au && s.ok) { try { if (au.resume) { au.resume(); } root.AtlasSonifyAcho.play(s, au); } catch (e) { /* the words stay */ } } }
     }
     function show() {
@@ -82,7 +82,7 @@
     function press(k) {
       if (busy || !view) { return; }
       busy = true; show();
-      me.deed(k, k === 'ayuda' ? near : '').then(function (r) { busy = false; event(told(r, k), !!(r && r.ok)); show(); return look(true); },
+      me.deed(k, k === 'ayuda' ? near : '').then(function (r) { busy = false; event(told(r, k), !!(r && r.ok), k); show(); return look(true); },
         function () { busy = false; event(told(null, k), false); show(); });
     }
     // see(view, others, pos): the presence view moved on; a crab LIVE next to you may be helped; a step reloads the map.
