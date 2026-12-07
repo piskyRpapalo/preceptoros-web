@@ -11,7 +11,7 @@
     var copper = 0, light = 0, claimed = false, echoes = 0, step = 0, chain = [], pending = [], busy = false, ended = false;
     // Quests (2026-11-08, the player's soul): what the visit has really done, counted here; each reward is claimed once per
     // visit. Provisional values, like values.js: sized so a few minutes of play train enough waves to advance.
-    var done = { summons: 0, hatches: 0, fights: 0, wins: 0, acts: 0 }, taken = {}, rooms = {};
+    var done = { summons: 0, hatches: 0, fights: 0, wins: 0, acts: 0 }, taken = {}, rooms = {}, looted = {};
     var QUESTS = [
       ['beacon', 'Light the beacon', function (s) { return [s.claimed ? 1 : 0, 1]; }, 0, 50],
       ['summon', 'Summon your first egg', function () { return [done.summons, 1]; }, 100, 0],
@@ -44,6 +44,8 @@
       entered: function (id) { alive(); rooms[id] = true; return state(); },
       acted: function () { alive(); done.acts++; return state(); },
       fought: function (won) { alive(); done.fights++; if (won) { done.wins++; } return state(); },
+      // spoils(place, n): a won guardian's loot (reef_roles.js loot: copper, the summon material), once per place per visit.
+      spoils: function (place, n) { alive(); if (looted[place] || !Number.isSafeInteger(n) || n <= 0 || n > 2000) { return null; } looted[place] = true; copper += n; return state(); },
       beacon: function () { alive(); if (claimed) { throw new Error('Beacon already claimed in this visit'); } claimed = true; copper += 100; return state(); },
       // Voice Star: a verified model answer earns copper; the visit chain holds signed invocations only, so no receipt is added.
       echo: async function (answer) {

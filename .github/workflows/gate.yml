@@ -177,6 +177,7 @@ jobs:
             node --test atlas/puros/reef_life_cases.mjs
             node --test atlas/puros/molt_law_cases.mjs
             node --test atlas/puros/rare_life_cases.mjs
+            node --test atlas/puros/reef_roles_cases.mjs
             node --test atlas/puros/openworld_online_cases.mjs
             node --test atlas/face_retirement_cases.mjs
             node --test atlas/retired_names_cases.mjs
