@@ -41,17 +41,20 @@
     var sf = doc.getElementById('surface'), MP = root.AtlasMapPainter, V = MP && MP.view && MP.view(), mk = V && sf && V.world.marks && V.world.marks[sf.dataset.sel || ''];
     var key = mk ? 'b:' + mk.id + ':' + mk.q + ',' + mk.r : '', m = mk ? [key, mk.id] : null; // the house key the challenges use
     var host = doc.getElementById('bs-door') || doc.getElementById('bs-guardian') || doc.getElementById('bs-goal'), VB = root.AtlasVisitorBattle, RR = root.AtlasReefRoles, T = root.AtlasSilentTide;
+    if (!m || (!mk.fog && !last[key])) { return; } // only a house you can challenge, or one fought this visit: a capital house keeps its room in view
     if (!host && m && last[key]) { var sh = doc.getElementById('building-sheet'); host = sh && !sh.hidden && sh.querySelector('.bs-bar'); } // a house fought this visit keeps its reading after the fog lifts
     if (!m || !GREET[m[1]] || !host || !VB || !RR || !T || !T.guardian) { return; }
     var who = T.guardian(m[1], key), place = VB.npcPlace(key); if (!who || !place) { return; }
-    var box = el('section', '', 'bs-ritual'); box.setAttribute('aria-label', 'Threshold of ' + who.name); box.style.cssText = 'border:2px solid var(--fg);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:6px';
-    box.appendChild(el('h3', 'Threshold · ' + who.name)); box.lastChild.style.margin = '0';
-    box.appendChild(el('p', '«' + GREET[m[1]] + '»'));
+    var box = el('section', '', 'bs-ritual'); box.setAttribute('aria-label', 'Threshold of ' + who.name); box.style.cssText = 'border:2px solid var(--fg);border-radius:12px;padding:0 10px;margin:8px 0';
     var theirs = count(place.troops, RR), yours = count(troops, RR), c = counsel(theirs, yours), r = last[key];
-    box.appendChild(el('p', 'Their waves: ' + VB.roles(place.troops) + '.' + (troops.length ? ' Yours: ' + VB.roles(troops) + '.' : ' You have no wave yet: summon one first.')));
-    if (!(r && r.won)) box.appendChild(el('p', c.line + (c.answer ? (c.have ? ' You have one.' : ' You have none yet: summon, or try anyway.') : '')));
-    if (r && !r.won) { box.appendChild(el('p', 'Last time they held the house. A loss costs nothing, and the same squad meets the same fight: claim your copper in Quest, summon another wave, and challenge again.')); box.dataset.ritual = 'recover'; }
-    else if (r && r.won) { box.appendChild(el('p', 'After · ' + (who.yields || 'The note is yours.') + ' ' + (r.seal ? 'A seal.' : 'No seal: the challenge was not met.') + ' ' + (r.loot || '') + ' The door stands open.')); box.dataset.ritual = 'after'; }
+    // folded to one 48 px line until asked (or after a fight), so the house's own room stays in view on a phone
+    var d = doc.createElement('details'), sm = el('summary', 'Threshold · ' + who.name + ' · Their waves: ' + VB.roles(place.troops)); d.open = !!r;
+    sm.style.cssText = 'min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer'; d.appendChild(sm); box.appendChild(d);
+    d.appendChild(el('p', '«' + GREET[m[1]] + '»'));
+    d.appendChild(el('p', troops.length ? 'Yours: ' + VB.roles(troops) + '.' : 'You have no wave yet: summon one first.'));
+    if (!(r && r.won)) d.appendChild(el('p', c.line + (c.answer ? (c.have ? ' You have one.' : ' You have none yet: summon, or try anyway.') : '')));
+    if (r && !r.won) { d.appendChild(el('p', 'Last time they held the house. A loss costs nothing, and the same squad meets the same fight: claim your copper in Quest, summon another wave, and challenge again.')); box.dataset.ritual = 'recover'; }
+    else if (r && r.won) { d.appendChild(el('p', 'After · ' + (who.yields || 'The note is yours.') + ' ' + (r.seal ? 'A seal.' : 'No seal: the challenge was not met.') + ' ' + (r.loot || '') + ' The door stands open.')); box.dataset.ritual = 'after'; }
     else { box.dataset.ritual = 'threshold'; }
     box.dataset.house = m[1]; box.dataset.counsel = c.answer || 'none';
     host.parentNode.insertBefore(box, host.nextSibling);
