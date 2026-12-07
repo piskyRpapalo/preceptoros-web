@@ -184,7 +184,7 @@
       band(g, x, y - 0.1 * u, C, 0.6 * u, CITY, 0.25 + 0.5 * L, Math.max(1, 0.04 * u));
       g.save(); g.strokeStyle = css(PEARL, 0.85); g.fillStyle = css(PEARL, 0.9); g.lineWidth = Math.max(1, 0.025 * u); tree(g, x, b - 0.03 * u, -Math.PI / 2, 0.2 * u, 4, u, L); g.restore();
     },
-    coliseum: function (g, x, y, u, C, vt, L) { // the Coral Ring: a ring of coral heads round a sand arena (an atoll)
+    coliseum: function (g, x, y, u, C, vt, L) { // the Coral Ring: a ring of coral heads round a sandy floor (an atoll)
       var r = 0.6 * u, i, a, h = 0.12 * u;
       g.fillStyle = css(STONE, undefined, 0.8); g.beginPath(); g.ellipse(x, y - h, 0.5 * u, 0.5 * u * vt, 0, 0, TAU); g.fill();
       g.fillStyle = css(PEARL, 0.25); g.beginPath(); g.ellipse(x, y - h, 0.3 * u, 0.3 * u * vt, 0, 0, TAU); g.fill();
