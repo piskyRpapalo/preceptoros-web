@@ -7,35 +7,39 @@
   'use strict';
   if (root.AtlasInteriorScene && root.document) { return; } // loaded twice: one observer
   var NS = 'http://www.w3.org/2000/svg', KELP = [-210, -90, 8, 312, 410, 530];
-  // The room's arch (back wall opening) and its furniture, in a 320×120 room; the floor line is y = 96.
+  // The room's arch (back wall opening) and its furniture, in a 320×120 room; the floor line is y = 96. A crab city, not a
+  // human one (owner 2026-12-06): hollows and shells instead of beds, stones instead of tables, coral instead of columns,
+  // a lantern jelly instead of a lamp, a sea star instead of a cross, no fire under the sea, no glazed windows.
   var ROOMS = {
-    hostel: { arch: 'M110 96V46a50 40 0 0 1 100 0v50', props: [
-      ['p', 'M28 70h70a6 6 0 0 1 0 12H28a6 6 0 0 1 0-12zM28 48h70a6 6 0 0 1 0 12H28a6 6 0 0 1 0-12z', 'acc'],
-      ['p', 'M34 82v14M92 82v14M34 60v10M92 60v10', 'line'],
-      ['p', 'M260 8v22', 'line'], ['c', 260, 40, 10, 'glow'], ['p', 'M222 80h70a8 8 0 0 1 0 16h-70a8 8 0 0 1 0-16z', 'acc']] },
-    coliseum: { arch: 'M60 96V60a100 44 0 0 1 200 0v36', props: [
+    hostel: { arch: 'M110 96V52c0-36 100-36 100 0v44', props: [
+      ['p', 'M22 64q40 22 80 0q4 3 0 8q-40 20-80 0q-4-4 0-8zM22 84q40 18 80 0q4 3 0 8q-40 8-80 0q-4-4 0-8z', 'acc'],
+      ['p', 'M36 72q4-8 8-10M52 76q2-9 6-12M70 76q2-9 6-11M86 72q2-7 6-9', 'line'],
+      ['p', 'M262 6q-8 8-2 18', 'line'], ['p', 'M248 40q12-24 24 0q-6-4-12 0q-6-4-12 0z', 'glow'],
+      ['p', 'M252 41q-3 8 1 16M260 41q-3 9 1 18M268 41q-3 8 1 16', 'line'], ['e', 258, 90, 36, 6, 'acc']] },
+    coliseum: { arch: 'M60 96V64c0-46 200-46 200 0v32', props: [
       ['p', 'M40 96a120 22 0 0 1 240 0', 'line'], ['p', 'M70 96a90 15 0 0 1 180 0', 'line'], ['e', 160, 94, 46, 7, 'acc'],
-      ['p', 'M100 36v36M220 36v36', 'line'], ['p', 'M100 36q10 4 20 0t20 0v12q-10 4-20 0t-20 0z', 'flag'], ['p', 'M220 36q10 4 20 0t20 0v12q-10 4-20 0t-20 0z', 'flag']] },
+      ['p', 'M100 44q-4 14 0 28M220 44q4 14 0 28', 'line'], ['p', 'M100 46L86 30a16 12 0 0 1 28 0z', 'flag'], ['p', 'M220 46L206 30a16 12 0 0 1 28 0z', 'flag'],
+      ['p', 'M93 34l7 10l7-10M213 34l7 10l7-10', 'line']] },
     choir: { arch: 'M40 96V50a30 30 0 0 1 60 0v46M130 96V40a30 30 0 0 1 60 0v56M220 96V50a30 30 0 0 1 60 0v46', props: [
       ['p', 'M150 66a14 14 0 0 1 20 0M144 58a24 24 0 0 1 32 0M138 50a34 34 0 0 1 44 0', 'line'], ['c', 160, 76, 6, 'acc'],
-      ['e', 70, 86, 14, 8, 'acc'], ['e', 250, 86, 14, 8, 'acc']] },
-    customs: { arch: 'M120 96V44a40 34 0 0 1 80 0v52', props: [
-      ['p', 'M120 60h80M120 74h80', 'line'], ['c', 136, 30, 6, 'acc'], ['c', 160, 24, 6, 'acc'], ['c', 184, 30, 6, 'acc'],
-      ['p', 'M30 88h70a6 6 0 0 1 0 8H30a6 6 0 0 1 0-8zM220 88h70a6 6 0 0 1 0 8h-70a6 6 0 0 1 0-8z', 'acc']] },
-    workshop: { arch: 'M210 96V48a40 34 0 0 1 80 0v48', props: [
-      ['p', 'M24 70h120a6 6 0 0 1 0 12H24a6 6 0 0 1 0-12zM34 82v14M134 82v14', 'acc'], ['c', 60, 56, 12, 'acc'], ['c', 60, 56, 4, 'glow'],
-      ['c', 96, 60, 8, 'acc'], ['c', 96, 60, 3, 'glow'], ['p', 'M180 96V70q10-10 20 0v26', 'line']] },
-    agora: { arch: 'M40 96V40h240v56', props: [
-      ['p', 'M72 96V44a8 8 0 0 1 16 0v52zM152 96V44a8 8 0 0 1 16 0v52zM232 96V44a8 8 0 0 1 16 0v52z', 'acc'],
+      ['p', 'M56 90q14-16 28-4q-6 10-28 4zM236 90q14-16 28-4q-6 10-28 4z', 'acc']] },
+    customs: { arch: 'M120 96V48c0-38 80-38 80 0v48', props: [
+      ['p', 'M134 40q5 28 0 56M152 34q-5 30 0 62M170 34q5 30 0 62M188 40q-5 28 0 56', 'line'], ['c', 136, 30, 6, 'acc'], ['c', 160, 24, 6, 'acc'], ['c', 184, 30, 6, 'acc'],
+      ['e', 64, 90, 38, 7, 'acc'], ['e', 256, 90, 38, 7, 'acc']] },
+    workshop: { arch: 'M210 96V52c0-38 80-38 80 0v44', props: [
+      ['p', 'M44 96q-6-14 12-16h56q18 2 12 16z', 'acc'], ['p', 'M24 72q60-10 120 0q6 6 0 10q-60 6-120 0q-6-5 0-10z', 'acc'],
+      ['c', 60, 58, 12, 'acc'], ['c', 60, 58, 4, 'glow'], ['c', 96, 62, 8, 'acc'], ['c', 96, 62, 3, 'glow'], ['e', 182, 90, 12, 6, 'acc'], ['e', 190, 82, 8, 5, 'glow']] },
+    agora: { arch: 'M40 96V58q0-26 30-26h180q30 0 30 26v38', props: [
+      ['p', 'M74 96q-6-13 0-26t0-26q6-6 12 0q6 13 0 26t0 26zM154 96q-6-13 0-26t0-26q6-6 12 0q6 13 0 26t0 26zM234 96q-6-13 0-26t0-26q6-6 12 0q6 13 0 26t0 26z', 'acc'],
       ['p', 'M40 40q120-30 240 0', 'line'], ['c', 120, 66, 14, 'glow'], ['c', 200, 66, 14, 'glow']] },
-    'visitor-house': { arch: 'M30 96V54a36 30 0 0 1 72 0v42', props: [
-      ['e', 66, 84, 22, 8, 'glow'], ['p', 'M56 84q10-22 20 0', 'flag'], ['e', 220, 86, 40, 10, 'acc'], ['e', 220, 74, 12, 15, 'glow'],
-      ['p', 'M140 30h44v30h-44z', 'line'], ['p', 'M162 30v30M140 45h44', 'line']] },
-    doctor: { arch: 'M130 96V44a30 28 0 0 1 60 0v52', props: [
-      ['p', 'M152 22h16v10h10v16h-10v10h-16V48h-10V32h10z', 'glow'], ['p', 'M30 72h90a8 8 0 0 1 0 16H30a8 8 0 0 1 0-16zM36 88v8M114 88v8', 'acc'],
-      ['e', 46, 68, 12, 6, 'glow'], ['p', 'M250 96V60M236 60h28', 'line'], ['c', 250, 54, 8, 'acc']] },
-    tower: { arch: 'M130 96V20h60v76', props: [
-      ['p', 'M136 90h48M140 76h40M136 62h48M140 48h40M136 34h48', 'line'], ['p', 'M136 90q24-7 48-14t-48-14t48-14t-48-14', 'acc'],
+    'visitor-house': { arch: 'M30 96V58c0-38 72-38 72 0v38', props: [
+      ['e', 66, 88, 22, 6, 'glow'], ['p', 'M58 86q-6-12 2-18M66 86q0-14 0-20M74 86q6-12-2-18', 'line'], ['e', 220, 86, 40, 10, 'acc'], ['e', 220, 74, 12, 15, 'glow'],
+      ['c', 162, 44, 16, 'line'], ['p', 'M150 40q6-6 12-2t12 2', 'line']] },
+    doctor: { arch: 'M130 96V48c0-34 60-34 60 0v48', props: [
+      ['p', 'M155 31Q160 13 165 31Q184 30 168 41Q175 58 160 46Q145 58 152 41Q136 30 155 31z', 'glow'], ['p', 'M30 76q45-12 90 0q6 7 0 14q-45 8-90 0q-6-7 0-14z', 'acc'],
+      ['e', 46, 72, 12, 6, 'glow'], ['p', 'M250 96q-8-18 0-38', 'line'], ['c', 244, 70, 5, 'acc'], ['c', 256, 60, 6, 'acc']] },
+    tower: { arch: 'M128 96L150 20h20L192 96', props: [
+      ['p', 'M140 90h40M144 76h32M147 62h26M150 48h20M153 34h14', 'line'], ['p', 'M140 90q20-7 40-14t-32-14t26-14t-20-14', 'acc'],
       ['c', 160, 12, 6, 'glow'], ['e', 60, 90, 30, 6, 'acc'], ['e', 260, 90, 30, 6, 'acc']] }
   };
   function el(n, a) { var e = root.document.createElementNS(NS, n); Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); }); return e; }

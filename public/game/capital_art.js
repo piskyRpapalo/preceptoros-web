@@ -1,9 +1,10 @@
 // The Capital, drawn as one ensemble (Lanternsea v2, family A of the art pack claude.ai/artifact/3xZ8ss5ZC2G72Jp7kqhpcY:
 // «hex geometry, pearl ceramic, teal glass, copper trim; permanent and public; lit when no node is connected»).
-// Each of the nine buildings gets its own silhouette, readable from afar: the Model tower stacked like a library, the
-// Doctor a glass dome, Customs a copper gate between two pillars, the Workshop three vent stacks, the Agora stepped
-// terraces with a tree of light, the Coliseum a round ring, the Choir three standing shells, the Hostel a lodge
-// under a copper roof, the Visitor house a round cottage with a lantern. The floor: the Commons plaza (inlaid
+// Each of the nine buildings gets its own silhouette, readable from afar, all of the reef (a crab city, owner 2026-12-06):
+// the Model tower a tall spiral shell, the Doctor a giant clam ajar with a pearl of light, Customs a fan shell over two
+// coral columns, the Workshop three warm vent chimneys, the Agora plates of table coral under a sea fan of light, the
+// Coliseum an atoll ring of coral heads, the Choir three standing shells, the Hostel a heap of boulders with a burrow
+// mouth and driftwood, the Visitor house a moon-snail shell with a lantern jelly. The floor: the Commons plaza (inlaid
 // rings, a pool at the centre), a ring road, pebble spokes to every door, and a pebble trail toward Node 0.
 // State, never colour alone: a locked building stands unlit, faded and ringed by a dashed line (ow_calm.js); night
 // lights its windows (the painter's night bake). Same marks, same places, same taps, same names: this piece only
@@ -102,23 +103,10 @@
   }
 
   // Shapes in the cell's own projection: rings are the painter's corners scaled, so a turn of the view turns them too.
-  function prism(g, x, y, C, s, h, col) {
-    var P = C.map(function (p) { return [p[0] * s, p[1] * s]; });
-    for (var i = 0; i < 6; i++) {
-      var a = P[i], e = P[(i + 1) % 6]; if ((a[1] + e[1]) / 2 <= 0) { continue; }
-      g.fillStyle = css(col, undefined, a[0] + e[0] < 0 ? 0.98 : 0.74); g.beginPath(); g.moveTo(x + a[0], y + a[1]); g.lineTo(x + e[0], y + e[1]); g.lineTo(x + e[0], y + e[1] - h); g.lineTo(x + a[0], y + a[1] - h); g.closePath(); g.fill(); g.stroke();
-    }
-    hexPath(g, x, y - h, P, 1); g.fillStyle = css(col, undefined, 1.06); g.fill(); g.stroke(); return y - h;
-  }
   function band(g, x, y, C, s, col, a, lw) { // windows: a dashed light round the visible faces
     if (a <= 0) { return; } g.save(); g.strokeStyle = css(col, Math.min(1, a)); g.lineWidth = lw; g.setLineDash([lw * 1.6, lw * 1.1]);
     for (var i = 0; i < 6; i++) { var p = C[i], q = C[(i + 1) % 6]; if ((p[1] + q[1]) / 2 <= 0) { continue; } g.beginPath(); g.moveTo(x + (p[0] + (q[0] - p[0]) * 0.18) * s, y + (p[1] + (q[1] - p[1]) * 0.18) * s); g.lineTo(x + (p[0] + (q[0] - p[0]) * 0.82) * s, y + (p[1] + (q[1] - p[1]) * 0.82) * s); g.stroke(); }
     g.restore();
-  }
-  function cyl(g, x, y, r, h, col, vt) {
-    var gr = g.createLinearGradient(x - r, 0, x + r, 0); gr.addColorStop(0, css(col, undefined, 1.04)); gr.addColorStop(0.6, css(col, undefined, 0.86)); gr.addColorStop(1, css(col, undefined, 0.64));
-    g.fillStyle = gr; g.beginPath(); g.moveTo(x - r, y - h); g.lineTo(x - r, y); g.ellipse(x, y, r, r * vt, 0, Math.PI, 0, true); g.lineTo(x + r, y - h); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = css(col, undefined, 1.07); g.beginPath(); g.ellipse(x, y - h, r, r * vt, 0, 0, TAU); g.fill(); g.stroke();
   }
   function door(g, x, y, u) { g.fillStyle = css(DOOR); g.beginPath(); g.moveTo(x - 0.08 * u, y); g.lineTo(x - 0.08 * u, y - 0.16 * u); g.quadraticCurveTo(x, y - 0.28 * u, x + 0.08 * u, y - 0.16 * u); g.lineTo(x + 0.08 * u, y); g.closePath(); g.fill(); }
   function tree(g, x, y, ang, len, d, u, L) {
@@ -127,73 +115,105 @@
     tree(g, nx, ny, ang - 0.5, len * 0.7, d - 1, u, L); tree(g, nx, ny, ang + 0.45, len * 0.7, d - 1, u, L);
   }
 
+  // A crab city (owner 2026-12-06): no roofs, floors, pillars or flags; stones, shells, coral and vents, as the reef.
+  // lump(): a rounded stone or coral head. mound(): the low rock a building stands on.
+  function lump(g, x, y, rx, ry, col, f) {
+    g.fillStyle = css(col, undefined, f || 1); g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = css(PEARL, 0.35); g.beginPath(); g.ellipse(x - rx * 0.3, y - ry * 0.35, rx * 0.4, ry * 0.28, 0, 0, TAU); g.fill();
+  }
+  function mound(g, x, y, w, h, col) {
+    g.fillStyle = css(col, undefined, 0.9); g.beginPath(); g.moveTo(x - w, y); g.bezierCurveTo(x - w, y - h * 1.3, x + w, y - h * 1.3, x + w, y); g.ellipse(x, y, w, h * 0.35, 0, 0, Math.PI); g.closePath(); g.fill(); g.stroke();
+    return y - h;
+  }
+  // jelly(): a lantern jelly, the city's street light: a lit bell and four drifting arms.
+  function jelly(g, x, y, u, L) {
+    glow(g, x, y, 0.24 * u, LAMP, 0.3 + 0.6 * L); g.strokeStyle = css(LAMP, 0.8); g.lineWidth = Math.max(1, 0.02 * u);
+    for (var i = 0; i < 4; i++) { var tx = x - 0.045 * u + i * 0.03 * u; g.beginPath(); g.moveTo(tx, y); g.quadraticCurveTo(tx - 0.03 * u, y + 0.08 * u, tx + 0.01 * u, y + 0.16 * u); g.stroke(); }
+    g.fillStyle = css(LAMP); g.strokeStyle = css(INK, 0.35); g.lineWidth = 1; g.beginPath(); g.moveTo(x - 0.07 * u, y); g.bezierCurveTo(x - 0.07 * u, y - 0.1 * u, x + 0.07 * u, y - 0.1 * u, x + 0.07 * u, y); g.closePath(); g.fill(); g.stroke();
+  }
+  // spiral(): a shell's whorls as a stack of rounded rings, widest at the foot.
+  function spiral(g, x, y, u, n, w0, h, k, cols, L) {
+    var yy = y;
+    for (var i = 0; i < n; i++) {
+      var w = w0 * u * Math.pow(k, i), hh = h * u * Math.pow(k, i * 0.7);
+      lump(g, x + (i % 2 ? 0.02 : -0.02) * u, yy - hh * 0.5, w, hh * 0.62, cols[i % cols.length]);
+      g.strokeStyle = css(INK, 0.3); g.beginPath(); g.moveTo(x - w * 0.9, yy - hh * 0.35); g.quadraticCurveTo(x, yy - hh * 0.95, x + w * 0.9, yy - hh * 0.7); g.stroke();
+      if (L > 0.5 && i % 2) { glow(g, x + w * 0.4, yy - hh * 0.5, 0.08 * u, CITY, 0.3 * L); }
+      yy -= hh * 0.78;
+    }
+    return yy;
+  }
+
   // The nine silhouettes. (g, x, y) is the door's foot; u is 0.62 of a hex wide; C the corners scaled to radius 1.
   var DRAW = {
-    tower: function (g, x, y, u, C, vt, L) { // a library of five tiers under a spire
-      var yy = y; [[0.62, 0.3], [0.52, 0.32], [0.43, 0.32], [0.34, 0.3], [0.25, 0.26]].forEach(function (t, i) { var b = yy; yy = prism(g, x, yy, C, t[0] * u, t[1] * u, i % 2 ? PEARL_D : PEARL); band(g, x, b - t[1] * u * 0.5, C, t[0] * u, CITY, 0.3 + 0.6 * L, Math.max(1, 0.05 * u)); });
-      g.fillStyle = css(PEARL); g.beginPath(); g.moveTo(x - 0.07 * u, yy); g.lineTo(x, yy - 0.42 * u); g.lineTo(x + 0.07 * u, yy); g.closePath(); g.fill(); g.stroke();
-      glow(g, x, yy - 0.45 * u, 0.25 * u, CITY, 0.5 * L); door(g, x, y, u);
+    tower: function (g, x, y, u, C, vt, L) { // Babel: a tall spiral shell, its whorls lit, a light at its tip
+      var top = spiral(g, x, y, u, 7, 0.34, 0.3, 0.82, [PEARL, PEARL_D], L);
+      glow(g, x, top - 0.04 * u, 0.25 * u, CITY, 0.5 * L); g.fillStyle = css(PEARL); g.beginPath(); g.arc(x, top, 0.04 * u, 0, TAU); g.fill(); g.stroke(); door(g, x, y, u);
     },
-    doctor: function (g, x, y, u, C, vt, L) { // the Lab: a glass dome over a light
-      var cy = prism(g, x, y, C, 0.66 * u, 0.14 * u, PEARL_D), R = 0.5 * u;
-      glow(g, x, cy - 0.25 * u, 0.3 * u, CITY, 0.25 + 0.5 * L);
-      g.fillStyle = css(GLASS, 0.32); g.beginPath(); g.ellipse(x, cy, R, 0.95 * R, 0, Math.PI, TAU); g.ellipse(x, cy, R, R * vt, 0, 0, Math.PI); g.closePath(); g.fill();
-      g.strokeStyle = css(PEARL, 0.85); g.lineWidth = Math.max(1, 0.035 * u); g.stroke(); g.strokeStyle = css(PEARL, 0.45); g.lineWidth = 1;
-      [0.3, 0.68].forEach(function (f) { g.beginPath(); g.ellipse(x, cy, R * f, 0.95 * R, 0, Math.PI, TAU); g.stroke(); });
-      g.strokeStyle = css(COPPER, 0.9); g.beginPath(); g.ellipse(x, cy - 0.25 * u, 0.2 * u, 0.07 * u, -0.4, 0, TAU); g.stroke();
-      g.strokeStyle = css(PEARL, 0.9); g.lineWidth = Math.max(1, 0.04 * u); g.beginPath(); g.arc(x - 0.15 * u, cy - 0.3 * u, 0.15 * u, Math.PI * 1.1, Math.PI * 1.45); g.stroke();
+    doctor: function (g, x, y, u, C, vt, L) { // the Lab: a giant clam ajar, a pearl of light inside
+      var by = mound(g, x, y, 0.5 * u, 0.12 * u, STONE) + 0.04 * u, R = 0.5 * u, i, a;
+      glow(g, x, by - 0.16 * u, 0.32 * u, CITY, 0.25 + 0.5 * L);
+      g.fillStyle = css(PEARL_D); g.beginPath(); g.ellipse(x, by, R, 0.36 * R, 0, 0, Math.PI); g.lineTo(x - R, by); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = css(PEARL); g.beginPath(); g.arc(x, by - 0.1 * u, 0.1 * u, 0, TAU); g.fill(); g.stroke();
+      g.save(); g.translate(x - R, by); g.rotate(-0.42); g.fillStyle = css(PEARL); g.beginPath(); g.ellipse(R, 0, R, 0.6 * R, 0, Math.PI, TAU); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = css(PEARL_D); for (i = 1; i < 7; i++) { a = Math.PI + Math.PI * i / 7; g.beginPath(); g.moveTo(R, 0); g.lineTo(R + R * 0.92 * Math.cos(a), 0.55 * R * Math.sin(a)); g.stroke(); } g.restore();
     },
-    customs: function (g, x, y, u, C, vt, L) { // a copper gate between two pillars
-      var b = prism(g, x, y, C, 0.62 * u, 0.12 * u, PEARL_D), fy = b - 0.62 * u, i;
-      prism(g, x - 0.4 * u, b, C, 0.09 * u, 1.0 * u, PEARL);
-      g.save(); g.lineJoin = 'round'; g.strokeStyle = css(COPPER); g.lineWidth = Math.max(2, 0.07 * u); g.fillStyle = css(GLASS, 0.15); g.beginPath();
-      for (i = 0; i < 6; i++) { var a = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](x + 0.36 * u * Math.cos(a), fy + 0.36 * u * Math.sin(a)); } g.closePath(); g.fill(); g.stroke(); g.restore();
-      [0.12, 0.22].forEach(function (r) { g.strokeStyle = css(CITY, 0.2 + 0.5 * L); g.beginPath(); g.arc(x, fy, r * u, 0, TAU); g.stroke(); });
-      prism(g, x + 0.4 * u, b, C, 0.09 * u, 1.0 * u, PEARL);
+    customs: function (g, x, y, u, C, vt, L) { // the MCP Gate: two coral columns of round heads, a fan shell across them
+      var b = mound(g, x, y, 0.58 * u, 0.1 * u, STONE), i, fy = b - 0.7 * u;
+      [-1, 1].forEach(function (sd) { for (i = 0; i < 5; i++) { lump(g, x + sd * (0.4 + (i % 2 ? 0.03 : -0.02)) * u, b - (0.08 + i * 0.17) * u, 0.1 * u, 0.1 * u, i % 2 ? PEARL : PEARL_D); } });
+      [0.12, 0.22].forEach(function (r) { g.strokeStyle = css(CITY, 0.2 + 0.5 * L); g.beginPath(); g.arc(x, b - 0.36 * u, r * u, 0, TAU); g.stroke(); });
+      g.fillStyle = css(COPPER); g.strokeStyle = css(INK, 0.35); g.beginPath(); g.moveTo(x, fy + 0.18 * u); g.arc(x, fy + 0.18 * u, 0.48 * u, Math.PI * 1.1, Math.PI * 1.9); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = css(PEARL, 0.55); for (i = 1; i < 8; i++) { var a = Math.PI * (1.1 + 0.8 * i / 8); g.beginPath(); g.moveTo(x, fy + 0.18 * u); g.lineTo(x + Math.cos(a) * 0.46 * u, fy + 0.18 * u + Math.sin(a) * 0.46 * u); g.stroke(); }
     },
-    workshop: function (g, x, y, u, C, vt, L) { // three vent stacks on a plinth
-      var b = prism(g, x, y, C, 0.64 * u, 0.12 * u, PEARL_D);
-      [[-0.3, -0.08, 0.78], [0.28, -0.1, 0.6], [0.02, 0.12, 0.46]].forEach(function (s) {
-        var sx = x + s[0] * u, sy = b + s[1] * u * vt, h = s[2] * u, r = 0.13 * u; cyl(g, sx, sy, r, h, STONE, vt);
-        g.strokeStyle = css(COPPER); g.lineWidth = Math.max(1, 0.035 * u); g.beginPath(); g.ellipse(sx, sy - h * 0.55, r, r * vt, 0, 0, Math.PI); g.stroke(); g.strokeStyle = css(INK, 0.35); g.lineWidth = 1;
-        g.fillStyle = css(DOOR); g.beginPath(); g.ellipse(sx, sy - h, r * 0.68, r * 0.68 * vt, 0, 0, TAU); g.fill(); glow(g, sx, sy - h, 0.22 * u, VENT, 0.2 + 0.5 * L);
-        g.fillStyle = css(PEARL, 0.5); [0.18, 0.32].forEach(function (d, j) { g.beginPath(); g.arc(sx + (j ? 0.03 : -0.02) * u, sy - h - d * u, (0.025 + j * 0.01) * u, 0, TAU); g.fill(); });
+    workshop: function (g, x, y, u, C, vt, L) { // the Rack Forge: three warm vent chimneys of rough mineral, breathing bubbles
+      var b = mound(g, x, y, 0.6 * u, 0.1 * u, STONE);
+      [[-0.3, -0.08, 0.78], [0.28, -0.1, 0.6], [0.02, 0.12, 0.46]].forEach(function (s, j) {
+        var sx = x + s[0] * u, sy = b + s[1] * u * vt, h = s[2] * u, r = 0.13 * u, n = Math.round(h / (0.12 * u)), i;
+        for (i = 0; i < n; i++) { lump(g, sx + ((i + j) % 2 ? 0.02 : -0.02) * u, sy - (i + 0.5) * h / n, r * (1.05 - 0.25 * i / n), h / n * 0.62, i % 2 ? STONE : PEARL_D, 0.9); }
+        g.fillStyle = css(DOOR); g.beginPath(); g.ellipse(sx, sy - h, r * 0.55, r * 0.55 * vt, 0, 0, TAU); g.fill(); glow(g, sx, sy - h, 0.22 * u, VENT, 0.2 + 0.5 * L);
+        g.fillStyle = css(PEARL, 0.5); [0.18, 0.32].forEach(function (d, k) { g.beginPath(); g.arc(sx + (k ? 0.03 : -0.02) * u, sy - h - d * u, (0.025 + k * 0.01) * u, 0, TAU); g.fill(); });
       });
     },
-    agora: function (g, x, y, u, C, vt, L) { // stepped terraces under a tree of light
-      var b0 = y, b = prism(g, x, y, C, 0.7 * u, 0.13 * u, PEARL_D); band(g, x, b0 - 0.065 * u, C, 0.7 * u, CITY, 0.25 + 0.5 * L, Math.max(1, 0.04 * u));
-      b = prism(g, x, b, C, 0.54 * u, 0.13 * u, PEARL); b = prism(g, x, b, C, 0.38 * u, 0.13 * u, PEARL_D);
-      g.save(); g.strokeStyle = css(PEARL, 0.85); g.fillStyle = css(PEARL, 0.9); g.lineWidth = Math.max(1, 0.025 * u); tree(g, x, b - 0.05 * u, -Math.PI / 2, 0.2 * u, 4, u, L); g.restore();
+    agora: function (g, x, y, u, C, vt, L) { // the Native Terraces: three plates of table coral, a sea fan of light on top
+      var b = y, i;
+      [[0.7, PEARL_D], [0.54, PEARL], [0.38, PEARL_D]].forEach(function (t) {
+        g.fillStyle = css(t[1], undefined, 0.8); g.beginPath(); g.ellipse(x, b - 0.04 * u, 0.09 * u, 0.06 * u, 0, 0, TAU); g.fill();
+        b -= 0.13 * u; g.fillStyle = css(t[1]); g.beginPath(); g.ellipse(x, b, t[0] * u, t[0] * u * vt * 0.9, 0, 0, TAU); g.fill(); g.stroke();
+        g.strokeStyle = css(PEARL, 0.5); for (i = 0; i < 9; i++) { var a = Math.PI * (0.1 + 0.8 * i / 8); g.beginPath(); g.arc(x + Math.cos(a) * t[0] * u * 0.9, b + Math.sin(a) * t[0] * u * vt * 0.8, 0.02 * u, 0, TAU); g.stroke(); } g.strokeStyle = css(INK, 0.35);
+      });
+      band(g, x, y - 0.1 * u, C, 0.6 * u, CITY, 0.25 + 0.5 * L, Math.max(1, 0.04 * u));
+      g.save(); g.strokeStyle = css(PEARL, 0.85); g.fillStyle = css(PEARL, 0.9); g.lineWidth = Math.max(1, 0.025 * u); tree(g, x, b - 0.03 * u, -Math.PI / 2, 0.2 * u, 4, u, L); g.restore();
     },
-    coliseum: function (g, x, y, u, C, vt, L) { // a round ring, copper rim, arches
-      var r = 0.62 * u, h = 0.28 * u, i; cyl(g, x, y, r, h, PEARL, vt);
-      g.fillStyle = css(STONE, undefined, 0.72); g.beginPath(); g.ellipse(x, y - h, 0.46 * u, 0.46 * u * vt, 0, 0, TAU); g.fill();
-      g.strokeStyle = css(PEARL_D); g.beginPath(); g.ellipse(x, y - h, 0.54 * u, 0.54 * u * vt, 0, 0, TAU); g.stroke();
-      g.strokeStyle = css(COPPER); g.lineWidth = Math.max(1.2, 0.04 * u); g.beginPath(); g.ellipse(x, y - h, r, r * vt, 0, 0, TAU); g.stroke(); g.strokeStyle = css(INK, 0.35); g.lineWidth = 1;
-      for (i = 0; i < 5; i++) { var a = Math.PI * (0.18 + 0.16 * i); door(g, x + Math.cos(a) * r * 0.97, y + Math.sin(a) * r * vt - 0.03 * u, u * 0.75); }
-      [-1, 1].forEach(function (sd) { var px = x + sd * 0.5 * u, py = y - h; g.strokeStyle = css(PEARL_D); g.beginPath(); g.moveTo(px, py); g.lineTo(px, py - 0.4 * u); g.stroke(); g.fillStyle = css(COPPER); g.beginPath(); g.moveTo(px, py - 0.4 * u); g.lineTo(px + sd * 0.18 * u, py - 0.34 * u); g.lineTo(px, py - 0.28 * u); g.closePath(); g.fill(); });
+    coliseum: function (g, x, y, u, C, vt, L) { // the Coral Ring: a ring of coral heads round a sand arena (an atoll)
+      var r = 0.6 * u, i, a, h = 0.12 * u;
+      g.fillStyle = css(STONE, undefined, 0.8); g.beginPath(); g.ellipse(x, y - h, 0.5 * u, 0.5 * u * vt, 0, 0, TAU); g.fill();
+      g.fillStyle = css(PEARL, 0.25); g.beginPath(); g.ellipse(x, y - h, 0.3 * u, 0.3 * u * vt, 0, 0, TAU); g.fill();
+      for (var pass = 0; pass < 2; pass++) {
+        for (i = 0; i < 14; i++) { a = TAU * i / 14; var sn = Math.sin(a); if ((sn < 0) === !!pass) { continue; } lump(g, x + Math.cos(a) * r, y - h + sn * r * vt, 0.11 * u, 0.13 * u, i % 3 ? PEARL : COPPER, i % 2 ? 1 : 0.88); }
+      }
+      glow(g, x, y - h, 0.3 * u, CITY, 0.1 + 0.3 * L);
     },
     choir: function (g, x, y, u, C, vt, L) { // three standing shells and their sound
-      var b = prism(g, x, y, C, 0.58 * u, 0.14 * u, PEARL_D);
+      var b = mound(g, x, y, 0.55 * u, 0.12 * u, STONE);
       [[-0.28, 0.5], [0.28, 0.5], [0, 0.68]].forEach(function (s) {
         var sx = x + s[0] * u, R = s[1] * u * 0.62; g.fillStyle = css(PEARL); g.beginPath(); g.moveTo(sx, b); g.arc(sx, b, R, Math.PI * 1.08, Math.PI * 1.92); g.closePath(); g.fill(); g.stroke();
         g.strokeStyle = css(PEARL, undefined, 0.72); for (var a = Math.PI * 1.16; a < Math.PI * 1.9; a += 0.15) { g.beginPath(); g.moveTo(sx, b); g.lineTo(sx + Math.cos(a) * R * 0.96, b + Math.sin(a) * R * 0.96); g.stroke(); } g.strokeStyle = css(INK, 0.35);
       });
       [0.2, 0.3, 0.4].forEach(function (r) { g.strokeStyle = css(CITY, 0.15 + 0.55 * L); g.lineWidth = Math.max(1, 0.03 * u); g.beginPath(); g.arc(x, b - 0.5 * u, r * u, Math.PI * 1.25, Math.PI * 1.75); g.stroke(); }); g.lineWidth = 1;
     },
-    hostel: function (g, x, y, u, C, vt, L) { // a lodge under a copper roof
-      var b = prism(g, x, y, C, 0.5 * u, 0.55 * u, PEARL), s = 0.54 * u, P = C.map(function (p) { return [p[0] * s, p[1] * s]; }), top = b - 0.06 * u, ap = top - 0.36 * u;
-      band(g, x, y - 0.17 * u, C, 0.5 * u, LAMP, 0.25 + 0.65 * L, Math.max(1, 0.06 * u)); band(g, x, y - 0.38 * u, C, 0.5 * u, LAMP, 0.25 + 0.65 * L, Math.max(1, 0.06 * u));
-      prism(g, x, b, C, s, 0.06 * u, PEARL_D);
-      for (var i = 0; i < 6; i++) { var a = P[i], e = P[(i + 1) % 6]; if ((a[1] + e[1]) / 2 <= 0) { continue; } g.fillStyle = css(COPPER, undefined, a[0] + e[0] < 0 ? 1 : 0.76); g.beginPath(); g.moveTo(x + a[0], top + a[1]); g.lineTo(x + e[0], top + e[1]); g.lineTo(x, ap); g.closePath(); g.fill(); g.stroke(); }
-      door(g, x, y, u);
+    hostel: function (g, x, y, u, C, vt, L) { // the Driftwood Lodge: a heap of boulders with a burrow mouth, driftwood laid on it
+      [[-0.32, -0.16, 0.24, 0.2, STONE], [0.32, -0.15, 0.25, 0.21, PEARL_D], [-0.12, -0.42, 0.26, 0.22, PEARL_D], [0.18, -0.44, 0.24, 0.2, STONE], [0.02, -0.66, 0.2, 0.16, PEARL], [0, -0.18, 0.26, 0.2, PEARL]].forEach(function (s) { lump(g, x + s[0] * u, y + s[1] * u, s[2] * u, s[3] * u, s[4]); });
+      g.strokeStyle = css(COPPER, undefined, 0.8); g.lineWidth = Math.max(2, 0.06 * u); g.beginPath(); g.moveTo(x - 0.4 * u, y - 0.52 * u); g.quadraticCurveTo(x - 0.1 * u, y - 0.62 * u, x + 0.3 * u, y - 0.72 * u); g.moveTo(x - 0.2 * u, y - 0.8 * u); g.lineTo(x + 0.42 * u, y - 0.5 * u); g.stroke(); g.lineWidth = 1; g.strokeStyle = css(INK, 0.35);
+      [[-0.3, -0.18], [0.3, -0.2], [0.18, -0.46]].forEach(function (w) { glow(g, x + w[0] * u, y + w[1] * u, 0.1 * u, LAMP, 0.2 + 0.6 * L); g.fillStyle = css(DOOR); g.beginPath(); g.arc(x + w[0] * u, y + w[1] * u, 0.035 * u, 0, TAU); g.fill(); });
+      door(g, x, y, u * 1.2); jelly(g, x + 0.5 * u, y - 0.62 * u, u, L);
     },
-    'visitor-house': function (g, x, y, u, C, vt, L) { // a round cottage with a glass cap and a lantern
-      var r = 0.4 * u, h = 0.32 * u, lx = x + 0.56 * u; cyl(g, x, y, r, h, PEARL, vt);
-      g.fillStyle = css(GLASS, 0.5); g.beginPath(); g.ellipse(x, y - h, r, 0.7 * r, 0, Math.PI, TAU); g.ellipse(x, y - h, r, r * vt, 0, 0, Math.PI); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = css(DOOR); g.beginPath(); g.arc(x, y - 0.12 * u, 0.1 * u, 0, TAU); g.fill();
-      g.strokeStyle = css(PEARL_D); g.lineWidth = Math.max(1, 0.03 * u); g.beginPath(); g.moveTo(lx, y); g.lineTo(lx, y - 0.5 * u); g.stroke();
-      glow(g, lx, y - 0.54 * u, 0.22 * u, LAMP, 0.3 + 0.6 * L); g.fillStyle = css(LAMP); g.beginPath(); g.arc(lx, y - 0.54 * u, 0.05 * u, 0, TAU); g.fill();
+    'visitor-house': function (g, x, y, u, C, vt, L) { // the Lantern Cottage: a moon-snail shell lying on the sand, a lantern jelly by its mouth
+      var r = 0.42 * u, cx = x - 0.04 * u, cy = y - 0.3 * u, i;
+      lump(g, cx, cy, r, r * 0.78, PEARL);
+      g.strokeStyle = css(PEARL_D, undefined, 0.75); g.lineWidth = Math.max(1.2, 0.05 * u); g.beginPath();
+      for (i = 0; i <= 40; i++) { var a = -Math.PI / 2 + i * 0.32, rr = r * 0.85 * (1 - i / 46); g[i ? 'lineTo' : 'moveTo'](cx + 0.08 * u + Math.cos(a) * rr, cy - 0.04 * u + Math.sin(a) * rr * 0.78); } g.stroke(); g.lineWidth = 1; g.strokeStyle = css(INK, 0.35);
+      g.fillStyle = css(DOOR); g.beginPath(); g.ellipse(x - 0.06 * u, y - 0.1 * u, 0.13 * u, 0.1 * u, 0, 0, TAU); g.fill();
+      jelly(g, x + 0.56 * u, y - 0.5 * u, u, L);
     }
   };
   // building(g, m, x, top, o) → true when drawn (a Capital mark), false to leave it to map_chunks.

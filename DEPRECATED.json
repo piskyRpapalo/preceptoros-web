@@ -133,6 +133,14 @@
       "why": "Sovereign 2026-11-16: «esta es la cara que habla en la web; la que has puesto es antigua». Cut from the pixel sheet p0x/Cuarentena/pixel.png."
     },
     {
+      "id": "brand.preceptor-face",
+      "deprecated": "2026-12-06",
+      "replaced_by": "the blue crab of the map (public/game/crab_body.js) in favicon, PWA icons, og card and the speaking frames preceptor-habla0..2-180.webp",
+      "where": "atlas/emblem/preceptor_face.txt (removed), bin/icons_from_emblem.py, public/assets/caras/",
+      "status": "gone",
+      "why": "Sovereign 2026-12-06: «es hora de retirar la cara (el androide mármol y violeta queda fuera) del icono principal; vamos a cambiarla por un cangrejo, al igual que el logo de la app»."
+    },
+    {
       "id": "game.building.lottery",
       "deprecated": "2026-11-24",
       "replaced_by": "Army · House call (summons with honest odds)",

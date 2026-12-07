@@ -86,7 +86,7 @@
       box.style.setProperty('--tail', Math.round(Math.max(18, Math.min(w - 18, cx - left))) + 'px'); box.classList.toggle('pt-under', !up && !dock);
     }
     // news(text, who): an observed result/resource notice, not a second talking character.
-    // The adventure owns the speaking bust; this notification keeps its original text, aria-live and OK.
+    // The adventure owns the speaking crab; this notification keeps its original text, aria-live and OK.
     function news(text, who, open) {
       // One message on the map (Sovereign, 2026-11-23): while the first adventure's card speaks at the top, a result is
       // written inside it, under the step, instead of opening a second box at the foot of the map.
