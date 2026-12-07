@@ -3,6 +3,7 @@
   var box = root.document.getElementById('visitor-play'), last = null, renderer = null, running = false;
   if (!box) { return; }
   var doc = root.document, cur = null, surface = doc.getElementById('surface');
+  var rr = doc.createElement('script'); rr.src = '/game/reef_roles.js'; doc.head.appendChild(rr); // the reef rules every fight runs
   var face = doc.createElement('script'); face.src = '/game/duel_face.js'; doc.head.appendChild(face); // the duel's creature-wave face
   var cq = doc.createElement('script'); cq.src = '/game/conquest_sheet.js'; doc.head.appendChild(cq);
   var ca = doc.createElement('script'); ca.src = '/game/combat_acho.js'; doc.head.appendChild(ca);

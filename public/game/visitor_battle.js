@@ -2,7 +2,9 @@
   'use strict';
   // Rules 'reef-roles/1' (owner 2026-12-07): waves on a lane, each by its role and skill, with the crab's molt percent
   // (reef_roles.js). The historical round engine (combat_ticks.js) still gives every wave its numbers.
-  var RULES = 'reef-roles/1', V = root.AtlasValores, K = root.AtlasCanon, T = root.AtlasCombateTicks, RR = root.AtlasReefRoles;
+  var RULES = 'reef-roles/1', V = root.AtlasValores, K = root.AtlasCanon, T = root.AtlasCombateTicks, RR = null;
+  // The rules arrive with the battle card (visitor_battle_ui.js loads reef_roles.js): the page's first bytes stay as they were.
+  function rules() { RR = RR || root.AtlasReefRoles; if (!RR) { throw new Error('The reef rules are still loading'); } return RR; }
   function places() {
     var names = ['Reef', 'Kelp', 'Ruins', 'Silt', 'Abyss', 'Core'];
     return V.patrullas.map(function (p, i) {
@@ -30,12 +32,12 @@
       u.forEach(function (x) { o.life += x.vida; o.armour += x.arm; o.attack += x.atk; o.speed = Math.max(o.speed, x.vel); }); return o;
     }
     var you = sum(troops, 1), them = sum(place.troops, 0); them.name = place.name;
-    you.roles = roles(troops); them.roles = roles(place.troops);
+    rules(); you.roles = roles(troops); them.roles = roles(place.troops);
     return { you: you, them: them, first: you.speed > them.speed ? 'you' : you.speed < them.speed ? 'them' : 'seeded', loot: RR.loot({ gana: 'asalto' }, place.troops) };
   }
   // roles(troops) → 'Shell ×2 · Current' : the squad's roles, in the order of reef_roles.js.
   function roles(ts) {
-    var n = {}; ts.slice(0, V.combate.tropas_max).forEach(function (t) { var r = RR.describe(t).role; n[r] = (n[r] || 0) + 1; });
+    rules(); var n = {}; ts.slice(0, V.combate.tropas_max).forEach(function (t) { var r = RR.describe(t).role; n[r] = (n[r] || 0) + 1; });
     return RR.ORDER.filter(function (r) { return n[r]; }).map(function (r) { return RR.ROLES[r].name + (n[r] > 1 ? ' ×' + n[r] : ''); }).join(' · ');
   }
   // molt(): your crab's molt this visit (crab_book.js), for the team's percent; 1 when the book is not there.
@@ -54,7 +56,7 @@
       return { tc: t.tc, semilla: t.semilla };
     });
     var seed = await root.AtlasVisitorAccount.digest('preceptoros.visitor-battle/1|' + place.id + '|' + visitSeed + '|' + JSON.stringify(squad));
-    var lv = Number.isSafeInteger(level) ? level : molt(), combat = RR.battle(place.troops, squad, seed, { bonus: [null, RR.bonus(lv)] }), frames = [];
+    rules(); var lv = Number.isSafeInteger(level) ? level : molt(), combat = RR.battle(place.troops, squad, seed, { bonus: [null, RR.bonus(lv)] }), frames = [];
     combat.registro = combat.hits;
     for (var round = 1; round <= combat.rondas; round++) {
       var events = combat.registro.filter(function (e) { return e[0] === round; });

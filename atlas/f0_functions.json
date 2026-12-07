@@ -201,7 +201,6 @@
     "/game/visitor_battle.js",
     "/game/wave_duel_scene.js",
     "/game/combat_ticks.js",
-    "/game/reef_roles.js",
     "/assets/atlas-coord.js",
     "/game/canon.js",
     "/game/workshop.js",
