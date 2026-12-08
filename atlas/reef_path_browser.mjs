@@ -43,6 +43,7 @@ async function main(){
  assert(await until("document.getElementById('visitor-play')?.textContent?.includes('Copper 100')",9000),'no beacon copper');
  if(await ev("!document.getElementById('visitor-summon-tc1')||!document.getElementById('visitor-summon-tc1').offsetParent"))await ev("document.querySelector('.cats [data-cat=Army]')?.click()");
  await until("!!document.getElementById('visitor-summon-tc1')",4000);
+ await ev("(()=>{const w=x=>!x||typeof x!=='object'||x.semilla?x:Object.values(x).map(w).find(y=>y&&y.semilla)||null;document.getElementById('visitor-play').addEventListener('visitor:render',e=>{const s=e.detail&&e.detail.state,x=s&&(s.troops||[])[0];if(x&&!window.__t0)window.__t0=w(x)});return 1})()");
  await ev("document.getElementById('visitor-summon-tc1').click()");
  assert(await until("document.getElementById('visitor-play')?.textContent?.includes('Copper 50 ·')",7000),'no summon');
  out.afterSummon=await ev('JSON.parse(document.getElementById("surface").dataset.path||"{}").main');
@@ -63,7 +64,8 @@ async function main(){
  out.again=await ev("(()=>{const p=document.getElementById('ec'),a=document.activeElement;return p?p.dataset.ecState+':'+(a&&a.dataset&&a.dataset.pick||a&&a.id):'none'})()");
 assert(out.again==='asking:A','the conch does not open again from Army: '+out.again);
  // the wrong one first, then the right one: which is which is known from the conch's own pure lineup of the real troop
- const pickWrong=await ev(`(()=>{const p=document.getElementById('ec');for(const b of p.querySelectorAll('.ec-pick')){b.click();if(p.dataset.ecState==='missed')return b.dataset.pick;if(p.dataset.ecState==='known')return 'known:'+b.dataset.pick}return null})()`);
+ const pickWrong=await ev(`(()=>{const p=document.getElementById('ec'),L=window.__t0&&AtlasEchoConch.lineup(window.__t0),i=L?L.findIndex(o=>!o.mine):-1;if(i<0)return 'no-troop';const b=p.querySelectorAll('.ec-pick')[i];b.click();return p.dataset.ecState==='missed'?b.dataset.pick:'not-missed:'+p.dataset.ecState})()`);
+ assert(/^[ABC]$/.test(pickWrong||''),'a wrong outline is not refused: '+pickWrong);
  out.firstTry=pickWrong;
  if(!/^known/.test(pickWrong||'')){
   out.missedSay=await ev("document.querySelector('#ec .ec-say').textContent");
@@ -110,7 +112,7 @@ assert(out.again==='asking:A','the conch does not open again from Army: '+out.ag
    const s=await step();
    if(s==='practice'||s==='conquest'){
      if(!(await reach())){out.walk.push(s+':no-door');await grow(2);continue;}
-     if(s==='conquest'&&!out.ritual){out.ritual=await ev("(()=>{const r=document.getElementById('bs-ritual');return r?{state:r.dataset.ritual,house:r.dataset.house,counsel:r.dataset.counsel,text:r.textContent.slice(0,300)}:null})()");
+     if(!out.ritual&&await until("!!document.getElementById('bs-ritual')",1500)){out.ritual=await ev("(()=>{const r=document.getElementById('bs-ritual');return r?{state:r.dataset.ritual,house:r.dataset.house,counsel:r.dataset.counsel,text:r.textContent.slice(0,300)}:null})()");
        assert(out.ritual&&out.ritual.state==='threshold'&&/^Threshold · .+ · Their waves: /.test(out.ritual.text),'no threshold reading at the guardian\'s door: '+JSON.stringify(out.ritual));}
      if(process.env.LOOP==='0'&&s==='conquest')break;
      const r=await fight();out.walk.push(s+':'+(r?(r.practice?'practice':r.won?'won':'lost')+'@'+r.place:'none'));
