@@ -182,6 +182,7 @@ jobs:
             node --test atlas/puros/echo_conch_cases.mjs
             node --test atlas/puros/guardian_ritual_cases.mjs
             node --test atlas/puros/deep_preload_cases.mjs
+            node --test atlas/puros/node_desk_cases.mjs
             node --test atlas/puros/openworld_online_cases.mjs
             node --test atlas/face_retirement_cases.mjs
             node --test atlas/retired_names_cases.mjs
@@ -257,6 +258,16 @@ jobs:
               exit 1
             fi
             node atlas/deep_preload_browser.mjs
+            node atlas/node_desk_browser.mjs
+            W=1440 H=900 node atlas/node_desk_browser.mjs
+            if SABOTAJE=noarrows node atlas/node_desk_browser.mjs > /dev/null; then
+              echo 'A desk whose tabs ignore the arrows passed the gate'
+              exit 1
+            fi
+            if SABOTAJE=noback node atlas/node_desk_browser.mjs > /dev/null; then
+              echo 'A desk that loses the node on the way back passed the gate'
+              exit 1
+            fi
             if SABOTAJE=hueco node atlas/deep_preload_browser.mjs > /dev/null; then
               echo 'A second wave with a missing piece passed the gate'
               exit 1

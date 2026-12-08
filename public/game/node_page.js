@@ -53,8 +53,10 @@
       building: b.length === 1 ? b[0].id : b.length > 1 ? 'NO_DATA (' + b.length + ' buildings claim this node)' : '' };
   }
   function fill(n) {
-    var B = root.AtlasNodeBeacon, nm = B && B.NAMES[n.id] || n.id, O = root.AtlasOnlineNodes, t = truth(n, O && O.last); n = t.node; var b = t.building ? { id: t.building } : null;
+    var B = root.AtlasNodeBeacon, O = root.AtlasOnlineNodes, t = truth(n, O && O.last); n = t.node; var nm = B && B.NAMES[n.id] || (clean(n.profile).profile || {}).name || n.id; // the owner's own name when published var b = t.building ? { id: t.building } : null;
     var h = doc.getElementById('node-page-h'); if (h) { h.textContent = nm + (n.seal === 'LIVE' ? ' · LIVE' : ' · asleep'); }
+    var D = root.AtlasNodeDesk, url = '/openworld/?go=node&id=' + encodeURIComponent(n.id), pr = clean(n.profile).profile; // the desk: five tabs (node_desk.js)
+    if (D && D.render) { D.render(page, n, { name: nm, url: url, services: pr ? pr.services : [], talks: B && B.TALKS[n.id], talk: function () { root.AtlasShell.shut(page); B.open(n); } }); return; }
     var body = page.body; while (body.firstChild) { body.removeChild(body.firstChild); }
     sections(n, b && b.id, B && B.TALKS[n.id]).forEach(function (s) {
       var sec = el('section', 'np-part'); sec.appendChild(el('h3', null, s.h));
@@ -64,7 +66,7 @@
       if (s.talk) { var t = el('button', 'sh-row', 'Talk to the rack assistant'); t.type = 'button'; t.addEventListener('click', function () { root.AtlasShell.shut(page); B.open(n); }); sec.appendChild(t); }
       body.appendChild(sec);
     });
-    var here = el('section', 'np-part'), url = '/openworld/?go=node&id=' + encodeURIComponent(n.id); here.appendChild(el('h3', null, 'This page'));
+    var here = el('section', 'np-part'); here.appendChild(el('h3', null, 'This page'));
     var a = el('a', 'np-link', 'Link to ' + nm + '\'s page'); a.href = url; here.appendChild(a); body.appendChild(here); // its own address (map_links.js go=node)
     page.dataset.node = n.id;
   }
@@ -81,8 +83,10 @@
   }
   function mount() {
     var S = root.AtlasShell; if (!S || !S.panel) { return false; }
+    if (!doc.querySelector('script[src="/game/node_desk.js"]')) { var nd = doc.createElement('script'); nd.src = '/game/node_desk.js'; doc.head.appendChild(nd); }
     if (!page) { page = S.panel('node-page', 'Node', function () { return page.textContent.replace(/\s+/g, ' '); }); S.add('node', page); // eye, ear (Listen) and machine (data-acho) read one page
-      doc.addEventListener('world:node-selected', function (e) { var n = e.detail && e.detail.node; if (!n || typeof n.id !== 'string') { return; } fill(n); S.show(page); }); }
+      doc.addEventListener('world:node-selected', function (e) { var n = e.detail && e.detail.node; if (!n || typeof n.id !== 'string') { return; } fill(n); var D = root.AtlasNodeDesk, sp = D && D.spot && D.spot(n.id); S.show(page, sp || undefined); // back to the map: focus returns to the node's own spot
+        var tab = page.querySelector('.nd-tab[aria-selected=true]'); if (tab) { tab.focus({ preventScroll: true }); } }); }
     return door();
   }
   if (doc && root.MutationObserver && !mount()) { var mo = new root.MutationObserver(function () { if (mount()) { mo.disconnect(); } }); mo.observe(doc.documentElement, { childList: true, subtree: true }); }
