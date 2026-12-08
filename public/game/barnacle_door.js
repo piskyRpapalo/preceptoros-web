@@ -96,12 +96,12 @@
   function still() { return !!(RM && RM.matches); }
 
   // The live facts of one gate house, read from the modules that own them; never written here.
-  var memo = { at: '', next: null };
+  var memo = { at: '', next: null, world: null };
   function facts(m, V) {
     var GC = root.AtlasGuardianChallenges, F = root.AtlasMapFog, T = root.AtlasSilentTide, ow = root.AtlasOpenworldView && root.AtlasOpenworldView();
     var keys = GC && GC.keys ? GC.keys() : [], w = ow && ow.controls && ow.controls.walker && ow.controls.walker(), at = (T && T.nextNote && w ? w.q + ',' + w.r : '-') + '|' + V.world.markList.length + '|' + keys.join(';'); // read again when any input changes
-    if (memo.at !== at) { memo.at = at; var nx = T && T.nextNote && w ? T.nextNote(V.world.markList, w, keys) : null; memo.next = nx ? nx.mark : null; }
-    return { sealed: keys.indexOf(keyOf(m)) >= 0, next: memo.next === m, hidden: !!(F && F.hidden && F.hidden(m)) };
+    if (memo.at !== at || memo.world !== V.world) { memo.at = at; memo.world = V.world; var nx = T && T.nextNote && w ? T.nextNote(V.world.markList, w, keys) : null; memo.next = nx ? keyOf(nx.mark) : null; } // a rebuilt world keeps its length: compare by key, not by object
+    return { sealed: keys.indexOf(keyOf(m)) >= 0, next: memo.next === keyOf(m), hidden: !!(F && F.hidden && F.hidden(m)) };
   }
   function gates(V) { return (V.world.markList || []).filter(function (m) { return m.fog && m.id === 'customs'; }); }
 
@@ -119,6 +119,7 @@
   function onDraw() {
     var MP = root.AtlasMapPainter, V = MP && MP.view && MP.view(), sf = doc.getElementById('surface'); if (!V || !sf || !V.world.markList) { return; }
     if (V.G.k * 48 <= 12) { return; } // land_art draws no door at this zoom: neither do we
+    if (!root.AtlasSilentTide) { return; } // no Quest yet, no door state: land_art's door stays until the tide lands (never a guess)
     var g = sf.getContext('2d'), states = [], now = Date.now(), quiet = still();
     gates(V).forEach(function (m) {
       var st = stateOf(facts(m, V)); states.push(m.q + ',' + m.r + ':' + (st || 'none')); if (!st) { return; }
@@ -149,7 +150,9 @@
     sf.addEventListener('visitor:draw', onDraw);
     var ow = root.AtlasOpenworldView && root.AtlasOpenworldView(), redraw = function () { if (ow && ow.redraw) { ow.redraw(); } };
     redraw(); // loaded after the first frames: draw once now, and again when the Quest's next note can be read
-    var st = doc.getElementById('silent-tide'); if (st && !root.AtlasSilentTide) { st.addEventListener('load', redraw); }
+    // the Quest's next note needs silent_tide.js: whenever it lands (before or after its tag exists; the second wave
+    // can bring it in any order), draw again
+    if (!root.AtlasSilentTide) { doc.addEventListener('load', function (e) { if (e.target && /silent_tide\.js$/.test(e.target.src || '')) { memo.at = ''; redraw(); } }, true); }
     if (root.MutationObserver) { new root.MutationObserver(function () { root.setTimeout(sheet, 0); }).observe(sf, { attributes: true, attributeFilter: ['data-sel'] }); }
     return true;
   }

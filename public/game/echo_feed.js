@@ -21,9 +21,13 @@
   function age(ms) { var s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? s + ' s ago' : Math.round(s / 60) + ' min ago'; }
   function still() { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function view() { var v = root.AtlasOpenworldView && root.AtlasOpenworldView(); return v && v.redraw ? v : null; }
+  // trim(all) → at most CAP lines, newest first; the reef path's own lines (kind 'path', one per step) are kept while
+  // other lines make room, so a long fight never pushes the story out. Pure.
+  function trim(all) { var keep = all.filter(function (x) { return x.kind === 'path'; }).slice(0, 8), room = CAP - keep.length, n = 0;
+    return all.filter(function (x) { return x.kind === 'path' ? keep.indexOf(x) >= 0 : n++ < room; }); }
   function push(e) {
     if (!e) { return; }
-    list = [e].concat(list.filter(function (x) { return x.id !== e.id; })).slice(0, CAP);
+    list = trim([e].concat(list.filter(function (x) { return x.id !== e.id; })));
     if (e.hex && !still()) { rings.push({ hex: e.hex, src: e.source, t: e.t }); loop(); }
     if (doc) { doc.dispatchEvent(new root.CustomEvent('echo:feed', { detail: { n: list.length } })); }
   }
@@ -58,7 +62,7 @@
     var hook = function () { var s = doc.getElementById('surface'); if (s && !s.dataset.ef) { s.dataset.ef = '1'; s.addEventListener('visitor:draw', paint); } };
     hook(); if (root.MutationObserver && doc.body) { new root.MutationObserver(hook).observe(doc.body, { childList: true }); }
   }
-  var api = { CAP: CAP, read: read, age: age, render: render, list: function () { return list.slice(); } };
+  var api = { CAP: CAP, read: read, age: age, trim: trim, render: render, list: function () { return list.slice(); } };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasEchoFeed = api;
 })(typeof window !== 'undefined' ? window : globalThis);

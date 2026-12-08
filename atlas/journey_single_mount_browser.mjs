@@ -41,7 +41,8 @@ async function main(){
   assert(meet.controllerCount===1&&meet.markerCount===1&&meet.scriptCount===1&&meet.headScripts===1,'gamepad reloaded tutorial/head '+w+': '+JSON.stringify(meet));
   await ev("document.getElementById('fa-ok').click()");
   assert(await until("window.AtlasFirstAdventure.now()==='summon' && document.getElementById('fa')?.dataset.step==='summon'",7000),'split controller: model != card after meet (signed beacon → summon) '+w);
-  const opened=JSON.parse(await metrics());
+  // the «!» is placed on the card's next draw, not in the same tick as the step: wait for it (≤ 3 s), never for the click
+  let opened=JSON.parse(await metrics());for(let k=0;k<20&&opened.marker!=='Army';k++){await wait(150);opened=JSON.parse(await metrics());}
   assert(opened.marker==='Army','profile not highlighted before the summon '+w+': '+JSON.stringify(opened));
   const rewarded=JSON.parse(await metrics());
   assert((rewarded.resources||'').includes('Copper 100'),'beacon reward not measured '+w+': '+JSON.stringify(rewarded));

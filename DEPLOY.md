@@ -14,10 +14,10 @@ source. `main` integration is the default delivery of source; public SW/Worker
 publication starts only after a separately authorized manual dispatch and
 production approval. A merge alone never certifies live parity.
 
-Current route-count receipt (measured with `python3 bin/count_routes.py`, 2026-12-07 with `reef_path.js`, `echo_conch.js` and `guardian_ritual.js` added; routes are the SW shell entries, not proof of a public deployment):
+Current route-count receipt (measured with `python3 bin/count_routes.py`, 2026-12-07 with `deep_preload.js` added; routes are the SW shell entries, not proof of a public deployment):
 
-Rutas precargadas por el shell: 260
-Rutas distintas del shell: 260
+Rutas precargadas por el shell: 261
+Rutas distintas del shell: 261
 
 The workflow runs exactly:
 
