@@ -18,6 +18,7 @@ The visitor's temporary profile (`visitor_house_profile.js`) is a different thin
   "name": "≤ 48 characters",
   "role": "≤ 80 characters, an optional professional line",
   "about": "≤ 480 characters",
+  "wallet": "≤ 120 characters, the owner's address as plain text",
   "links": [{ "label": "≤ 40", "url": "https://github.com/…" }],
   "projects": ["≤ 120 characters each, ≤ 6"],
   "services": ["…"],
@@ -35,6 +36,9 @@ The visitor's temporary profile (`visitor_house_profile.js`) is a different thin
   - the host must be on this allow-list: `github.com`, `gitlab.com`, `codeberg.org`, `linkedin.com`, `www.linkedin.com`, `preceptoros.org`;
   - at most 8 links, each opened with `rel="noopener noreferrer nofollow"`;
   - other networks join the allow-list only by a reviewed change.
+- **Wallet:** the owner's address is plain text, at most 120 characters, cleaned like every other field. The page
+  shows it as text only: it never links it, looks it up, checks a balance or connects a wallet (added 2026-12-08 by
+  the Sovereign's call: «un usuario puede poner su dirección; la web solo muestra el texto de su nodo»).
 - **Version:** an unknown `v` is refused (`NO_DATA(node_profile_unknown_version)`), never guessed.
 - **When no profile is published,** each part reads `NO_DATA(node_profile_not_published)`.
 

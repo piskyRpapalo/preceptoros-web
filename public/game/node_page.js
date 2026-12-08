@@ -7,7 +7,7 @@
 // (node_beacon.js TALKS), opened by the visitor; any other node's AI is NO_DATA, never a simulated answer.
 (function (root) {
   'use strict';
-  var doc = root.document, MAX = { name: 48, role: 80, about: 480, item: 120, list: 6, links: 8 };
+  var doc = root.document, MAX = { name: 48, role: 80, about: 480, item: 120, list: 6, links: 8, wallet: 120 };
   var HOSTS = ['github.com', 'gitlab.com', 'codeberg.org', 'linkedin.com', 'www.linkedin.com', 'preceptoros.org'];
   var PARTS = [['projects', 'Projects'], ['services', 'Public services'], ['missions', 'Missions'], ['workflows', 'Workflows'], ['collaborations', 'Collaborations']];
   function text(s, n) { return typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n) : ''; }
@@ -20,7 +20,7 @@
   function clean(p) {
     if (!p || typeof p !== 'object') { return { cause: 'node_profile_not_published' }; }
     if (p.v !== 'preceptoros.node-profile/1') { return { cause: 'node_profile_unknown_version' }; }
-    var out = { name: text(p.name, MAX.name), role: text(p.role, MAX.role), about: text(p.about, MAX.about), links: [] };
+    var out = { name: text(p.name, MAX.name), role: text(p.role, MAX.role), about: text(p.about, MAX.about), wallet: text(p.wallet, MAX.wallet), links: [] }; // wallet: the owner's address as plain text, shown and never checked
     (Array.isArray(p.links) ? p.links : []).slice(0, MAX.links).forEach(function (l) { var u = link(l && l.url); if (u) { out.links.push({ label: text(l.label, 40) || new URL(u).hostname, url: u }); } });
     PARTS.forEach(function (k) { out[k[0]] = (Array.isArray(p[k[0]]) ? p[k[0]] : []).slice(0, MAX.list).map(function (s) { return text(s, MAX.item); }).filter(Boolean); });
     return { profile: out };
@@ -56,7 +56,7 @@
     var B = root.AtlasNodeBeacon, O = root.AtlasOnlineNodes, t = truth(n, O && O.last); n = t.node; var nm = B && B.NAMES[n.id] || (clean(n.profile).profile || {}).name || n.id; // the owner's own name when published var b = t.building ? { id: t.building } : null;
     var h = doc.getElementById('node-page-h'); if (h) { h.textContent = nm + (n.seal === 'LIVE' ? ' · LIVE' : ' · asleep'); }
     var D = root.AtlasNodeDesk, url = '/openworld/?go=node&id=' + encodeURIComponent(n.id), pr = clean(n.profile).profile; // the desk: five tabs (node_desk.js)
-    if (D && D.render) { D.render(page, n, { name: nm, url: url, services: pr ? pr.services : [], talks: B && B.TALKS[n.id], talk: function () { root.AtlasShell.shut(page); B.open(n); } }); return; }
+    if (D && D.render) { D.render(page, n, { name: nm, url: url, services: pr ? pr.services : [], wallet: pr ? pr.wallet : '', talks: B && B.TALKS[n.id], talk: function () { root.AtlasShell.shut(page); B.open(n); } }); return; }
     var body = page.body; while (body.firstChild) { body.removeChild(body.firstChild); }
     sections(n, b && b.id, B && B.TALKS[n.id]).forEach(function (s) {
       var sec = el('section', 'np-part'); sec.appendChild(el('h3', null, s.h));

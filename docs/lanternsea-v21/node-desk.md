@@ -1,4 +1,13 @@
-# Node desk · local prototype (Soberano commission, 2026-12-08)
+# Node desk (Soberano commission, 2026-12-08)
+
+**Reshaped the same night by the Sovereign:** for now, only what belongs to our web, the game and the Lore. Four tabs:
+Dashboard, Wallet, Metrics and Lore.
+- API Keys come back, with their button, once we have verified that a user can connect a local AI to another user's
+  through keys.
+- Wallet shows the address that the node's owner publishes, as plain text (`wallet` in `preceptoros.node-profile/1`).
+- Boxes, last receipt and routing are parked in OUTBOX.
+
+The sections below describe the first version and are kept for the record.
 
 Status: **IMPLEMENTED locally · E2E local**, on the local branch `lanternsea/node-desk`. Not pushed, no PR, not merged,
 not deployed. No permission changed.
