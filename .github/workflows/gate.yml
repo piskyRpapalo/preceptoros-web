@@ -181,6 +181,7 @@ jobs:
             node --test atlas/puros/reef_path_cases.mjs
             node --test atlas/puros/echo_conch_cases.mjs
             node --test atlas/puros/guardian_ritual_cases.mjs
+            node --test atlas/puros/deep_preload_cases.mjs
             node --test atlas/puros/openworld_online_cases.mjs
             node --test atlas/face_retirement_cases.mjs
             node --test atlas/retired_names_cases.mjs
@@ -246,12 +247,18 @@ jobs:
             node atlas/gamepad_browser.mjs
             node atlas/dock_native_browser.mjs
             node atlas/journey_single_mount_browser.mjs
-            node atlas/reef_path_browser.mjs
-            LOOP=0 W=320 H=640 node atlas/reef_path_browser.mjs
-            LOOP=0 W=360 H=740 node atlas/reef_path_browser.mjs
-            LOOP=0 W=1440 H=900 node atlas/reef_path_browser.mjs
+            Q='?capital-only=1' node atlas/reef_path_browser.mjs
+            RECOVER=1 node atlas/reef_path_browser.mjs
+            Q='?capital-only=1' LOOP=0 W=320 H=640 node atlas/reef_path_browser.mjs
+            Q='?capital-only=1' LOOP=0 W=360 H=740 node atlas/reef_path_browser.mjs
+            Q='?capital-only=1' LOOP=0 W=1440 H=900 node atlas/reef_path_browser.mjs
             if LOOP=0 SABOTAJE=nofocus node atlas/reef_path_browser.mjs > /dev/null; then
               echo 'A conch without focus passed the reef path gate'
+              exit 1
+            fi
+            node atlas/deep_preload_browser.mjs
+            if SABOTAJE=hueco node atlas/deep_preload_browser.mjs > /dev/null; then
+              echo 'A second wave with a missing piece passed the gate'
               exit 1
             fi
             node atlas/building_sheet_browser.mjs

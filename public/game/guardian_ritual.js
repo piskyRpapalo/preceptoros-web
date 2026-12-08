@@ -68,7 +68,7 @@
       root.setTimeout(build, 0);
     });
     if (root.MutationObserver) { new root.MutationObserver(function () { root.setTimeout(build, 30); }).observe(sf, { attributes: true, attributeFilter: ['data-sel'] }); }
-    if (!root.AtlasReefRoles) { var rr = doc.createElement('script'); rr.src = '/game/reef_roles.js'; rr.onload = build; doc.head.appendChild(rr); }
+    if (!root.AtlasReefRoles && !doc.querySelector('script[src="/game/reef_roles.js"]')) { var rr = doc.createElement('script'); rr.src = '/game/reef_roles.js'; rr.onload = build; doc.head.appendChild(rr); }
     return true;
   }
   if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', mount); } else { root.setTimeout(mount, 0); }

@@ -3,7 +3,7 @@
 // opens after the hatch with focus on the first choice; a wrong outline says both point counts and the path goes to
 // Recover; the right one fills in, names the role from reef_roles.js and the path moves to «meet»; Events (echo_feed)
 // holds the path's lines; Escape gives focus back; the panel never covers the top third of the screen. Then the
-// threshold of a guardian house shows the guardian, their roles and one piece of advice. SABOTAJE=nofocus is red. Then the fight at the pilot house, the recovery loop played to a win, the loot and Continue (LOOP=0 stops at the threshold).
+// threshold of a guardian house shows the guardian, their roles and one piece of advice. SABOTAJE=nofocus is red. Then the first adventure's own route (Go → the weakest fair guardian), the fight, the loot and Continue (LOOP=0 stops at the threshold; RECOVER=1 first loses at a grey Customs and reads the recovery; Q=?capital-only=1 is the view the public site serves).
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
@@ -32,7 +32,7 @@ async function main(){
  await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:1,mobile:W<600});
  await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  await cmd('Emulation.setFocusEmulationEnabled',{enabled:true});
- await cmd('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/openworld/'});
+ await cmd('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/openworld/'+(process.env.Q||'')});
  assert(await until('!!window.AtlasFirstAdventure&&!!document.getElementById("visitor-start")',12000),'no visitor entry');
  assert(await until('!!window.AtlasReefPath&&!!window.AtlasEchoConch&&!!window.AtlasGuardianRitual',15000),'the reef path pieces did not load');
  out.atStart=await ev('JSON.parse(document.getElementById("surface").dataset.path||"{}").main');
@@ -84,53 +84,49 @@ assert(out.again==='asking:A','the conch does not open again from Army: '+out.ag
  out.focusBack=await ev("document.activeElement&&(document.activeElement.id||document.activeElement.tagName)");assert(out.focusBack&&out.focusBack!=='BODY','focus is lost after closing: '+out.focusBack);
  out.events=await ev("(window.AtlasEchoFeed&&AtlasEchoFeed.list?AtlasEchoFeed.list():[]).filter(e=>e.kind==='path').map(e=>e.line)");
  assert((out.events||[]).length>=3,'Events does not hold the path lines: '+JSON.stringify(out.events));
- // the threshold: open the Customs from Places (the sheet), the ritual block is there with roles and advice
- await ev("document.getElementById('gp-town')?.click()");await wait(600);
- await ev(`(()=>{const c=[...document.querySelectorAll('#building-sheet .bs-card')].find(x=>/^Customs/.test(x.textContent));c&&c.click();return !!c})()`);
- await until("!!document.getElementById('bs-ritual')",6000);
- out.ritual=await ev("(()=>{const r=document.getElementById('bs-ritual');return r?{state:r.dataset.ritual,house:r.dataset.house,counsel:r.dataset.counsel,text:r.textContent.slice(0,300)}:null})()");
- assert(out.ritual&&out.ritual.state==='threshold'&&/Threshold · /.test(out.ritual.text)&&/Their waves: /.test(out.ritual.text),'no threshold ritual at the Customs: '+JSON.stringify(out.ritual));
- if(process.env.LOOP!=='0'){ // LOOP=0 stops at the threshold (the other widths)
- // the fight, with the one rule engine (visitor_battle.js): a loss is never a dead end, a win leaves copper and the path moves on
- await ev("window.__vb=null;document.getElementById('visitor-play').addEventListener('visitor:battle',e=>{window.__vb=e.detail||{}},{once:true});document.getElementById('bs-challenge')?.click();1");
- let vb=null;for(let i=0;i<80&&!vb;i++){await wait(500);vb=await ev("window.__vb&&JSON.stringify({won:!!(__vb.combat&&__vb.combat.gana==='asalto'),practice:!!__vb.practice,loot:__vb.lootLine||null})");}
- assert(vb,'the guardian challenge never ended in a result');vb=vb?JSON.parse(vb):{};out.fight=vb;await wait(400);
- out.afterFight=JSON.parse(await ev("document.getElementById('surface').dataset.path||'{}'"));
- assert(vb.won?['loot','continue'].includes(out.afterFight.main)||out.afterFight.done>=6:out.afterFight.main==='fight'&&out.afterFight.state==='Recover','the path does not follow the fight: '+JSON.stringify(out.afterFight));
- await ev("document.getElementById('gp-town')?.click()");await wait(600);
- await ev(`(()=>{const c=[...document.querySelectorAll('#building-sheet .bs-card')].find(x=>/^Customs/.test(x.textContent));c&&c.click();return !!c})()`);await wait(600);
- out.ritualAfter=await ev("(()=>{const r=document.getElementById('bs-ritual');return r?r.dataset.ritual+' · '+r.textContent.slice(0,200):null})()");
- assert(out.ritualAfter&&(vb.won?/^after/.test(out.ritualAfter):/^recover/.test(out.ritualAfter)),'the threshold does not read the fight: '+out.ritualAfter);
- // the recovery loop, played: claim quest copper, summon more waves, let them hatch, and challenge again until a win
+ // the guardian, by the product's own route (first_adventure.js): Go walks to the weakest FAIR guardian near you, the
+ // sheet opens at its door with the threshold reading; a loss sends the path to Recover and Go never picks that house again
  const copper=async()=>+(await ev("(/Copper (\\d+)/.exec(document.getElementById('visitor-play')?.textContent||'')||[0,0])[1]"));
- const challenge=async()=>{await ev("document.getElementById('gp-town')?.click()");await wait(600);
-   await ev(`(()=>{const c=[...document.querySelectorAll('#building-sheet .bs-card')].find(x=>/^Customs/.test(x.textContent));c&&c.click();return !!c})()`);await wait(600);
-   if(!(await ev("!!document.getElementById('bs-challenge')")))return {none:true};
-   await ev("window.__vb=null;document.getElementById('visitor-play').addEventListener('visitor:battle',e=>{window.__vb=e.detail||{}},{once:true});document.getElementById('bs-challenge')?.click();1");
-   let r=null;for(let i=0;i<80&&!r;i++){await wait(500);r=await ev("window.__vb&&JSON.stringify({won:!!(__vb.combat&&__vb.combat.gana==='asalto'),loot:__vb.lootLine||null})");}return r?JSON.parse(r):null;};
- out.tries=[];let won=vb.won;
- for(let a=0;a<5&&!won;a++){
-   if(await ev("!document.getElementById('visitor-summon-tc1')||!document.getElementById('visitor-summon-tc1').offsetParent"))await ev("document.querySelector('.cats [data-cat=Army]')?.click()");await wait(300);
-   await ev("[...document.querySelectorAll('li.quest.ready button')].forEach(b=>b.click());1");await wait(300);
-   let n=0;while(n<3&&await copper()>=50){await ev("document.getElementById('visitor-summon-tc1')?.click()");await wait(700);n++;}
-   for(let i=0;i<56;i++){await wait(500);const r=await ev("(()=>{const b=document.querySelector('#stage > .revela .revela-ok');if(b){b.click();return 'pressed'}const h=document.querySelector('[id^=visitor-hatch-]:not([disabled])');if(h){h.click();return 'hatch'}return ''})()");if(i>44&&!r)break;}
-   await ev("[...document.querySelectorAll('li.quest.ready button')].forEach(b=>b.click());1");
-   const r=await challenge();out.tries.push({summoned:n,copper:await copper(),won:r&&r.won,loot:r&&r.loot,none:r&&r.none});if(r&&r.won)won=true;
+ const claim=()=>ev("[...document.querySelectorAll('li.quest.ready button')].forEach(b=>b.click());1");
+ const army=async()=>{if(await ev("!document.getElementById('visitor-summon-tc1')||!document.getElementById('visitor-summon-tc1').offsetParent"))await ev("document.querySelector('.cats [data-cat=Army]')?.click()");await wait(300);};
+ const hatch=async()=>{for(let i=0;i<56;i++){await wait(500);const r=await ev("(()=>{const b=document.querySelector('#stage > .revela .revela-ok');if(b){b.click();return 'p'}const h=document.querySelector('[id^=visitor-hatch-]:not([disabled])');if(h){h.click();return 'h'}return ''})()");if(i>44&&!r)break;}};
+ const grow=async(k)=>{await army();await claim();await wait(200);let n=0;while(n<k&&await copper()>=50){await ev("document.getElementById('visitor-summon-tc1')?.click()");await wait(700);n++;}if(n)await hatch();await claim();await ev("document.querySelector('#voices .sheet-head .panel-x, #voices-x')?.click();1");await wait(300);return n;};
+ const atDoor="(()=>{const s=document.getElementById('building-sheet'),b=document.getElementById('bs-challenge');return !!(s&&!s.hidden&&b&&!b.disabled)})()";
+ const reach=async()=>{for(let a=0;a<3;a++){if(await ev(atDoor))return true;await ev("document.getElementById('fa-go')?.click();1");for(let j=0;j<160;j++){await wait(250);if(await ev(atDoor))return true;if(j>8&&await ev("document.getElementById('fa-go')?.textContent==='Go'"))break;}}return false;};
+ const fight=async()=>{await ev("window.__vb=null;document.getElementById('visitor-play').addEventListener('visitor:battle',e=>{window.__vb=e.detail||{}},{once:true});document.getElementById('bs-challenge')?.click();1");
+   let r=null;for(let i=0;i<90&&!r;i++){await wait(500);r=await ev("window.__vb&&JSON.stringify({won:!!(__vb.combat&&__vb.combat.gana==='asalto'),practice:!!__vb.practice,place:__vb.place,loot:__vb.lootLine||null})");}return r?JSON.parse(r):null;};
+ const step=()=>ev("document.getElementById('fa')?.dataset.step||''"),pathNow=async()=>JSON.parse(await ev("document.getElementById('surface').dataset.path||'{}'"));
+ out.walk=[];let won=false,lost=0;
+ if(process.env.RECOVER==='1'){ // loopback: Places lists a grey Customs; one wave against three loses (measured 96 %), and the path must recover
+   const customs=async()=>{await ev("document.getElementById('gp-town')?.click()");await wait(600);await ev(`(()=>{const c=[...document.querySelectorAll('#building-sheet .bs-card')].find(x=>/^Customs/.test(x.textContent));c&&c.click();return !!c})()`);await wait(700);};
+   await customs();const r=await fight();out.first=r;
+   if(r&&!r.won){lost++;out.recover=await pathNow();assert(out.recover.main==='fight'&&out.recover.state==='Recover','a loss does not send the path to Recover: '+JSON.stringify(out.recover));
+     await customs();out.recoverReading=await ev("(()=>{const r=document.getElementById('bs-ritual');return r?r.dataset.ritual+' · '+r.textContent.slice(-170):null})()");
+     assert(/^recover .*same squad meets the same fight/.test(out.recoverReading||''),'the house does not read the loss: '+out.recoverReading);
+     await ev("document.querySelector('#building-sheet .bs-bar > .bs-tool:last-child')?.click();1");await wait(300);}
  }
- out.won=won;await wait(500);
- out.end=JSON.parse(await ev("document.getElementById('surface').dataset.path||'{}'"));
- assert(won,'the recovery loop never wins the pilot guardian: '+JSON.stringify(out.tries));
- assert(won&&out.end.done>=6&&['continue',null].includes(out.end.main),'a win does not reach loot: '+JSON.stringify(out.end));
- out.after=await ev("(()=>{document.getElementById('gp-town')?.click();return 1})()");await wait(600);
- await ev(`(()=>{const c=[...document.querySelectorAll('#building-sheet .bs-card')].find(x=>/^Customs/.test(x.textContent));c&&c.click();return !!c})()`);await wait(600);
- out.after=await ev("(()=>{const r=document.getElementById('bs-ritual');return r?r.dataset.ritual+' · '+r.textContent.slice(-160):null})()");
- assert(/^after/.test(out.after||''),'the threshold does not read the win: '+out.after);
- await ev("document.querySelector('#building-sheet .bs-bar > .bs-tool:last-child')?.click();1");await wait(300);
- out.next=await ev("(()=>{const b=document.getElementById('fa-ok');if(b&&b.offsetParent){b.focus();return 'fa-ok'}const q=document.getElementById('tb-quest');return q?'tb-quest':null})()");
- if(out.next==='fa-ok')await key('Enter');else await ev("document.getElementById('tb-quest')?.click();1");await wait(400);
- out.closedLoop=JSON.parse(await ev("document.getElementById('surface').dataset.path||'{}'"));
- assert(out.closedLoop.main===null&&out.closedLoop.done===7,'the loop does not close on continue: '+JSON.stringify(out.closedLoop)+' via '+out.next);
- out.lines=await ev("(window.AtlasEchoFeed&&AtlasEchoFeed.list?AtlasEchoFeed.list():[]).filter(e=>e.kind==='path').map(e=>e.line)");
+ out.grown=await grow(2);
+ for(let t=0;t<14&&!won;t++){
+   const s=await step();
+   if(s==='practice'||s==='conquest'){
+     if(!(await reach())){out.walk.push(s+':no-door');await grow(2);continue;}
+     if(s==='conquest'&&!out.ritual){out.ritual=await ev("(()=>{const r=document.getElementById('bs-ritual');return r?{state:r.dataset.ritual,house:r.dataset.house,counsel:r.dataset.counsel,text:r.textContent.slice(0,300)}:null})()");
+       assert(out.ritual&&out.ritual.state==='threshold'&&/^Threshold · .+ · Their waves: /.test(out.ritual.text),'no threshold reading at the guardian\'s door: '+JSON.stringify(out.ritual));}
+     if(process.env.LOOP==='0'&&s==='conquest')break;
+     const r=await fight();out.walk.push(s+':'+(r?(r.practice?'practice':r.won?'won':'lost')+'@'+r.place:'none'));
+     if(r&&!r.practice&&!r.won){lost++;const p=await pathNow();if(lost===1){out.recover=p;assert(p.main==='fight'&&p.state==='Recover','a loss does not send the path to Recover: '+JSON.stringify(p));}await grow(3);}
+     if(r&&r.won&&!r.practice){won=true;out.loot=r.loot;}
+   } else if(s){await ev("document.getElementById('fa-ok')?.click();1");await wait(300);out.walk.push(s+':ok');}
+   else {out.walk.push('no-card');await wait(500);}
+ }
+ assert(out.ritual,'the path never reached a guardian\'s door: '+JSON.stringify(out.walk));
+ if(process.env.LOOP!=='0'){
+   assert(won&&/Loot: \d+ copper/.test(out.loot||''),'the guardian is never won with its loot: '+JSON.stringify(out.walk));
+   out.end=await pathNow();assert(out.end.done>=6&&['continue',null].includes(out.end.main),'a win does not reach loot: '+JSON.stringify(out.end));
+   out.next=await ev("(()=>{const b=document.getElementById('fa-ok');if(b&&b.offsetParent){b.focus();return 'fa-ok'}return document.getElementById('tb-quest')?'tb-quest':null})()");
+   if(out.next==='fa-ok')await key('Enter');else await ev("document.getElementById('tb-quest')?.click();1");await wait(400);
+   out.closedLoop=await pathNow();
+   assert(out.closedLoop.main===null&&out.closedLoop.done===7,'the loop does not close on continue: '+JSON.stringify(out.closedLoop)+' via '+out.next);
  }
  console.log(JSON.stringify({piece:'reef_path_browser',sabotage:process.env.SABOTAJE||null,out,failures,receipt:failures.length?'RED':'GREEN'}));
  process.exitCode=failures.length?1:0;

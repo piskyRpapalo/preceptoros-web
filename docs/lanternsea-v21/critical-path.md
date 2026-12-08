@@ -129,3 +129,30 @@ NOT RUN: CI (runs on the PR); Aduana (blocked_by_authority: `/world` 404); the o
 a real screen reader; real phones; `docs/rebuild/examples/validate.mjs` (fails on main too: a missing module).
 
 Measured with: `node atlas/reef_path_browser.mjs` (W, H, LOOP, SABOTAJE), headless Chrome, 2026-12-07.
+
+## 7 · Block 1 (2026-12-08): accepted optimizations
+
+The owner accepted every optimization in the list above. Done in `lanternsea/reef-polish`:
+
+| Item | Change | Evidence |
+|---|---|---|
+| Bug 11 (contract clash) | Army folds to its header while the conch is open, and unfolds when it closes; `panel_x.js` still keeps Army open on summon and hatch | 360×740 screenshot: map visible above the conch; e2e GREEN |
+| Bug 12 | Not a bug: the header face is **Acho**, the house's lantern sprite (Sovereign «dibuja acho», 2026-11-15), not the old robot. Kept | `panel_sheet.js` |
+| Bug 14 | Welcome keeps the canon terms (ephemeral crab, Sign HITL) and says what they mean: "you live only in this visit, and nothing is stored"; "a temporary key for your crab"; "nodes (the machines that keep the world)" | `welcome_card.js` |
+| Bug 15 | Tutorial line before signing: "starts when you sign, or look around" | `ow_shell_cases` |
+| Bug 19 | Events keeps up to 8 path lines while other lines make room | `echo_feed_cases` (with sabotage) |
+| Latency | **Second wave** (`deep_preload.js`): the page's first script asks at once, at low priority, for the 76 scripts and styles that later scripts load. Request chain 8 hops → 4. No piece is fetched twice: `capital_walk.js` was fetched twice and `reef_roles.js` injected three times. All 76 are precached | `deep_preload_browser` (drift, no duplicates, depth ≤ 4, sabotage); `deep_preload_cases` |
+| Race found by the second wave | `barnacle_door.js` cached the next note by object; a rebuilt world kept its length, so the door stayed "undiscovered". Now it compares by key, redraws when the tide script lands, and draws no state before the tide is known | `barnacle_door_browser` VERDE 3/3 |
+| Public view | Places in the capital view lists the town houses, which are not guardians. The path test now follows the product's own route: first adventure → Go → the weakest **fair** guardian (`first_adventure.js weakest`). It runs in the capital view the public site serves, plus a loopback run that loses first at a grey Customs and reads the recovery | `reef_path_browser` (Q=?capital-only=1 full loop; RECOVER=1) |
+
+Measured load (headless Chrome, HTTP/1.1 loopback, capital view, 3 runs each):
+
+| Link | Before: DOMContentLoaded / load | After |
+|---|---|---|
+| 150 ms, 6.4 Mb/s | 2.5 s / 5.5–5.6 s | 2.5 s / 5.3 s |
+| 300 ms, 6.4 Mb/s | 4.8 s / 9.7–9.8 s | 4.8 s / 9.5–9.6 s |
+| 150 ms, 1.6 Mb/s | 4.2 s / 9.0 s | 4.1 s / 8.1–8.7 s |
+
+The gain is modest here because HTTP/1.1 allows six connections, so 170 requests queue. The public site serves
+HTTP/2, where the hops count for more: **NOT MEASURED**. The first wave (74 page scripts) is now the larger cost;
+fewer requests would need a bundling step, which the repository contract does not allow.

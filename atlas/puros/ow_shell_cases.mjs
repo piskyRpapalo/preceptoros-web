@@ -32,7 +32,7 @@ test('one panel at a time: the newest one opened stays, every other one closes',
 test('the Tutorial status names its real state: off, finished, waiting for Play, or the step', () => {
   assert.match(S.tour('skipped', 'meet', 8, 1), /turned off/);
   assert.match(S.tour('done', 'explore', 8, 7), /finished/);
-  assert.match(S.tour('', 'play', 8, 0), /starts when you press Play/);
+  assert.match(S.tour('', 'play', 8, 0), /starts when you sign, or look around/);
   assert.equal(S.tour('', 'meet', 8, 1), 'Tutorial · step 2 of 8. Continue opens the Preceptor.');
 });
 

@@ -50,3 +50,13 @@ test('echo_feed reads it as a local echo on that hex', async () => {
   const r = F.read(T.echo('agora', -1, 4), 1000);
   assert.deepEqual([r.source, r.kind, r.hex, r.line], ['local', 'town.open', [-1, 4], 'Agora opens in the town · walk to it']);
 });
+
+test('a long fight never pushes the story out: the path lines stay, the rest makes room (2026-12-07)', () => {
+  const path = Array.from({ length: 4 }, (_, j) => ({ id: 'path/' + j, kind: 'path' }));
+  const noise = Array.from({ length: 40 }, (_, j) => ({ id: 'battle/' + j, kind: 'battle.start' }));
+  const all = noise.slice(0, 25).concat(path, noise.slice(25)), kept = F.trim(all);
+  assert.equal(kept.length, F.CAP); assert.equal(kept.filter((x) => x.kind === 'path').length, 4);
+  assert.deepEqual(kept.filter((x) => x.kind !== 'path').map((x) => x.id), noise.slice(0, F.CAP - 4).map((x) => x.id), 'the newest others are kept, in order');
+  // sabotage: a plain cut loses the story
+  const cut = all.slice(0, F.CAP); assert.equal(cut.filter((x) => x.kind === 'path').length, 0, 'the sabotage would keep the story');
+});

@@ -57,8 +57,9 @@
   // Later is never lost: until the role is known, the Army panel keeps a way back to the conch.
   function again() { var v = doc.getElementById('voices'), b = doc.getElementById('ec-open'); if (known || !troopNow) { if (b) { b.remove(); } return; } if (!v || b) { return; }
     b = el('button', { type: 'button', id: 'ec-open', class: 'ec-open', text: 'Echo Conch · learn your wave’s role' }); b.addEventListener('click', function () { var t = troopNow; b.remove(); open(t); });
-    var x = doc.getElementById('voices-x'); v.insertBefore(b, x ? x.nextSibling : v.firstChild); }
-  function close() { if (!panel) { return; } panel.remove(); panel = null; doc.removeEventListener('keydown', esc, true); again(); if (back && back.isConnected && back.focus) { back.focus(); } else { var o = doc.getElementById('ec-open'); if (o) { o.focus(); } } }
+    var hd = v.querySelector(':scope > .sheet-head'); v.insertBefore(b, hd ? hd.nextSibling : v.firstChild); }
+  function fold(on) { var v = doc.getElementById('voices'); if (v) { v.classList.toggle('ec-fold', !!on); } } // Army folds to its header while the conch speaks (owner 2026-12-07; panel_x.js still keeps it open)
+  function close() { if (!panel) { return; } fold(false); panel.remove(); panel = null; doc.removeEventListener('keydown', esc, true); again(); if (back && back.isConnected && back.focus) { back.focus(); } else { var o = doc.getElementById('ec-open'); if (o) { o.focus(); } } }
   function esc(e) { if (e.key === 'Escape' && panel) { e.preventDefault(); close(); } }
   function mark(state, role) { panel.dataset.ecState = state; if (role) { panel.dataset.role = role; } var sf = doc.getElementById('surface'); if (sf) { sf.dataset.know = JSON.stringify({ state: state, role: role || null, scope: 'local' }); } }
   // open(troop): the panel over the map's lower half; the map stays visible above it.
@@ -89,7 +90,7 @@
     done.addEventListener('click', close);
     panel = el('section', { id: 'ec', class: 'ec', 'aria-labelledby': 'ec-h' }, [el('h2', { id: 'ec-h', text: 'The Echo Conch' }), cv,
       el('div', { class: 'ec-card' }, [card, cap]), say, row, done]);
-    mark('asking'); (doc.getElementById('stage') || doc.body).appendChild(panel);
+    mark('asking'); fold(true); (doc.getElementById('stage') || doc.body).appendChild(panel);
     paint(cv, frames(list, null, null));
     paint(card, [{ v: 'preceptoros.acho/1', id: 'CARD', t: 0, cv: [120, 120], style: 'clear', atoms: [{ k: 'card', r: 'your wave', i: [{ o: 'wave', x: 60, y: 60, sc: +fit(me.armonicos, 48).toFixed(3), h: me.armonicos, f: 'comic yellow.base', s: 'ink', d: 0 }] }], bands: ['ink', 'comic yellow'], change: ['your card'], sound: 'NO_DATA', soundCause: 'card', motion: 'NO_DATA' }]);
     doc.addEventListener('keydown', esc, true); row.firstChild.focus(); root.setTimeout(function () { if (panel && !known && !panel.contains(doc.activeElement)) { row.firstChild.focus(); } }, 120); // a closing panel hands focus back late
@@ -98,11 +99,11 @@
   api.open = open; api.close = close; api.known = function () { return known; };
   // After the first hatch: when the visit holds its first wave and no hatching card covers the map, the conch calls once.
   function css() { if (doc.getElementById('ec-css')) { return; } var s = doc.createElement('style'); s.id = 'ec-css';
-    s.textContent = '.ec-pick:disabled{opacity:.45}.ec-pick[aria-pressed=true]{opacity:1;border-style:double;border-width:6px}.ec-open{display:block;min-height:48px;margin:6px 0;padding:8px 12px;font:inherit;font-weight:700}.ec{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 16px));max-height:calc(66vh - 84px);overflow:auto;box-sizing:border-box;padding:12px;border:3px solid var(--fg);border-radius:16px;background:var(--bg);color:var(--fg);z-index:60;display:flex;flex-direction:column;gap:8px}.ec h2{margin:0;font-size:1.15rem}.ec .ec-scene{width:100%;height:auto;border-radius:10px}.ec-card{display:flex;gap:8px;align-items:center}.ec-card canvas{width:56px;height:56px;flex:none}.ec-card p,.ec-say{margin:0}.ec-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ec button{min-height:48px;font:inherit;font-weight:700;border:3px solid var(--fg);border-radius:12px;background:var(--bg);color:var(--fg)}.ec button:focus-visible{outline:4px solid var(--fg);outline-offset:2px}.ec-pick{font-size:1.2rem}@media (max-height:700px){.ec .ec-scene{max-height:132px;object-fit:contain}.ec-card canvas{width:40px;height:40px}}';
+    s.textContent = '.ec-pick:disabled{opacity:.45}.ec-pick[aria-pressed=true]{opacity:1;border-style:double;border-width:6px}#voices.ec-fold>:not(.sheet-head){display:none!important}html #voices.map-voices.ec-fold{bottom:auto!important;height:auto!important;min-height:0!important;max-height:none!important;padding-bottom:8px!important}.ec-open{display:block;min-height:48px;margin:6px 0;padding:8px 12px;font:inherit;font-weight:700}.ec{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 16px));max-height:calc(66vh - 84px);overflow:auto;box-sizing:border-box;padding:12px;border:3px solid var(--fg);border-radius:16px;background:var(--bg);color:var(--fg);z-index:60;display:flex;flex-direction:column;gap:8px}.ec h2{margin:0;font-size:1.15rem}.ec .ec-scene{width:100%;height:auto;border-radius:10px}.ec-card{display:flex;gap:8px;align-items:center}.ec-card canvas{width:56px;height:56px;flex:none}.ec-card p,.ec-say{margin:0}.ec-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ec button{min-height:48px;font:inherit;font-weight:700;border:3px solid var(--fg);border-radius:12px;background:var(--bg);color:var(--fg)}.ec button:focus-visible{outline:4px solid var(--fg);outline-offset:2px}.ec-pick{font-size:1.2rem}@media (max-height:700px){.ec .ec-scene{max-height:132px;object-fit:contain}.ec-card canvas{width:40px;height:40px}}';
     doc.head.appendChild(s); }
   function watch() {
     var play = doc.getElementById('visitor-play'); if (!play) { return; } css();
-    if (!root.AtlasReefRoles) { var rr = doc.createElement('script'); rr.src = '/game/reef_roles.js'; doc.head.appendChild(rr); } // the roles it names
+    if (!root.AtlasReefRoles && !doc.querySelector('script[src="/game/reef_roles.js"]')) { var rr = doc.createElement('script'); rr.src = '/game/reef_roles.js'; doc.head.appendChild(rr); } // the roles it names
     play.addEventListener('visitor:render', function (e) {
       var s = e.detail && e.detail.state, x = s && (s.troops || [])[0], t = wave(x); if (!t || !t.semilla || known || first) { return; }
       first = t; (function wait(n) { var rv = doc.querySelector('#stage > .revela'); if (rv && n < 120) { root.setTimeout(function () { wait(n + 1); }, 500); return; } open(t); })(0);

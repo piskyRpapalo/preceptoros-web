@@ -58,5 +58,11 @@
   var AtlasSemantica = { TABLA: TABLA, SELLOS: TABLA, de: de, hueDe: hueDe,
                           bandas: bandas, SAT: SAT, LUZ: LUZ_BASE, VISUAL: VISUAL, visual: visual };
   if (typeof module === 'object' && module.exports) { module.exports = AtlasSemantica; }
-  else { raiz.AtlasSemantica = AtlasSemantica; }
+  else {
+    raiz.AtlasSemantica = AtlasSemantica;
+    // The page's first script also starts the second wave (deep_preload.js, 2026-12-07): on /openworld/ the pieces that
+    // later scripts load are asked for at once, instead of eight hops one after another.
+    var dd = raiz.document, at = raiz.location && raiz.location.pathname;
+    if (dd && dd.head && /^\/openworld\/?$/.test(at || '') && !dd.getElementById('deep-preload')) { var dp = dd.createElement('script'); dp.id = 'deep-preload'; dp.src = '/game/deep_preload.js'; dd.head.appendChild(dp); }
+  }
 })(typeof module === 'object' && module.exports ? this : (this || window));

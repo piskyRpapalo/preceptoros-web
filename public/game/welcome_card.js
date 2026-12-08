@@ -8,7 +8,7 @@
   var lore = doc.getElementById('welcome-lore');
   var skip = doc.getElementById('welcome-skip-tutorial');
   if (lore) {
-    lore.textContent = 'You are an ephemeral crab: sign on this device, walk the map, conquer and talk. Signing also shares your temporary crab key and map position with nearby visitors (never chat); Players lets you disconnect. Look around: a ghost crab that only watches. Crabs do not host services; nodes do.';
+    lore.textContent = 'You are an ephemeral crab: you live only in this visit, and nothing is stored. Sign on this device to walk the map, conquer and talk. Signing also shares a temporary key for your crab and your map position with nearby visitors (never chat); Players lets you disconnect. Look around: a ghost crab that only watches. Crabs do not host services; nodes (the machines that keep the world) do.';
   }
   if (go) { go.textContent = 'Sign HITL, and take a piece'; }
   if (look) { look.textContent = 'Look around'; }

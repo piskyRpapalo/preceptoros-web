@@ -103,8 +103,8 @@
   root.AtlasMapAura = api;
   if (root.document && root.document.addEventListener) {
     listen(root.document);
-    ['mission_hotspots', 'reef_life', 'rare_life', 'molt_law', 'crab_book', 'reef_path', 'echo_conch', 'guardian_ritual', 'crab_trail', 'node_live', 'capital_walk', /[?&](go|ask)=/.test((root.location || {}).search || '') && 'map_links'].forEach(function (n) { // the missions waiting; a link's place
-      if (n && root.document.head) { var e = root.document.createElement('script'); e.src = '/game/' + n + '.js'; root.document.head.appendChild(e); }
+    ['mission_hotspots', 'reef_life', 'rare_life', 'molt_law', 'crab_book', 'reef_path', 'echo_conch', 'guardian_ritual', 'crab_trail', 'node_live', /[?&](go|ask)=/.test((root.location || {}).search || '') && 'map_links'].forEach(function (n) { // the missions waiting; a link's place
+      if (n && root.document.head && !root.document.querySelector('script[src="/game/' + n + '.js"]')) { var e = root.document.createElement('script'); e.src = '/game/' + n + '.js'; root.document.head.appendChild(e); }
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

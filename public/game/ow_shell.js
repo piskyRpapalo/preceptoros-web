@@ -28,7 +28,7 @@
   function tour(stored, step, n, i) {
     if (stored === 'skipped') { return 'Tutorial · turned off. Start it again whenever you like.'; }
     if (stored === 'done') { return 'Tutorial · finished. You can walk it again.'; }
-    if (!step || step === 'play') { return 'Tutorial · starts when you press Play.'; }
+    if (!step || step === 'play') { return 'Tutorial · starts when you sign, or look around.'; }
     return 'Tutorial · step ' + (i + 1) + ' of ' + n + '. Continue opens the Preceptor.';
   }
   var api = { ORDER: ORDER, LORE: LORE, shown: shown, closing: closing, tour: tour };
