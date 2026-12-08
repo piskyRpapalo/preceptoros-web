@@ -117,9 +117,10 @@
       g.globalAlpha = d > REVEAL ? 0.6 : 1; body(g, V.H, s.species, x, y, u, t, d <= 1); g.globalAlpha = 1;
       var half = Math.max(22 * dpr, 0.45 * u); if (d <= REVEAL) { hits.push({ s: s, x0: x - half, x1: x + half, y0: y - half - 0.3 * u, y1: y + half - 0.3 * u }); }
     });
-    g.restore(); if (t && hits.length && root.requestAnimationFrame) { var o = ow(); if (o && o.redraw) { root.requestAnimationFrame(function () { o.redraw(); }); } }
+    g.restore(); if (t && hits.length && !nap) { var o = ow(); if (o && o.redraw) { nap = root.setTimeout(function () { nap = 0; o.redraw(); }, 80); } } // creatures bob at ~12 frames a second: one timer, never a loop per draw
     return hits;
   }
+  var nap = 0;
   function hitAt(px, py) { for (var i = 0; i < hits.length; i++) { var h = hits[i]; if (px >= h.x0 && px <= h.x1 && py >= h.y0 && py <= h.y1) { return h; } } return null; }
   function listen(doc) {
     var sf = doc && doc.getElementById && doc.getElementById('surface'); if (!sf || sf.dataset.rareLife) { return; }

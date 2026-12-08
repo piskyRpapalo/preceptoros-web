@@ -61,21 +61,21 @@ async function main() {
   await ev(`document.querySelector('.nd-spot[data-node="kelp-forge"]').focus()`); await shot(W + '-0-map-spot');
   let s = await openByKey('kelp-forge'); out.kelp = { node: s.node, tabs: s.tabs, sizes: s.sizes, focus: s.focus, text: s.text.slice(0, 400), states: s.states };
   assert(!s.hidden && s.node === 'kelp-forge' && s.labelled, 'Enter on the spot does not open Kelp Forge\'s desk: ' + JSON.stringify([s.node, s.hidden, s.labelled]));
-  assert(JSON.stringify(s.tabs) === JSON.stringify(['Dashboard', 'Wallet', 'Metrics', 'Lore']), 'the four tabs are not there: ' + JSON.stringify(s.tabs));
+  assert(JSON.stringify(s.tabs) === JSON.stringify(['Overview', 'Purse', 'Pulse', 'Lore']), 'the four tabs are not there: ' + JSON.stringify(s.tabs));
   assert(s.sizes.every((x) => x >= 44) && s.inside && !s.hscroll, 'a tab is under 44 px, outside the panel, or the page scrolls sideways: ' + JSON.stringify([s.sizes, s.inside, s.hscroll]));
   assert(s.roving === 1 && s.wired && s.selected.join() === 'dashboard' && s.focus === 'dashboard', 'tabs are not one ARIA tablist with the focus on Dashboard: ' + JSON.stringify([s.roving, s.wired, s.selected, s.focus]));
-  assert(s.banner && s.sample === '1' && /Map chunks.*REPORTED/.test(s.text) && /In the cityNear the .+ · \d+ hex/.test(s.text), 'Kelp Forge does not show what it offers and where it stands: ' + s.text.slice(0, 300));
+  assert(s.banner && s.sample === '1' && /Map chunks.*as told/.test(s.text) && /NeighbourhoodNear the .+ · \d+ hex/.test(s.text), 'Kelp Forge does not show what it offers and where it stands: ' + s.text.slice(0, 300));
   assert(s.lamp === 'none', 'the lamp moves with reduced motion: ' + s.lamp);
   // what a screen reader is given: the browser's own accessibility tree (CDP Accessibility), not our DOM
   await cmd('Accessibility.enable'); const ax = (await cmd('Accessibility.getFullAXTree')).result.nodes || [];
   const role = (r) => ax.filter((x) => x.role && x.role.value === r && !x.ignored).map((x) => x.name && x.name.value);
   out.ax = { dialog: role('dialog').filter((x) => /kelp/i.test(x || '')), tabs: role('tab'), panels: role('tabpanel'), tablist: role('tablist') };
-  assert(out.ax.dialog.length === 1 && JSON.stringify(out.ax.tabs) === JSON.stringify(['Dashboard', 'Wallet', 'Metrics', 'Lore']) && out.ax.panels.includes('Dashboard') && out.ax.tablist.some((x) => /desk$/.test(x || '')), 'the accessibility tree does not name the dialog, the tab list, the tabs and the panel: ' + JSON.stringify(out.ax));
+  assert(out.ax.dialog.length === 1 && JSON.stringify(out.ax.tabs) === JSON.stringify(['Overview', 'Purse', 'Pulse', 'Lore']) && out.ax.panels.includes('Overview') && out.ax.tablist.some((x) => /desk$/.test(x || '')), 'the accessibility tree does not name the dialog, the tab list, the tabs and the panel: ' + JSON.stringify(out.ax));
   await shot(W + '-1-kelp-dashboard');
   // 2 · keyboard across the tabs
-  await key('ArrowRight'); s = await state(); assert(s.tab === 'wallet' && s.focus === 'wallet' && /kelp-forge-example-address.*published by the node's owner.*REPORTED/.test(s.text) && /never links it, checks a balance or connects a wallet/.test(s.text), 'Wallet does not show the owner\'s text as published: ' + s.text.slice(0, 300));
+  await key('ArrowRight'); s = await state(); assert(s.tab === 'wallet' && s.focus === 'wallet' && /kelp-forge-example-address.*published by the node's owner.*as told/.test(s.text) && /never links it, checks a balance or connects anything/.test(s.text), 'Wallet does not show the owner\'s text as published: ' + s.text.slice(0, 300));
   out.kelpWallet = s.text.slice(0, 300); await shot(W + '-1b-kelp-wallet');
-  await key('ArrowRight'); s = await state(); assert(s.tab === 'metrics' && /HeartbeatLIVE/.test(s.text) && /On the map\d+ days? since/.test(s.text) && /From the Capital\d+ hex/.test(s.text) && /Guardians near\d+ within 6 hexes/.test(s.text), 'Metrics does not read the heartbeat, the admission and the map: ' + s.text.slice(0, 300)); await shot(W + '-2-kelp-metrics');
+  await key('ArrowRight'); s = await state(); assert(s.tab === 'metrics' && /Heartbeatbeating/.test(s.text) && /On the map\d+ days? since/.test(s.text) && /From the Capital\d+ hex/.test(s.text) && /Guardians nearby\d+ within 6 hexes/.test(s.text), 'Metrics does not read the heartbeat, the admission and the map: ' + s.text.slice(0, 300)); await shot(W + '-2-kelp-metrics');
   await key('End'); s = await state(); assert(s.tab === 'lore' && /Neighbour.+ · .+ hexes away, at the /.test(s.text) && /Its lost note.*«.+»/.test(s.text) && /LanternLit/.test(s.text), 'Lore does not tell the neighbour guardian, its note and the lantern: ' + s.text.slice(0, 300)); await shot(W + '-3-kelp-lore');
   await key('Home'); s = await state(); assert(s.tab === 'dashboard' && s.focus === 'dashboard', 'Home does not come back to Dashboard');
   assert(!/\b\d{1,3}(\.\d{1,3}){3}\b|https?:\/\/(?!127\.0\.0\.1)|pk_/.test(s.all), 'the desk shows an IP, an endpoint or a key');
@@ -85,7 +85,7 @@ async function main() {
   // 4 · Tide Bell: other example data, and «Back to the map»
   s = await openByKey('tide-bell'); out.tide = { node: s.node, text: s.text.slice(0, 400) };
   assert(s.node === 'tide-bell' && !/REPORTED · Map chunks|Map chunks REPORTED/.test(s.text) && /It offersNO_DATA/.test(s.text), 'Tide Bell does not open its own desk: ' + s.text.slice(0, 200));
-  await key('ArrowRight'); const tideWallet = (await state()).text; out.differ = tideWallet !== out.kelpWallet && /not a real one.*SAMPLE/.test(tideWallet);
+  await key('ArrowRight'); const tideWallet = (await state()).text; out.differ = tideWallet !== out.kelpWallet && /not a real one.*example/.test(tideWallet);
   assert(out.differ, 'Tide Bell, which publishes no address, does not show labelled example text: ' + tideWallet.slice(0, 200));
   await ev("document.querySelector('#node-page .nd-back').click()"); await wait(200);
   out.afterBack = await ev("document.activeElement&&document.activeElement.dataset.node");
@@ -101,9 +101,9 @@ async function main() {
   if (W >= 760) { s = await openByKey('kelp-forge'); out.rail = await ev("(()=>{const t=[...document.querySelectorAll('#node-page [role=tab]')].map(x=>x.getBoundingClientRect());return t.every((b,i)=>i===0||b.top>t[i-1].top)})()"); assert(out.rail, 'on a wide screen the tabs are not a rail'); await key('Escape'); }
   // 6 · without examples (as the public site would be): every example becomes NO_DATA with its cause
   await visit(''); s = await openByKey('tide-bell');
-  assert(s.sample === '0' && !s.banner && !/SAMPLE/.test(s.all), 'without ?node-sample=1 the desk still shows example text');
+  assert(s.sample === '0' && !s.banner && !/ · example|Example text/.test(s.all), 'without ?node-sample=1 the desk still shows example text');
   await key('ArrowRight'); s = await state(); out.noData = s.states;
-  assert(s.tab === 'wallet' && s.states[0] === 'NO_DATA · wallet_not_published', 'a node that publishes no address does not say NO_DATA with its cause: ' + JSON.stringify(s.states));
+  assert(s.tab === 'wallet' && s.states[0] === 'not known yet · NO_DATA · wallet_not_published', 'a node that publishes no address does not say NO_DATA with its cause: ' + JSON.stringify(s.states));
   await shot(W + '-4-tide-wallet-nodata');
   console.log(JSON.stringify({ piece: 'node_desk_browser', sabotage: SAB, out, failures, receipt: failures.length ? 'RED' : 'GREEN' }));
   process.exitCode = failures.length ? 1 : 0;
