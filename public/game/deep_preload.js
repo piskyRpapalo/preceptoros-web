@@ -18,7 +18,7 @@
     'crab_trail.js', 'node_live.js', 'talk.css', 'click_trail.js', 'open_talk.js', 'holdings_live.js',
     'building_skins.css', 'ow_calm.css', 'acho_grammar.css', 'ow_topbar.css', 'beauty_hud.js', 'army_plates.css',
     'interior_scene.js', 'panel_sheet.css', 'holdings_wasm.js', 'beauty_hud.css', 'ow_shell.js', 'army_master.js',
-    'map_sea.js', 'node_page.js', 'node_desk.js', 'node_desk.css', 'holdings_view.js', 'map_sea.css', 'lanternsea.js', 'garrison_card.js',
+    'map_sea.js', 'node_page.js', 'node_desk.js', 'node_desk.css', 'map_lod.js', 'holdings_view.js', 'map_sea.css', 'lanternsea.js', 'garrison_card.js',
     'army_master.css', 'ow_shell.css', 'ow_bar.css', 'capital_art.js', 'barnacle_door.js', 'silent_tide.js'
   ];
   // plan(env) → the paths to preload: none when the visitor saves data or on the landing card (same set on the

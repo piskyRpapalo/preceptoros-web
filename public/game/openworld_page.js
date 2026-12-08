@@ -23,14 +23,14 @@
   var frases_el = doc.getElementById('frases');
   // TA-4: terminal, anchor and joystick live in colony_controls.js; the page passes its state in.
   var CC = raiz.AtlasColonyControls;
-  var CCT = CC ? CC.attach({ doc: doc, win: raiz, capitalOnly: capitalOnly, colony: function () { return colonia; }, looks: function () { return colony_looks; }, seals: function () { return colony_seals; }, redraw: function () { draw(); renderFrases(); }, stepped: function () { var vb = doc.getElementById('visitor-play'); if (vb) { vb.dispatchEvent(new CustomEvent('visitor:advance')); } }, walk: function () { walkLoop(); }, entered: function (node) { var W = raiz.AtlasInvocacionViva; if (W) { W.tunnel(function () { enterBuilding(node); }); } else { enterBuilding(node); } } }) : null;
+  var CCT = CC ? CC.attach({ doc: doc, win: raiz, capitalOnly: capitalOnly, colony: function () { return colonia; }, looks: function () { return colony_looks; }, seals: function () { return colony_seals; }, redraw: function () { soon(); renderFrases(); }, stepped: function () { var vb = doc.getElementById('visitor-play'); if (vb) { vb.dispatchEvent(new CustomEvent('visitor:advance')); } }, walk: function () { walkLoop(); }, entered: function (node) { var W = raiz.AtlasInvocacionViva; if (W) { W.tunnel(function () { enterBuilding(node); }); } else { enterBuilding(node); } } }) : null;
   // P5a: the view hitl_walkers.js reads on every visitor:draw (the «?» and the walkers).
-  raiz.AtlasOpenworldView = function () { return { capitalOnly: capitalOnly, colony: colonia_error || !alone ? null : colonia, t: entrada.t, reduced: quieto, looks: colony_looks, seals: colony_seals, mana: colony_mana, pending: colony_pending, controls: CCT, state: state, redraw: function () { draw(); } }; };
+  raiz.AtlasOpenworldView = function () { return { capitalOnly: capitalOnly, colony: colonia_error || !alone ? null : colonia, t: entrada.t, reduced: quieto, looks: colony_looks, seals: colony_seals, mana: colony_mana, pending: colony_pending, controls: CCT, state: state, redraw: soon }; };
   // Zoom and orbit use the canvas state; the map picture alone changes (law P5).
   var viewSeen = '', ZOOM = raiz.AtlasMapZoom && surface ? raiz.AtlasMapZoom.create(surface, { changed: function () { onZoom(); } }) : null;
   function onZoom() {
     var d = surface.dataset, v = d.zoom + '|' + d.angle + '|' + d.panx + '|' + d.pany;
-    if (v !== viewSeen) { viewSeen = v; draw(); }
+    if (v !== viewSeen) { viewSeen = v; soon(); }
   }
   if (ZOOM) { surface.style.touchAction = 'none'; }
   // A11Y: zoom and turn by the map joysticks (map_view_joystick.js) and the keys + - 0 Q E; aria-live speaks the view.
@@ -60,13 +60,15 @@
     try { return M.estado(entrada); } catch (e) { return M.estado({ t: entrada.t, nodes: [] }); }
   }
 
+  var want = 0, drawnAt = -1; // one draw per frame, however many layers ask (2026-12-08)
+  function soon() { if (!want) { want = 1; raiz.requestAnimationFrame(function (ts) { want = 0; if (ts !== drawnAt) { draw(); } }); } }
   function draw() {
     var B = raiz.AtlasAcho, P = raiz.AtlasComicAtoms;
     if (!surface || !B || !P || !raiz.AtlasAchoLetters) { return; }
     var position = CCT && CCT.walker(), location = doc.getElementById('map-h');
     if (location) { raiz.AtlasPlaceName.mark(location, position); }
     var z = raiz.AtlasSurfaceCss || { w: surface.clientWidth || 320, h: surface.clientHeight || 200 }, width = z.w, height = z.h; // map_zoom.js
-    var dpr = Math.min(2, raiz.devicePixelRatio || 1), pw = Math.round(width * dpr), ph = Math.round(height * dpr), g0 = surface.width === pw && surface.height === ph && surface.getContext('2d');
+    var dpr = Math.min(raiz.AtlasMapLod ? raiz.AtlasMapLod() : 2, raiz.devicePixelRatio || 1), pw = Math.round(width * dpr), ph = Math.round(height * dpr), g0 = surface.width === pw && surface.height === ph && surface.getContext('2d');
     if (g0 && g0.reset) { g0.reset(); } else { surface.width = pw; surface.height = ph; } // same size: reset
     if (colonia && CP && alone) { // 2026-11-09: the world is the map; a LIVE colony never hides the crab
       try { CP.draw(surface, colonia, entrada.t, quieto, colony_looks, colony_seals, CCT ? CCT.walker() : null, colony_mana, true); visitorLayer(); return; }
@@ -121,7 +123,7 @@
     renderFrases();
   }
 
-  // HUECO 1 (ALL IN ·6523297468): the sentence of every frame is shown to the visitor, and it follows the tick.
+  // HUECO 1: the sentence of every frame is shown, and it follows the tick.
   function renderFrases() {
     if (!frases_el) { return; }
     frases_el.innerHTML = '';
@@ -167,9 +169,9 @@
     looping = true;
     step();
   }
-  function step() {
+  function step(ts) {
     var more = CCT.tick();
-    draw(); renderFrases();
+    drawnAt = ts; draw(); renderFrases();
     if (more) { raiz.requestAnimationFrame(step); } else { looping = false; }
   }
   // Node picker: only measured LIVE destinations; no node creation.
@@ -186,10 +188,9 @@
     var r = surface.getBoundingClientRect();
     var px = (e.clientX - r.left) * (surface.width / r.width), py = (e.clientY - r.top) * (surface.height / r.height);
     var id = null; // Legacy node illustrations are not visible on the floor-only surface.
-    // Tap-to-step (2026-11-02): a tap off any node, with free walk on, steps the crab
-    // one cell toward the tap: the nearest of the six hex directions by screen angle, same names as the arrow keys.
+    // Tap-to-step (2026-11-02): a tap off any node steps the crab one cell toward it (nearest of six directions).
     if (!id && CCT.step && surface.dataset.youx) {
-      // The tap goes back to the ground by the exact inverse camera; the step lands under the finger (BEAUTY03, map_chunks.dirOf).
+      // The exact inverse camera: the step lands under the finger (BEAUTY03, map_chunks.dirOf).
       var MC = raiz.AtlasMapChunks, dir = MC && MC.dirOf(px - Number(surface.dataset.youx), py - Number(surface.dataset.youy), Number(surface.dataset.angle) || 0, CP.SQUASH || 1, surface.dataset.tilt);
       if (CCT.step(dir)) { draw(); renderFrases(); return; }
     }
@@ -198,7 +199,7 @@
   });
 
   // 3.5D: hover or keyboard focus marks one node «hot»; its building breathes higher. Render only.
-  function setHot(id) { id = id || ''; if ((surface.dataset.hot || '') !== id) { surface.dataset.hot = id; draw(); } }
+  function setHot(id) { id = id || ''; if ((surface.dataset.hot || '') !== id) { surface.dataset.hot = id; soon(); } }
   if (surface) {
     surface.addEventListener('pointermove', function (e) {
       if (!colonia || !CP || colonia_error || e.pointerType === 'touch') { return; }
@@ -210,7 +211,7 @@
     surface.addEventListener('blur', function () { setHot(''); });
   }
   // The cycle: a fixed step of t per second, unless reduced motion is on. The palette is a function of t alone.
-  function cycle() { if (quieto) { return; } entrada.t += 1; draw(); renderFrases(); }
+  function cycle() { if (quieto) { return; } entrada.t += 1; soon(); renderFrases(); }
 
   // The sound is the selected frame's own (docs/acho-language.md); an AudioContext only on the click.
   var listen = doc.getElementById('listen'), listenState = doc.getElementById('listen-state');
@@ -239,8 +240,7 @@
       });
     });
   }
-  // The chat: the question is shown as live; the answer comes from the chunk router. With no model installed, the
-  // answer is NO_DATA with its cause. The router loads on the first send, never on page load.
+  // The chat: the answer comes from the chunk router (loaded on the first send); without a model, NO_DATA and cause.
   var entry = doc.getElementById('entry'), question = doc.getElementById('question'), logList = doc.getElementById('log');
   var chatNote = doc.getElementById('chat-note');
   function line(cls, text) {

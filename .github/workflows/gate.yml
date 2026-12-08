@@ -183,6 +183,7 @@ jobs:
             node --test atlas/puros/guardian_ritual_cases.mjs
             node --test atlas/puros/deep_preload_cases.mjs
             node --test atlas/puros/node_desk_cases.mjs
+            node --test atlas/puros/map_lod_cases.mjs
             node --test atlas/puros/openworld_online_cases.mjs
             node --test atlas/face_retirement_cases.mjs
             node --test atlas/retired_names_cases.mjs
@@ -379,6 +380,11 @@ jobs:
             fi
             if SABOTAJE=noback node atlas/node_desk_browser.mjs > /dev/null; then
               echo 'A desk that loses the node on the way back passed the gate'
+              exit 1
+            fi
+            node atlas/map_smooth_browser.mjs
+            if SABOTAJE=pila node atlas/map_smooth_browser.mjs > /dev/null; then
+              echo 'Stacked map redraws passed the smoothness gate'
               exit 1
             fi
           done

@@ -9,7 +9,9 @@
 // opens its desk.
 (function (root) {
   'use strict';
-  var TABS = [['dashboard', 'Dashboard'], ['wallet', 'Wallet'], ['metrics', 'Metrics'], ['lore', 'Lore']];
+  var TABS = [['dashboard', 'Overview'], ['wallet', 'Purse'], ['metrics', 'Pulse'], ['lore', 'Lore']]; // soft words, the same four parts (owner, 2026-12-08)
+  // SAY: how each state reads on the page; the machine keeps the word in data-state. NO_DATA stays NO_DATA, kindly.
+  var SAY = { MEASURED: 'seen now', REPORTED: 'as told', SAMPLE: 'example', DESIGNED: 'planned', NO_DATA: 'not known yet · NO_DATA' };
   // Pure: sampleOn(loc) → example text only on loopback with ?node-sample=1; never on the public site.
   function sampleOn(loc) { return !!loc && /^(127\.0\.0\.1|localhost)$/.test(loc.hostname || '') && /[?&]node-sample=1(&|$)/.test(loc.search || ''); }
   // Pure: hexDist(a, b) → axial hex distance. days(since, today) → whole days between two ISO dates, or null.
@@ -23,21 +25,21 @@
     o = o || {}; var live = n.seal === 'LIVE', M = o.map || null, g = M && M.guardian, m = {};
     var caps = (o.services || []).length ? o.services.map(function (s) { return { value: s, state: 'REPORTED' }; }) : null;
     m.dashboard = [
-      { label: 'Status', value: live ? 'LIVE · heartbeat measured now' : 'Asleep · no heartbeat now; its place stays on the map', state: 'MEASURED' },
-      { label: 'Admitted', value: (n.since || 'NO_DATA') + ' · card ' + (n.cedula || 'NO_DATA') + ' · parcel ' + n.q + ', ' + n.r, state: 'REPORTED' },
-      M && M.near ? { label: 'In the city', value: 'Near the ' + M.near.name + ' · ' + M.near.d + ' hex' + (M.near.d === 1 ? '' : 'es'), state: 'MEASURED' } : Object.assign({ label: 'In the city' }, NONE('map_not_ready')),
+      { label: 'Awake', value: live ? 'Yes · its heartbeat is here now' : 'Sleeping · no heartbeat now; its place stays on the map', state: 'MEASURED' },
+      { label: 'Arrived', value: (n.since || 'NO_DATA') + ' · card ' + (n.cedula || 'NO_DATA') + ' · parcel ' + n.q + ', ' + n.r, state: 'REPORTED' },
+      M && M.near ? { label: 'Neighbourhood', value: 'Near the ' + M.near.name + ' · ' + M.near.d + ' hex' + (M.near.d === 1 ? '' : 'es'), state: 'MEASURED' } : Object.assign({ label: 'Neighbourhood' }, NONE('map_not_ready')),
       { label: 'It offers', list: caps, value: caps ? '' : 'NO_DATA', state: caps ? 'REPORTED' : 'NO_DATA', cause: caps ? null : 'node_offers_not_declared' },
       { label: 'Talk', value: o.talks ? 'The gateway\'s rack assistant answers from here; it is not this node\'s own AI' : 'NO_DATA', state: o.talks ? 'REPORTED' : 'NO_DATA', cause: o.talks ? null : 'no_public_ai_route_declared' }
     ];
     var w = typeof o.wallet === 'string' && o.wallet ? { value: o.wallet, state: 'REPORTED' } : o.sample ? { value: 'example-address · not a real one', state: 'SAMPLE' } : NONE('wallet_not_published');
-    m.wallet = [Object.assign({ label: 'Address', note: w.state === 'REPORTED' ? 'published by the node\'s owner' : '' }, w),
-      { label: 'How it is shown', value: 'As its owner wrote it, as text only. This page never links it, checks a balance or connects a wallet.', state: 'DESIGNED' }];
+    m.wallet = [Object.assign({ label: 'Its address', note: w.state === 'REPORTED' ? 'published by the node\'s owner' : '' }, w),
+      { label: 'Shown as written', value: 'Exactly as its owner wrote it. This page never links it, checks a balance or connects anything.', state: 'DESIGNED' }];
     var d = days(n.since, o.today);
     m.metrics = [
-      { label: 'Heartbeat', value: live ? 'LIVE' : 'asleep', state: 'MEASURED' },
+      { label: 'Heartbeat', value: live ? 'beating' : 'resting', state: 'MEASURED' },
       d == null ? Object.assign({ label: 'On the map' }, NONE('admission_date_unknown')) : { label: 'On the map', value: d + ' day' + (d === 1 ? '' : 's') + ' since ' + n.since, state: 'REPORTED' },
       M ? { label: 'From the Capital', value: M.capital + ' hex' + (M.capital === 1 ? '' : 'es'), state: 'MEASURED' } : Object.assign({ label: 'From the Capital' }, NONE('map_not_ready')),
-      M ? { label: 'Guardians near', value: M.guardians + ' within 6 hexes', state: 'MEASURED' } : Object.assign({ label: 'Guardians near' }, NONE('map_not_ready'))
+      M ? { label: 'Guardians nearby', value: M.guardians + ' within 6 hexes', state: 'MEASURED' } : Object.assign({ label: 'Guardians nearby' }, NONE('map_not_ready'))
     ];
     m.lore = [
       g ? { label: 'Neighbour', value: g.name + ' · ' + g.quirk + ' · ' + g.d + ' hexes away, at the ' + g.house, state: 'MEASURED' } : Object.assign({ label: 'Neighbour' }, NONE('no_guardian_near')),
@@ -47,7 +49,7 @@
     ];
     return m;
   }
-  var api = { TABS: TABS, sampleOn: sampleOn, hexDist: hexDist, days: days, model: model };
+  var api = { TABS: TABS, SAY: SAY, sampleOn: sampleOn, hexDist: hexDist, days: days, model: model };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasNodeDesk = api;
   var doc = root.document; if (!doc) { return; }
@@ -60,7 +62,7 @@
       if (x.list) { var ul = el('ul', 'nd-list'); x.list.forEach(function (i) { ul.appendChild(el('li', null, i.value)); }); dd.appendChild(ul); }
       else { dd.appendChild(el('span', 'nd-value', x.value)); }
       if (x.note) { dd.appendChild(el('span', 'nd-note', x.note)); }
-      dd.appendChild(el('span', 'nd-state', x.state + (x.cause ? ' · ' + x.cause : ''), { 'data-state': x.state }));
+      dd.appendChild(el('span', 'nd-state', (SAY[x.state] || x.state.toLowerCase()) + (x.cause ? ' · ' + x.cause : ''), { 'data-state': x.state }));
     });
     return dl;
   }
@@ -83,7 +85,7 @@
     back.addEventListener('click', function () { root.AtlasShell.shut(page, true); });
     top.appendChild(back); top.appendChild(el('p', 'nd-seal', (n.seal === 'LIVE' ? '● LIVE' : '○ Asleep'), { 'data-live': n.seal === 'LIVE' ? '1' : '0' }));
     body.appendChild(top);
-    if (S) { body.appendChild(el('p', 'nd-sample', 'SAMPLE · example text for this local prototype where a node publishes none', { role: 'note' })); }
+    if (S) { body.appendChild(el('p', 'nd-sample', 'Example text for this local preview, where a node has published none yet', { role: 'note' })); }
     var list = el('div', 'nd-tabs', null, { role: 'tablist', 'aria-label': ctx.name + ' desk' }), panes = [], tabs = [], at = last[n.id] || 'dashboard';
     function choose(id, focus) {
       last[n.id] = id; page.dataset.tab = id;
@@ -109,13 +111,15 @@
     page.dataset.node = n.id; page.dataset.sample = S ? '1' : '0';
   }
   // The map door: a focusable spot over each node tower (node_beacon.js hits, canvas pixels → CSS pixels).
-  var box = null, spots = {}, queued = 0;
+  var box = null, spots = {}, queued = 0, spotSig = '';
   function spot(id) { return spots[id] || null; }
   function place() {
     queued = 0; var B = root.AtlasNodeBeacon, sf = doc.getElementById('surface'), st = doc.getElementById('stage'); if (!B || !B.hits || !sf || !st) { return; }
     if (!box) { box = el('div', 'nd-spots', null, { 'aria-label': 'Nodes on the map' }); box.id = 'node-spots'; sf.insertAdjacentElement('afterend', box); }
+    var hs = B.hits(), sig = root.innerWidth + 'x' + root.innerHeight + ':' + hs.map(function (h) { return h.n && h.n.id + '@' + Math.round(h.x0) + ',' + Math.round(h.y0) + ',' + Math.round(h.x1) + ',' + Math.round(h.y1); }).join(';');
+    if (sig === spotSig) { return; } spotSig = sig; // nothing moved: no layout read, no style write
     var r = sf.getBoundingClientRect(), s0 = st.getBoundingClientRect(), k = r.width ? r.width / sf.width : 1, seen = {};
-    B.hits().forEach(function (h) {
+    hs.forEach(function (h) {
       var n = h.n; if (!n || n.principal || typeof n.id !== 'string' || seen[n.id]) { return; } seen[n.id] = 1;
       var b = spots[n.id], nm = B.NAMES[n.id] || (n.profile && n.profile.name) || n.id;
       if (!b) { b = spots[n.id] = el('button', 'nd-spot', null, { type: 'button', 'data-node': n.id }); b.addEventListener('click', function () { doc.dispatchEvent(new root.CustomEvent('world:node-selected', { detail: { node: b.node } })); }); box.appendChild(b); }
