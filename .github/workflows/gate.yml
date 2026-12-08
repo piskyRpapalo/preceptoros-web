@@ -247,20 +247,6 @@ jobs:
             node atlas/gamepad_browser.mjs
             node atlas/dock_native_browser.mjs
             node atlas/journey_single_mount_browser.mjs
-            Q='?capital-only=1' node atlas/reef_path_browser.mjs
-            RECOVER=1 node atlas/reef_path_browser.mjs
-            Q='?capital-only=1' LOOP=0 W=320 H=640 node atlas/reef_path_browser.mjs
-            Q='?capital-only=1' LOOP=0 W=360 H=740 node atlas/reef_path_browser.mjs
-            Q='?capital-only=1' LOOP=0 W=1440 H=900 node atlas/reef_path_browser.mjs
-            if LOOP=0 SABOTAJE=nofocus node atlas/reef_path_browser.mjs > /dev/null; then
-              echo 'A conch without focus passed the reef path gate'
-              exit 1
-            fi
-            node atlas/deep_preload_browser.mjs
-            if SABOTAJE=hueco node atlas/deep_preload_browser.mjs > /dev/null; then
-              echo 'A second wave with a missing piece passed the gate'
-              exit 1
-            fi
             node atlas/building_sheet_browser.mjs
             missing_sheet_receipt=$(mktemp)
             if SABOTAJE=sin-hoja node atlas/building_sheet_browser.mjs > "$missing_sheet_receipt"; then
@@ -353,4 +339,35 @@ jobs:
             node atlas/discovery_runner.mjs
             python -m unittest tests.test_suite_census
             python bin/suite_census.py --check
+          done
+
+  # Lanternsea browser walks (2026-12-08): the reef path plays real 20 s hatches and whole fights, so its runs live in
+  # their own job, in parallel with test_web: the same two complete passes and the same 30-minute bound, and the
+  # main job keeps its timing (two passes there already take about 26 minutes).
+  lanternsea_browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Lanternsea walks, two complete passes
+        run: |
+          for pass in 1 2; do
+            echo "Lanternsea pass $pass/2"
+            Q='?capital-only=1' node atlas/reef_path_browser.mjs
+            RECOVER=1 node atlas/reef_path_browser.mjs
+            Q='?capital-only=1' LOOP=0 W=320 H=640 node atlas/reef_path_browser.mjs
+            Q='?capital-only=1' LOOP=0 W=360 H=740 node atlas/reef_path_browser.mjs
+            Q='?capital-only=1' LOOP=0 W=1440 H=900 node atlas/reef_path_browser.mjs
+            if LOOP=0 SABOTAJE=nofocus node atlas/reef_path_browser.mjs > /dev/null; then
+              echo 'A conch without focus passed the reef path gate'
+              exit 1
+            fi
+            node atlas/deep_preload_browser.mjs
+            if SABOTAJE=hueco node atlas/deep_preload_browser.mjs > /dev/null; then
+              echo 'A second wave with a missing piece passed the gate'
+              exit 1
+            fi
           done
