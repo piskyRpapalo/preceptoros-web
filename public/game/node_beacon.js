@@ -185,7 +185,7 @@
   }
   // use(data): a harness hands a world-state it measured elsewhere (the page itself reads only its own /api/world-state).
   function use(d) { if (capitalOnly()) { return []; } landmarks = principalBuildings(d); nodes = pick(d); asked = Date.now(); cause = nodes.length ? '' : 'no currently LIVE node'; nodes.forEach(tell); doors(); return nodes; }
-  var api = { nodes: function () { return nodes.slice(); }, buildings: function () { return landmarks.slice(); }, NAMES: NAMES, TALKS: TALKS, label: label, age: age, describe: describe, pick: pick, frame: frame, draw: draw, hitAt: hitAt, open: open, use: use };
+  var api = { nodes: function () { return nodes.slice(); }, buildings: function () { return landmarks.slice(); }, NAMES: NAMES, TALKS: TALKS, label: label, age: age, describe: describe, pick: pick, frame: frame, draw: draw, hitAt: hitAt, hits: function () { return hits; }, open: open, use: use };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasNodeBeacon = api;
 })(typeof window !== 'undefined' ? window : globalThis);

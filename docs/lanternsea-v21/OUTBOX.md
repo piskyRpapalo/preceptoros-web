@@ -54,3 +54,10 @@ file. Each item says what it would reuse and what authority it would need.
 18. Welcome without jargon ("ephemeral crab", "Sign HITL", "temporary crab key", "nodes").
 19. The first adventure card is at its gzip budget (7161 / 7168 B): split before adding anything.
 20. Events keeps 20 lines; path lines could have their own row so battles do not push them out.
+
+## Node desk, parked by the Sovereign (2026-12-08)
+
+21. **API Keys tab + button**: returns when a user can verifiably connect a local AI to another user's through keys.
+    Keys are issued in the APP; the web shows them redacted.
+22. **Boxes** (resources and services), **last receipt** and **capability routing (Hexelion)**: back when the node
+    publishes them through a contract; the first prototype's code is in Git history (`b8939bb`).
