@@ -42,6 +42,12 @@ Anything deeper is NO_DATA, cause: beyond declared depth.
 - [preceptoros.org](https://preceptoros.org): the served site. English. Historical snapshot 2026-11-02: 82 web tests: 81 passing and 1 skipped. Fresh parity and counts: /counters.json and CI.
 - [Action manifest for visiting AIs](/mcp-manifest.json): a static deep-link inventory, not an MCP server nor end-to-end proof. An AI proposes; the human acts. Design reference: Regulation (EU) 2024/1689, Art. 50; not a compliance finding.
 
+## For AI agents · playing OpenWorld in a browser
+
+- Open `/openworld/` in any automated browser and use `window.AtlasSea` (served by `/game/sea_agent.js`): `look()` returns what the page shows (place, story line, Song of the Shell, quest line, the Echo Conch as numbers, and every button on screen as `{ id, label }`); `press(id)` presses one of those buttons; `walk('up'|'down'|'left'|'right')` sends one arrow key.
+- It is the same game a person plays: no second engine, no hidden state, nothing pressed that is not on screen. The Echo Conch gives your card and three outlines as 48 radii each; which one is yours is not said, you compare the shapes (`AtlasSea.lobes(ring)` counts the swells).
+- Everything is local to the visit: nothing is stored or sent, and signing a visit is the Sign button.
+
 ## For AI agents · the local MCP server
 
 - The web repo ships an MCP server over stdio: `python3 bin/mcp_preceptoros.py`. Standard library, no network.

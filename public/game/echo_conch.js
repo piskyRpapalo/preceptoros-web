@@ -51,7 +51,11 @@
   root.AtlasEchoConch = api;
   if (!doc) { return; }
 
-  var panel = null, back = null, known = false, first = null, troopNow = null;
+  var panel = null, back = null, known = false, first = null, troopNow = null, shown = null;
+  // now() → what the open conch shows, as the eye gets it (sea_agent.js): your card and the three outlines, each as 48
+  // radii around its centre; which one is yours is not said. null while the conch is closed.
+  function ring(arm) { var out = []; for (var i = 0; i < 48; i++) { var q = G.punto(arm, 2 * Math.PI * i / 48); out.push(Math.round(Math.hypot(q[0], q[1]) * 1000) / 1000); } return out; }
+  api.now = function () { return panel && shown ? { state: panel.dataset.ecState || 'open', card: ring(shown.me.armonicos), choices: shown.list.map(function (o, i) { return { pick: 'ABC'[i], ring: ring(o.arm) }; }) } : null; };
   function el(t, p, x) { var e = doc.createElement(t); Object.keys(p || {}).forEach(function (k) { if (k === 'text') { e.textContent = p[k]; } else { e.setAttribute(k, p[k]); } }); (x || []).forEach(function (c) { e.appendChild(c); }); return e; }
   function paint(cv, fs) { var g = cv.getContext && cv.getContext('2d'), f = fs[0]; if (!g || !root.AtlasComicAtoms) { return; } g.setTransform(cv.width / f.cv[0], 0, 0, cv.height / f.cv[1], 0, 0); g.fillStyle = A.band('ocean'); g.fillRect(0, 0, f.cv[0], f.cv[1]); fs.forEach(function (x) { root.AtlasComicAtoms.paint(g, A.compile(x)); }); }
   // Later is never lost: until the role is known, the Army panel keeps a way back to the conch.
@@ -68,7 +72,7 @@
     // the map is the stage: an open shell panel closes first (its own ✕, so it gives focus back as it always does)
     function shut() { [].forEach.call(doc.querySelectorAll('.sh-x'), function (x) { if (x.getClientRects().length && !(panel && panel.contains(x))) { x.click(); } }); }
     shut(); root.setTimeout(function () { if (panel) { shut(); if (!known) { row.firstChild.focus(); } } }, 400);
-    troopNow = t; back = doc.activeElement; var list = lineup(t), me = G.tirada(t.semilla, t.tc);
+    troopNow = t; back = doc.activeElement; var list = lineup(t), me = G.tirada(t.semilla, t.tc); shown = { me: me, list: list };
     var cv = el('canvas', { width: '824', height: '360', class: 'ec-scene', role: 'img', 'aria-label': 'Three outlines in the coral, line only, named A, B and C. One of them is your wave.' });
     var card = el('canvas', { width: '120', height: '120', role: 'img', 'aria-label': 'Your card: your wave’s outline, ' + me.aristas + ' points, filled.' });
     var say = el('p', { role: 'status', 'aria-live': 'polite', class: 'ec-say', text: 'Which outline is your wave? Compare with your card: it has ' + me.aristas + ' points.' });

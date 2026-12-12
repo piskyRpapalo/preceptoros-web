@@ -19,7 +19,7 @@
     'building_skins.css', 'ow_calm.css', 'acho_grammar.css', 'ow_topbar.css', 'beauty_hud.js', 'army_plates.css',
     'interior_scene.js', 'panel_sheet.css', 'holdings_wasm.js', 'beauty_hud.css', 'ow_shell.js', 'army_master.js',
     'map_sea.js', 'node_page.js', 'node_desk.js', 'node_desk.css', 'map_lod.js', 'holdings_view.js', 'map_sea.css', 'lanternsea.js', 'garrison_card.js',
-    'army_master.css', 'ow_shell.css', 'ow_bar.css', 'capital_art.js', 'barnacle_door.js', 'silent_tide.js'
+    'army_master.css', 'ow_shell.css', 'ow_bar.css', 'capital_art.js', 'barnacle_door.js', 'silent_tide.js', 'sea_log.js', 'sea_agent.js', 'sea_log.css'
   ];
   // plan(env) → the paths to preload: none when the visitor saves data or on the landing card (same set on the
   // capital view that the public site serves and on loopback: measured).

@@ -184,6 +184,7 @@ jobs:
             node --test atlas/puros/deep_preload_cases.mjs
             node --test atlas/puros/node_desk_cases.mjs
             node --test atlas/puros/map_lod_cases.mjs
+            node --test atlas/puros/sea_log_cases.mjs
             node --test atlas/puros/openworld_online_cases.mjs
             node --test atlas/face_retirement_cases.mjs
             node --test atlas/retired_names_cases.mjs
@@ -390,6 +391,12 @@ jobs:
             SIZES=320x568,340x640,360x640,390x844,1440x900 node atlas/small_shores_browser.mjs
             if SABOTAJE=suelta node atlas/small_shores_browser.mjs > /dev/null 2>&1; then
               echo 'A welcome out of reach on a short phone passed the small shores gate'
+              exit 1
+            fi
+            node atlas/sea_agent_browser.mjs
+            W=1920 H=1080 node atlas/sea_agent_browser.mjs
+            if SABOTAJE=ciego node atlas/sea_agent_browser.mjs > /dev/null 2>&1; then
+              echo 'A conch an AI player cannot see passed the sea agent gate'
               exit 1
             fi
           done
