@@ -192,7 +192,11 @@ async function main() {
   const gone = await until(B, `(() => { const n = window.__acho.flatMap((x) => x.news || []); return n.includes(${JSON.stringify(a + ' gone')}) ? document.getElementById('shared-crabs-line').textContent : null; })()`, (LAW.gone_after + 6) * TICK_MS + 4000, 100);
   medidas.disconnect = { stale_said_after_ms: sil ? tStale : null, gone_said_after_ms: gone ? Date.now() - t0 : null, line: gone, expected_ms: { stale: LAW.stale_after * TICK_MS, gone: LAW.gone_after * TICK_MS } };
   ok(sil, 'B must be told that A fell silent'); ok(gone, 'B must be told that A is gone');
-  ok(gone && JSON.parse(await B.ev(`JSON.stringify(document.getElementById('surface').dataset.crabs || '[]')`)) === '[]', 'a crab that is gone must not stay drawn');
+  // the map draws on its next frame (map redraws are one per frame since 2026-12-08), so the drawn list is read until it
+  // clears, bounded: a crab still drawn 2 s after «gone» stays a red.
+  const cleared = gone && await until(B, `(document.getElementById('surface').dataset.crabs || '[]') === '[]'`, 2000, 50);
+  medidas.disconnect.cleared = !!cleared;
+  ok(cleared, 'a crab that is gone must not stay drawn');
   ok(au.crabs().length === 1, 'the authority must hold only B now: ' + au.crabs().length);
   medidas.authority = { open: au.counts.open, step: au.counts.step, view: au.counts.view, refused: au.counts.refused };
 }
