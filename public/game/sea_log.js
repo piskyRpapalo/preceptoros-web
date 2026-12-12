@@ -3,7 +3,7 @@
 //   Events   · the Bell Buoy remembers: the sea's history, and the last line is this visit's tide.
 //   Audio    · the Song of the Shell: every note won in this visit is one harmonic of your shell. The outline you see,
 //              the chord you hear and the line a machine reads come from one list (song()), so they always agree.
-//   Crabs and Nodes · the lighthouses: what a node is in the story, and why a dark one is never painted lit.
+//   Crabs and Nodes · the lighthouses (inside the Nodes section, so the panel still shows only when one of its own parts does): what a node is in the story, and why a dark one is never painted lit.
 //   Chat     · the Choir: why words in the public chat last one day.
 //   Tide     · Chapter 1 as a film (30 s, with captions), joined from the prologue and the Echo Conch.
 // Local to this visit: nothing stored, nothing sent. A note is a harmonic: k from 2 to 9, its depth and its turn taken
@@ -142,7 +142,7 @@
   function visible(e) { return !!(e && !e.hidden && e.getClientRects().length); }
   var heard = -1;
   function tick() {
-    var ev = doc.getElementById('tb-echoes-menu'), au = doc.getElementById('tb-sound-menu'), on = doc.getElementById('online-panels'), oc = doc.getElementById('open-chat'), tl = doc.getElementById('tide-lore');
+    var ev = doc.getElementById('tb-echoes-menu'), au = doc.getElementById('tb-sound-menu'), on = doc.getElementById('online-nodes'), oc = doc.getElementById('open-chat'), tl = doc.getElementById('tide-lore');
     if (visible(ev)) { history(ev); }
     if (au && (visible(au) || !doc.getElementById('sea-song'))) { shell(au); }
     if (on) { lighthouses(on); }

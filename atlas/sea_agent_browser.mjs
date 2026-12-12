@@ -4,7 +4,8 @@
 // Laws: from a cold visit, press Play → Sign → Army → summon, the hatch opens the conch, the player picks by shape and
 // the conch says «known»; a choice not on screen presses nothing; the Song line in look() is the one on the Audio page
 // and the shell drawing holds as many notes; the Bell Buoy's last entry says the tide line look() says; the Tide page
-// offers the film, which opens with English captions; the Events panel is no taller than what it holds.
+// offers the film, which opens with English captions; the Events panel is no taller than what it holds; a story page
+// never keeps another panel open (Players and Nodes stays closed under Tide).
 // SABOTAJE=ciego serves a conch that shows nothing as numbers: the player cannot see, the run is red.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
@@ -68,6 +69,8 @@ if (ready) {
     if (buoy.h > buoy.low + 40) { fails.push(`Events is ${buoy.h} px tall for ${buoy.low} px of content`); }
   }
   await press('tb-echoes'); await press('tb-lore'); await wait(500);
+  const stray = await ev("getComputedStyle(document.getElementById('online-panels')).display");
+  if (stray !== 'none') { fails.push('with Tide open, the Players and Nodes panel shows too (' + stray + '): a story page kept it open'); }
   const fl = await press('sea-film-open'); await wait(300);
   const film = await ev("(()=>{const v=document.getElementById('sea-film-video');const t=v&&v.querySelector('track');return v?{src:v.querySelector('source')?.getAttribute('src'),track:t&&t.getAttribute('srclang'),kind:t&&t.getAttribute('kind')}:null})()");
   if (fl.error || !film || film.track !== 'en' || film.kind !== 'captions' || !/tide-chapter1\.mp4$/.test(film.src || '')) { fails.push('the Tide film did not open with English captions: ' + JSON.stringify(film)); }
