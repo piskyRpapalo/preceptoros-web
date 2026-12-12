@@ -16,3 +16,5 @@ html.bh.sh #stage #map-communication.tb{gap:2px;scrollbar-width:none}
 html.bh.sh #stage #map-communication.tb::-webkit-scrollbar{display:none}
 /* 320-340 px: the seven words keep 44 px each - no gap, no side frame, the bar lines up with the panels 6 px from the screen edge */
 @media (max-width:340px){html.bh.sh #stage #map-communication.tb#map-communication{left:-2px;right:-2px;gap:0;padding-left:0;padding-right:0;border-left-width:0!important;border-right-width:0!important}html.bh.sh #stage #map-communication.tb :is(.tb-ic,.bh-tut>button,#gp-letters){min-width:0;padding-left:0;padding-right:0}}
+/* up to 390 px the longest word, Settings, takes a size smaller so it fits its button in any system font (DejaVu Sans measured 46.5 px at 10 px) */
+@media (max-width:390px){html.bh.sh #stage #map-communication.tb #gp-letters::after{font-size:9px;letter-spacing:-.3px}}

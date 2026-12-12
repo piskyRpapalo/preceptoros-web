@@ -387,7 +387,7 @@ jobs:
               echo 'Stacked map redraws passed the smoothness gate'
               exit 1
             fi
-            SIZES=320x568,340x640,360x640,1440x900 node atlas/small_shores_browser.mjs
+            SIZES=320x568,340x640,360x640,390x844,1440x900 node atlas/small_shores_browser.mjs
             if SABOTAJE=suelta node atlas/small_shores_browser.mjs > /dev/null 2>&1; then
               echo 'A welcome out of reach on a short phone passed the small shores gate'
               exit 1

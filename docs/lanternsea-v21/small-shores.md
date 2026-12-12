@@ -8,6 +8,7 @@
 - `panel_sheet.css`: the welcome's actions (`.acts`) are `position: sticky` at the panel's foot, on the panel's own colour (`--hf-o` in the dark sea), so Sign and Look around stay in reach while the lore scrolls above them. The DOM order is unchanged: the lore still comes first for screen readers and keyboard, and the card is still described by it.
 - `welcome_card.js`: when the card appears in a panel that scrolls and the actions would cover the lore, the panel brings the card's title to its top, just under the pinned panel heading. The first lines of the disclosure are read before Sign, not hidden behind it.
 - `ow_bar.css`, at ≤340 px: no gap, no side frame, and the bar reaches 6 px from the screen edges (as the panels do). Each of the seven buttons keeps 44 × 44 px.
+- `ow_bar.css`, at ≤390 px: «Settings», the longest word, drops to 9 px. CI's system font (DejaVu Sans) draws it 46.5 px wide at 10 px, wider than its 42-px button even at 360 px (a spill already on `main`, found by the new gate); Inter draws it 39.6 px.
 
 ## Measured after
 | size | Sign | Look around | bar buttons |
@@ -18,4 +19,4 @@
 | 1440×900 | 439–490 | 500–544 | 7 × 137 px |
 
 ## Gate
-`atlas/small_shores_browser.mjs` (CI job `lanternsea_browser`, two passes) checks at 320×568, 340×640, 360×640 and 1440×900: both buttons inside the screen and the panel and on top at their centre; title and two lines of lore in view above them when the welcome opens; no lore peeking under them; lore readable to its end; no sideways scroll; the bar never scrolls; every button 44 × 44 px or more; every label fits. `SABOTAJE=suelta` serves the old CSS and the old opening: RED.
+`atlas/small_shores_browser.mjs` (CI job `lanternsea_browser`, two passes) checks at 320×568, 340×640, 360×640, 390×844 and 1440×900, and was run locally with both Inter and DejaVu Sans: both buttons inside the screen and the panel and on top at their centre; title and two lines of lore in view above them when the welcome opens; no lore peeking under them; lore readable to its end; no sideways scroll; the bar never scrolls; every button 44 × 44 px or more; every label fits. `SABOTAJE=suelta` serves the old CSS and the old opening: RED.
