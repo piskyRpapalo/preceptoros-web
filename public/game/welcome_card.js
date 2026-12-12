@@ -61,5 +61,19 @@
   root.AtlasWelcome = { enter: enter, look: close, open: function () { var c = doc.querySelector('.cats [data-cat=Welcome]'), li = card.closest && card.closest('[data-cat]'); if (c && (!li || li.style.display === 'none')) { c.click(); byOpen = c; }
     card.hidden = false; if (go) { go.focus({ preventScroll: true }); } } };
   if (go) { go.addEventListener('click', function () { enter(true, skip && skip.checked).catch(function () {}); }); }
+  // Short phones (2026-12-11): the actions stay at the panel's foot (panel_sheet.css); when the card appears in a panel that
+  // scrolls and the actions would cover the lore, the panel brings the title to its top so the lore is read before Sign.
+  var panel = card.closest && card.closest('#voices'), head = card.querySelector('h3'), acts = card.querySelector('.acts');
+  function fit() {
+    if (!panel || !head || !acts || !lore || card.hidden || panel.scrollHeight <= panel.clientHeight) { return; }
+    var a = acts.getBoundingClientRect(), l = lore.getBoundingClientRect(), p = panel.getBoundingClientRect();
+    var cap = panel.firstElementChild, top = p.top; // the panel's own heading may stay pinned at its top
+    if (cap && cap !== card.parentNode && root.getComputedStyle(cap).position === 'sticky') { top = cap.getBoundingClientRect().bottom; }
+    if (l.top + 44 > a.top) { panel.scrollTop += head.getBoundingClientRect().top - top - 8; }
+  }
+  if (panel && root.IntersectionObserver) {
+    var seen = false;
+    new root.IntersectionObserver(function (es) { var now = es[es.length - 1].isIntersecting; if (now && !seen) { root.requestAnimationFrame(fit); } seen = now; }, { root: panel }).observe(card);
+  }
   if (doc.getElementById('visitor-beacon')) { close(); } else { card.hidden = false; if (go) { go.focus({ preventScroll: true }); } }
 })(globalThis);
