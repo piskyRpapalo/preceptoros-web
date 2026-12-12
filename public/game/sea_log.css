@@ -1,0 +1,23 @@
+/* The Sea's Log (sea_log.js): story pages inside the panels. Acho palette variables only. */
+.sl{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--hf-f,var(--bh-line));border-radius:12px;font:500 .92rem/1.45 system-ui,sans-serif;color:inherit;text-align:left}
+.sl h3{margin:0 0 6px;font-size:1rem;letter-spacing:.02em}
+.sl p{margin:4px 0}
+.sl-time{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px dashed var(--hf-l,var(--bh-line))}
+.sl-time li{position:relative;margin:0 0 10px}
+.sl-time li::before{content:'';position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--hf-c,var(--bh-accent));background:var(--hf-o,var(--bh-paper))}
+.sl-time li:last-child::before{background:var(--hf-c,var(--bh-accent))}
+.sl-when{display:block;font-size:.78rem;opacity:.8;text-transform:uppercase;letter-spacing:.06em}
+.sl-shell{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.sl-shell svg{width:160px;height:160px;flex:0 0 auto;fill:none;stroke-linejoin:round}
+.sl-rim{stroke:var(--hf-c,var(--a157a45));stroke-width:4}
+.sl-spiral{stroke:var(--hf-p,var(--a1d1b26));stroke-width:2.5}
+.sl-shell>div{flex:1 1 180px;min-width:0}
+.sl-notes{margin:8px 0 0;padding-left:18px}
+#sea-song-line{font-weight:700}
+#sea-film video{display:block;width:min(100%,412px);height:auto;margin:10px auto 0;border-radius:12px}
+#sea-film video[hidden]{display:none}
+/* The panels hold what they say: no tall empty sheet under three lines (the same top, the same largest height). */
+html.sh.sh :is(#voices.map-voices,#settings-sheet,#building-sheet,#stage>.tb-menu,#online-panels,.sh-panel){bottom:auto!important;max-height:calc(100dvh - var(--sh-t) - var(--sh-b))!important}
+/* Chat on a wide screen sits where every other panel sits, not from edge to edge. */
+@media (min-width:1000px){html.sh.sh #voices.map-voices[data-active-category=Communication]{left:max(6px,calc(50% - 490px))!important;right:max(6px,calc(50% - 490px))!important;border-radius:16px!important;border-top:2px solid var(--bh-line)!important}}
+@media (forced-colors:active){.sl,.sl-time li::before{border-color:CanvasText}}

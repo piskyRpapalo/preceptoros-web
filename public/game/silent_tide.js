@@ -182,7 +182,9 @@
       new root.MutationObserver(function () { root.setTimeout(named, 0); }).observe(sf, { attributes: true, attributeFilter: ['data-sel'] });
       new root.MutationObserver(function () { if (!lore.hidden) { fill(); } }).observe(lore, { attributes: true, attributeFilter: ['hidden'] });
     }
-    fill(); sf.dataset.tide = 'act' + actOf(seals()); pips(seals()); return true;
+    fill(); sf.dataset.tide = 'act' + actOf(seals()); pips(seals());
+    if (!doc.getElementById('sea-log')) { var log = el('script', { id: 'sea-log', src: '/game/sea_log.js' }); doc.head.appendChild(log); } // the Sea's Log: the story in the other panels
+    return true;
   }
   if (!mount() && root.MutationObserver) { var mo = new root.MutationObserver(function () { if (mount()) { mo.disconnect(); } }); mo.observe(doc.documentElement, { childList: true, subtree: true }); }
 })(typeof window !== 'undefined' ? window : globalThis);
