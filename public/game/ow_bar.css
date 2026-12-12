@@ -14,3 +14,5 @@ html.bh.sh #stage #map-communication.tb #tb-lore .sh-pips i{width:5px;height:5px
 html.bh.sh #stage #map-communication.tb #tb-lore .sh-pips i.on{background:var(--hf-c,currentColor);border-color:var(--hf-c,currentColor);opacity:1}
 html.bh.sh #stage #map-communication.tb{gap:2px;scrollbar-width:none}
 html.bh.sh #stage #map-communication.tb::-webkit-scrollbar{display:none}
+/* 320-340 px: the seven words keep 44 px each - no gap, no side frame, the bar lines up with the panels 6 px from the screen edge */
+@media (max-width:340px){html.bh.sh #stage #map-communication.tb#map-communication{left:-2px;right:-2px;gap:0;padding-left:0;padding-right:0;border-left-width:0!important;border-right-width:0!important}html.bh.sh #stage #map-communication.tb :is(.tb-ic,.bh-tut>button,#gp-letters){min-width:0;padding-left:0;padding-right:0}}
