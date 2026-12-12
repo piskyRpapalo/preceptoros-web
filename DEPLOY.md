@@ -27,6 +27,8 @@ npx --yes wrangler deploy --config wrangler.jsonc
 
 It maps GitHub secret `CF_DEPLOY_CREDENTIAL` to Wrangler's `CLOUDFLARE_API_TOKEN`, and repository variable `CF_ACCOUNT_ID` to `CLOUDFLARE_ACCOUNT_ID`. These are names only; values must never be copied to a document, log, command transcript, or PR.
 
+After Wrangler finishes, the workflow runs `node atlas/post_deploy_smoke.mjs` against `https://preceptoros.org`: read-only GETs, no credentials. The run goes red when the served `sw.js` VERSION differs from the one sealed in `public/sw.js` (retried up to 12 times, 10 s apart, while the edge settles), when a key file does not answer 200 with a body, or when `/api/world-state` does not answer with the worker's JSON. A 503 `NO_DATA` from the world publisher is reported as a warning, not a failed deploy. A red smoke check does not undo the deploy; it says that the live site and `main` disagree.
+
 ## Credential setup measurement
 
 Mesa's 2026-10-26 receipt for the first green deployment records this sequence: empty secret/variable values → invalid credential value → valid credential → successful manual deployment, workflow run `40100263650`. This is a historical setup trace, not an instruction to expose or repeat any credential value. If deployment authentication fails, stop at the workflow result and have the Sovereign correct the protected setting; do not probe or print secrets.
