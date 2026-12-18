@@ -1,34 +1,36 @@
 # PreceptorOS
 
-PreceptorOS brings together local-first software, reproducible evaluations and an accessible world for learning by doing. This is the public project repository.
+**Local First · Autonomous Energy**
 
-## Sovereign energy and independent local AI
+Local-first software and specialized AI models, with research toward energy-autonomous computing.
 
-PreceptorOS studies how people can understand and measure energy use, run useful AI on hardware they control, and stay productive when an internet connection or cloud provider is unavailable. Use local execution where the machine can meet the task; use the web or cloud when it provides a concrete benefit such as public access, collaboration or compute that is not available locally. Teach the difference with reproducible examples and clearly scoped measurements, not assumptions about energy savings or solar power.
+[![PreceptorOS website preview](public/assets/og-card.png)](https://preceptoros.org/)
 
-This repository is the public entry point for services, OpenWorld and published research; it does not operate the private app or confer authority to deploy.
+## Selected research milestones
 
-| Start here | What you'll find |
-|---|---|
-| [Business](https://preceptoros.org/business/) | Specialised software and model trials, with evidence and limitations. |
-| [Benchmarks](https://preceptoros.org/business/#benchmarks) | Dated measurements, baselines and reproducibility notes. |
-| [OpenWorld](https://preceptoros.org/openworld/) | An interactive world and learning experiences. Its stories stand on their own. |
-| [Model catalog](https://preceptoros.org/models/catalog.json) | Public model descriptions and references. |
-| [David's profile](https://github.com/piskyRpapalo) | The project creator's public portfolio. |
+| Study | Measured result and scope |
+| --- | --- |
+| [Context fusion — 2026-11-20](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/context-fusion-20261120/README.md) | 64/64 calibrated vs 19/64 unaligned retrievals; controlled synthetic fixture, not model inference or KV fusion. |
+| [Local receipt extraction — 2026-11-12](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/receipts/20261112-receipt-extraction-qwen25vl-local.md) | 139/142 fields correct (97.9%); contributor-reported CPU run on 26 receipts, labels not independently checked. |
+| [Local Qwen 35B-A3B throughput — 2026-10-16](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/qwen36-35b-20261016/README.md) | Generation: 20.760 tok/s Vulkan vs 2.114 tok/s CPU; two repetitions per backend, not a quality or energy measurement. |
 
-## Navigate the public source
+## Benchmarks · Pruebas de rendimiento · Tests de performance · Testes de desempenho · Benchmark delle prestazioni · Leistungsbenchmarks · Тесты производительности · Δοκιμές επιδόσεων · اختبارات قياس الأداء · 性能基准测试 · 성능 벤치마크 · प्रदर्शन बेंचमार्क
 
-| Need | Start here |
-|---|---|
-| Find the public experience | [Public site files](public/) and the service and OpenWorld links above. |
-| Find a model or its evidence | [Model catalogue](public/models/catalog.json). Read the card by ID and follow its evidence; a listed model is not a live service. |
-| Reproduce research | [Lab benchmark index](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/README.md) and [Study method](https://github.com/piskyRpapalo/study/blob/main/08-ai-fluency.md). |
-| Inspect tests or release verification | [Browser checks](atlas/), [tests](tests/) and the technical steps in [DEPLOY.md](DEPLOY.md). These do not grant publication authority. |
+[Full benchmark index](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/README.md) — canonical research evidence.
 
-**Cold read:** start with this README, open the catalogue, and read the named record at the revision you are reviewing. Report its ID, revision, observed result and limitation. Do not treat private data or unpublished artifacts as available; report `NO_DATA` with the cause instead. Keep public evidence at its original source instead of duplicating cards across repositories.
+## Explore PreceptorOS
 
-## Contributing
+| Experience | Description |
+| --- | --- |
+| [Business](https://preceptoros.org/business/) | Custom local-first software and specialized model experiences. |
+| [OpenWorld](https://preceptoros.org/openworld/) | Interactive public world. |
+| [Benchmarks](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/README.md) | Dated measurements, baselines, methods and limitations. |
+| [Model catalog](https://preceptoros.org/models/catalog.json) | Public model descriptions and evidence; a listed model is not necessarily a live service. |
 
-Start with the user-facing result or the smallest reproducible problem. Include the relevant revision, how you checked it and any limits. Distinguish a proposal, a passing test, a merged change and a deployed result. Follow the repository's review and publication checks.
+Local execution comes first when it can meet the task. Autonomous Energy is our direction for solar generation, storage and measured computing; neither full autonomy nor energy savings is claimed without evidence.
 
-PreceptorOS offers specialised local-first software and model services. We do not distribute a downloadable app. Selected published models run in the browser as chunks or web functions; the private deployment workflow is not part of this public repository.
+This repository contains the public website and its visual assets. It is not the private operating environment. No downloadable app is offered.
+
+[David Pecero Caballero](https://github.com/piskyRpapalo) · [Website](https://preceptoros.org/)
+
+**Measured or NO_DATA.**
